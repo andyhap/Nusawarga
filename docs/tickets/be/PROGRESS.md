@@ -1,0 +1,89 @@
+# Progres Tiket Backend
+
+Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
+
+Terakhir diperbarui: 2026-12-09 — tiket dibuat, belum ada yang dikerjakan.
+
+## Ringkasan
+
+| todo | doing | review | done | blocked |
+|---|---|---|---|---|
+| 27 | 0 | 0 | 0 | 2 |
+
+## Sedang dikerjakan
+
+| Tiket | Oleh | Mulai | Catatan singkat |
+|---|---|---|---|
+| — | | | |
+
+## Berikutnya
+
+Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
+
+1. [BE-01](BE-01-scaffold-laravel.md) — Scaffold Laravel 13 + Inertia 3 + Vue TS
+2. [BE-02](BE-02-docker-compose-local.md) dan [BE-03](BE-03-quality-ci.md) — bisa paralel setelah BE-01
+3. [BE-04](BE-04-security-foundation.md) — Enkripsi field, blind index, audit log, header keamanan
+4. [BE-05](BE-05-private-file-store.md) dan [BE-10](BE-10-auth-accounts.md)
+
+## Menunggu review
+
+| Tiket | Selesai dikerjakan | Yang perlu dicek |
+|---|---|---|
+| — | | |
+
+## Selesai
+
+| Tiket | Selesai | Ringkasan hasil |
+|---|---|---|
+| — | | |
+
+## Blocked
+
+| Tiket | Alasan | Dibuka oleh |
+|---|---|---|
+| [BE-60](BE-60-deploy-vps.md) | VPS dan domain belum dibeli | Tim membeli VPS + domain |
+| [BE-61](BE-61-backup-r2.md) | Bucket dan token R2 belum ada; menunggu BE-60 | Tim membuat bucket R2 |
+
+## Perbaikan dari tiket yang sudah selesai
+
+Temuan setelah sebuah tiket `done`: bug, celah test, utang teknis, atau hasil review. Perbaikan kecil dikerjakan langsung dari tabel ini. Perbaikan besar dijadikan tiket sendiri (`FIX-xx-<slug>.md` di folder ini) dan ditautkan.
+
+| ID | Dari tiket | Masalah | Prioritas | Status | Tiket/commit |
+|---|---|---|---|---|---|
+| — | | | | | |
+
+Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang` · `rendah`.
+
+## Semua tiket
+
+| Tiket | Judul | It. | Bergantung | Status |
+|---|---|---|---|---|
+| [BE-01](BE-01-scaffold-laravel.md) | Scaffold Laravel 13 + Inertia 3 + Vue TS | 0 | — | `todo` |
+| [BE-02](BE-02-docker-compose-local.md) | Docker Compose lokal + .env.example | 0 | BE-01 | `todo` |
+| [BE-03](BE-03-quality-ci.md) | Pest, Larastan, Pint, dan GitHub Actions | 0 | BE-01 | `todo` |
+| [BE-04](BE-04-security-foundation.md) | Enkripsi field, blind index, audit log, header keamanan | 0 | BE-03 | `todo` |
+| [BE-05](BE-05-private-file-store.md) | Penyimpanan file privat dan unduhan berotorisasi | 0 | BE-04 | `todo` |
+| [BE-10](BE-10-auth-accounts.md) | Akun KK, login username, sandi, dan sesi | 1 | BE-04 | `todo` |
+| [BE-11](BE-11-roles-ketua.md) | Kelola peran dan serah terima Ketua | 1 | BE-10 | `todo` |
+| [BE-12](BE-12-authorization-base.md) | Gate, Policy dasar, dan audit log viewer | 1 | BE-10 | `todo` |
+| [BE-13](BE-13-households-residents.md) | Data KK dan anggota | 1 | BE-12 | `todo` |
+| [BE-14](BE-14-population-events.md) | Mutasi penduduk dan pengalihan akun KK | 1 | BE-13 | `todo` |
+| [BE-15](BE-15-change-requests.md) | Pengajuan perubahan data oleh warga | 1 | BE-13 | `todo` |
+| [BE-16](BE-16-import-excel.md) | Impor data awal dari Excel/CSV | 1 | BE-13 | `todo` |
+| [BE-20](BE-20-document-types-templates.md) | Jenis surat, field, templat, format nomor | 1 | BE-12 | `todo` |
+| [BE-21](BE-21-document-requests-flow.md) | Pengajuan dan alur status surat | 1 | BE-20, BE-05 | `todo` |
+| [BE-22](BE-22-document-pdf.md) | PDF surat, pratinjau ber-watermark, dan salinan | 1 | BE-21 | `todo` |
+| [BE-23](BE-23-whatsapp-notifications.md) | Adapter WhatsApp dan notifikasi in-app | 1 | BE-21 | `todo` |
+| [BE-30](BE-30-dues-types-rates.md) | Jenis iuran dan tarif | 1 | BE-12, BE-23 | `todo` |
+| [BE-31](BE-31-dues-payments.md) | Pencatatan pembayaran iuran | 1 | BE-30 | `todo` |
+| [BE-32](BE-32-arrears.md) | Awal penagihan, tunggakan, dan status iuran warga | 1 | BE-31 | `todo` |
+| [BE-33](BE-33-cash-book-reports.md) | Buku kas dan laporan bulanan | 1 | BE-31, BE-23 | `todo` |
+| [BE-40](BE-40-bansos.md) | Program dan kelayakan bansos | 1 | BE-13 | `todo` |
+| [BE-41](BE-41-information.md) | Pengumuman, kegiatan, kontak darurat, statistik | 1 | BE-13 | `todo` |
+| [BE-50](BE-50-complaints.md) | Pengaduan | 2 | BE-12, BE-05, BE-23 | `todo` |
+| [BE-51](BE-51-inventory.md) | Inventaris dan peminjaman | 2 | BE-12, BE-23 | `todo` |
+| [BE-52](BE-52-event-documentation.md) | Arsip dokumentasi kegiatan | 2 | BE-41, BE-05 | `todo` |
+| [BE-53](BE-53-dashboard.md) | Dashboard Ketua | 2 | BE-21, BE-33, BE-13 | `todo` |
+| [BE-54](BE-54-encryption-finalize.md) | Finalisasi enkripsi dan rotasi kunci | 2 | BE-05 | `todo` |
+| [BE-60](BE-60-deploy-vps.md) | Deploy staging dan production di VPS | 2 | BE-02 | `blocked` |
+| [BE-61](BE-61-backup-r2.md) | Backup harian terenkripsi ke Cloudflare R2 | 2 | BE-60 | `blocked` |

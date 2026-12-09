@@ -1,0 +1,60 @@
+# BE-10 — Akun KK, login username, sandi, dan sesi
+
+| Field | Nilai |
+|---|---|
+| Status | `todo` |
+| Iterasi | Iterasi 1 — Minggu 5–9 |
+| Bergantung pada | [BE-04](BE-04-security-foundation.md) |
+| Mencakup | FR-AUTH-01, FR-AUTH-02, FR-AUTH-03, FR-AUTH-04, FR-AUTH-05, FR-AUTH-06, FR-AUTH-07, FR-AUTH-11 |
+| Kontrak halaman | `Auth/Login`, `Akun/KataSandi`, `Pengurus/Akun/Index` |
+| Dikerjakan oleh | — |
+| Mulai / selesai | — / — |
+
+## Tujuan
+
+Pengguna bisa masuk dengan username, dan pengurus bisa membuat/mereset/menonaktifkan akun.
+
+## Baca dulu
+
+- `docs/system-design/authentication.md §1–§4, §6`
+- `docs/system-design/data-model.md §2`
+- `docs/system-design/authorization.md Akun & peran`
+- `docs/system-design/pages.md §3, §4.1`
+- Kriteria penerimaan FR-AUTH-01, FR-AUTH-02, FR-AUTH-03, FR-AUTH-04, FR-AUTH-05, FR-AUTH-06, FR-AUTH-07, FR-AUTH-11 di `docs/prd-backend.md`
+
+## Lingkup
+
+- Migrasi `users` dan `user_roles` sesuai data-model (username citext, `must_change_password`, `is_active`, partial unique satu Ketua).
+- Login username dengan pesan gagal umum, rate limiter `login` dua lapis, audit login/gagal/logout.
+- Kebijakan sandi 6/8 karakter dan maks 72 byte; sandi sementara 10 karakter tanpa karakter ambigu, tampil sekali via `flash.secret`.
+- Middleware `EnsurePasswordChanged` dan `PengurusIdleTimeout`; driver sesi database, lifetime 43200 menit.
+- Ganti sandi sendiri mencabut sesi lain; reset oleh S/K mencabut semua sesi target; S tidak bisa mereset Ketua.
+- Nonaktifkan akun mencabut sesi dan login berikutnya gagal dengan pesan umum. Ketua aktif tidak bisa dinonaktifkan.
+- Shared props `auth`, `nav`, `counts`, `flash` (pages.md §3).
+- Tulis kontrak `Auth/Login` (final), `Akun/KataSandi`, dan bagian akun dari `Pengurus/Akun/Index`.
+
+## Di luar lingkup
+
+- Peran dan serah terima Ketua (BE-11).
+- Pengalihan akun KK (BE-14).
+
+## Kriteria selesai
+
+- [ ] Semua kriteria penerimaan FR-AUTH-01…07 dan 11 di prd-backend.md terpenuhi.
+- [ ] Percobaan ke-6 dalam 15 menit untuk username+IP yang sama mendapat 429.
+- [ ] Akun dengan `must_change_password` tidak bisa membuka route lain selain ganti sandi dan logout.
+- [ ] Akun pengurus yang idle > 8 jam dikeluarkan; akun warga tidak.
+- [ ] Test di bawah ditulis dan lulus; Pint, Larastan, dan `bunx vue-tsc --noEmit` lulus (atau alasan dilewati dicatat).
+- [ ] Kontrak di `docs/system-design/pages.md` ditulis/diperbarui dan dijaga `assertInertia`.
+
+## Test wajib
+
+- Feature test login sukses/gagal/nonaktif/throttle, ganti sandi, reset per peran (S, K, W, B), idle timeout dengan `travel()`, `assertInertia` untuk kontrak.
+
+## Log kerja
+
+<!-- Agen menambah baris: tanggal — apa yang dikerjakan / keputusan kecil / hambatan. -->
+
+## Hasil
+
+<!-- Diisi saat selesai: file penting yang berubah, perintah cek yang dijalankan beserta hasilnya, asumsi, sisa pekerjaan. -->
