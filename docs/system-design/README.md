@@ -25,7 +25,7 @@ Nusawarga adalah **monolit Laravel** yang merender halaman Vue lewat Inertia. Ti
  Browser (HP/laptop)
    │  HTTPS (cookie sesi HttpOnly + CSRF)
    ▼
- Nginx ──► PHP-FPM: Laravel 13 ────────────────► PostgreSQL 16
+ Nginx ──► PHP-FPM: Laravel 13 ────────────────► PostgreSQL 17
               │  Inertia → Vue 3 (TS) pages        (data + sessions + jobs + cache)
               │
               ├─ Queue worker (php artisan queue:work)
@@ -41,7 +41,7 @@ Keputusan utama:
 | Aspek | Keputusan | Alasan |
 |---|---|---|
 | Rendering | Inertia 3 + Vue 3 TS | Satu aplikasi, tanpa CORS dan tanpa token API. Tipe props dapat dibagi ke frontend. |
-| Database | PostgreSQL 16 | Partial unique index, `CHECK`, `jsonb`, `citext`, transaksi kuat |
+| Database | PostgreSQL 17 | Partial unique index, `CHECK`, `jsonb`, `citext`, transaksi kuat |
 | Queue, cache, session | Driver `database` | Skala satu RT, sehingga tidak perlu menambah Redis |
 | File | Disk `local` privat (`storage/app/private`) | Akses selalu lewat controller yang mengecek izin |
 | PDF | `barryvdh/laravel-dompdf` | Tanpa Chrome atau headless browser, ringan di VPS |

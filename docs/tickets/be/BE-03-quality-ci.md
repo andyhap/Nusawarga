@@ -24,7 +24,7 @@ Semua tiket berikutnya punya alat uji dan CI yang sama.
 
 - Pasang Pest (bila belum dari starter kit), Larastan level 6, Pint.
 - Test memakai database PostgreSQL terpisah (`nusawarga_test`), `RefreshDatabase`. Tidak ada SQLite di `phpunit.xml`.
-- Workflow `.github/workflows/ci.yml` sesuai operations.md §8 dengan service `postgres:16` dan Bun.
+- Workflow `.github/workflows/ci.yml` sesuai operations.md §8 dengan service `postgres:17` dan Bun.
 - Helper test: factory user per peran (`asWarga()`, `asSekretaris()`, …) di `tests/Pest.php`.
 
 ## Di luar lingkup

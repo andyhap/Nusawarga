@@ -6,6 +6,11 @@ Format entri: tanggal, keputusan, alasan singkat, dokumen yang terdampak.
 
 ---
 
+## 2026-12-09 — Target PostgreSQL 17
+
+- Target database menjadi **PostgreSQL 17** di semua lingkungan (dev di server infra, CI, Docker Compose, VPS), menggantikan 16, agar sama dengan server infra.
+- Terdampak: `AGENTS.md` §5, `backend.md` §8, `system-design/README.md`, `data-model.md`, `operations.md` §2, §3, §8, BE-02, BE-03.
+
 ## 2026-12-09 — Tiga role database dan PostgreSQL dev di server infra
 
 - Database memakai tiga role: `nusawarga_owner` (pemilik, tanpa login), `nusawarga_migrate` (migrasi, seeder, test; otomatis `SET ROLE` owner), dan `nusawarga_app` (runtime, tanpa DDL). Menggantikan usulan dua role.

@@ -43,7 +43,7 @@ Sections 1–4 and 6 are the cross-project baseline. Sections 5 and 7 are specif
 |---|---|---|
 | PHP dependencies | Composer | `composer.lock` |
 | Frontend assets (Vite, Vue, TypeScript) | Bun | `bun.lock` |
-| Runtime target | PHP 8.4, PostgreSQL 16 (same in CI and on the VPS) | — |
+| Runtime target | PHP 8.4, PostgreSQL 17 (same in CI, on the VPS, and on the dev server) | — |
 
 - Install dependencies only from the lockfiles: `composer install` and `bun install --frozen-lockfile`.
 - Do not run `composer require/remove/update`, `bun add/remove/update`, or a plain `bun install`, and do not edit `composer.lock` or `bun.lock`, unless the user explicitly asks for a dependency change. The planned package list is in `docs/system-design/README.md` §4; it is a plan, not permission to install.

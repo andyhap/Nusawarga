@@ -83,6 +83,6 @@ Menyiapkan aplikasi Laravel dasar yang menjadi titik awal semua tiket lain.
 - `php artisan migrate --database=pgsql_migrate` di `nusawarga` → 3 migrasi bawaan berhasil; tabel dimiliki `nusawarga_owner`; `CREATE TABLE` lewat `nusawarga_app` ditolak.
 - `php artisan serve` → `GET /login` 200, `GET /up` 200.
 
-**Catatan:** server infra memakai PostgreSQL 17, sedangkan target CI/VPS 16.
+**Catatan:** server infra memakai PostgreSQL 17; target CI/VPS ikut dinaikkan ke 17 (lihat `decisions.md`).
 
 **Sisa untuk tiket lain:** sisa fitur starter kit yang bertentangan dengan desain (ubah/hapus profil, login email, remember me) sudah dicatat di lingkup BE-10. Halaman Appearance (mode gelap) diurus FE-01.

@@ -69,7 +69,7 @@ This document defines reusable backend principles. It does not mandate a particu
 
 For Nusawarga, follow `docs/prd-backend.md` and `docs/system-design/` (authoritative). Summary:
 
-- Stack: Laravel 13 + PHP 8.4 monolith, Inertia 3 + Vue 3 (TypeScript); PostgreSQL 16 on a VPS; queue/cache/session use the `database` driver; Docker Compose for local/staging/production.
+- Stack: Laravel 13 + PHP 8.4 monolith, Inertia 3 + Vue 3 (TypeScript); PostgreSQL 17 on a VPS; queue/cache/session use the `database` driver; Docker Compose for local/staging/production.
 - Authentication: session cookie (`web` guard), no public API, no public registration, no in-app admin role. Login by pengurus-assigned username; password reset only by pengurus (temporary password + forced change). Warga passwords >= 6 chars, pengurus >= 8. Warga sessions last 30 days; any account with a pengurus role times out after 8 h idle. Login throttle: 5/15 min per username+IP and 20/15 min per IP. No 2FA in v1.
 - Accounts: one account per KK; pengurus are KK accounts with extra roles (`warga`, `sekretaris`, `bendahara`, `ketua`); exactly one Ketua (partial unique index); Ketua handover in-app; bootstrap/recovery via `php artisan nusawarga:ketua:assign`.
 - Authorization: native Gates/Policies following `docs/system-design/authorization.md`; resources owned by another KK return 404.

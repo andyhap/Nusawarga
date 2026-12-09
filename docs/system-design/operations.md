@@ -24,7 +24,7 @@ Spesifikasi VPS minimum: 2 vCPU, 2–4 GB RAM, 40 GB SSD, Ubuntu 24.04 LTS.
 | `web` | Nginx | TLS (Let's Encrypt via certbot/host), header keamanan, `client_max_body_size 12m` |
 | `queue` | Image `app`, perintah `php artisan queue:work --queue=notifications,default --tries=3 --max-time=3600` | Restart `unless-stopped` |
 | `scheduler` | Image `app`, perintah `php artisan schedule:work` | |
-| `db` | `postgres:16` | Volume persisten. Port **tidak** diekspos ke publik |
+| `db` | `postgres:17` | Volume persisten. Port **tidak** diekspos ke publik |
 
 Volume: `pgdata`, `storage` (`storage/app/private`), `logs`.
 
@@ -52,7 +52,7 @@ Di Laravel:
 
 Lain-lain:
 - Ekstensi: `citext`, `pg_trgm` (terpasang di kedua database).
-- **Dev workstation** memakai PostgreSQL di server infra lewat Tailscale (tanpa SSL karena jalur WireGuard sudah terenkripsi; host dan port ada di file kredensial). Kredensial hanya di `~/.config/nusawarga/db.env` dan `.env` lokal, tidak pernah di repo. Akses dibatasi Tailscale + UFW + SCRAM + `CONNECT` per database (`pg_hba` tidak bisa dibatasi per IP karena Postgres rootless). Versi server infra saat ini PostgreSQL 17; CI dan VPS tetap 16 sampai diputuskan lain.
+- **Dev workstation** memakai PostgreSQL di server infra lewat Tailscale (tanpa SSL karena jalur WireGuard sudah terenkripsi; host dan port ada di file kredensial). Kredensial hanya di `~/.config/nusawarga/db.env` dan `.env` lokal, tidak pernah di repo. Akses dibatasi Tailscale + UFW + SCRAM + `CONNECT` per database (`pg_hba` tidak bisa dibatasi per IP karena Postgres rootless). Versi server infra PostgreSQL 17, sama dengan CI dan VPS.
 - Redis tidak dipakai: queue, cache, dan sesi memakai driver `database`.
 - Migrasi saat deploy: `php artisan migrate --database=pgsql_migrate --force`.
 
@@ -114,7 +114,7 @@ Workflow `ci.yml` berjalan pada setiap PR dan push ke `main`/`staging`:
 2. Setup Bun, lalu `bun install --frozen-lockfile`, `bun run build`, dan `bunx vue-tsc --noEmit`.
 3. `vendor/bin/pint --test`.
 4. `vendor/bin/phpstan analyse` (Larastan, level 6 sebagai awal).
-5. `php artisan test` (Pest) dengan service `postgres:16`, karena partial index dan trigger hanya teruji di PostgreSQL, bukan SQLite.
+5. `php artisan test` (Pest) dengan service `postgres:17`, karena partial index dan trigger hanya teruji di PostgreSQL, bukan SQLite.
 6. Pada `main`/`staging`: build & push image ke GHCR.
 
 Aturan merge: PR ke `main` wajib CI hijau dan 1 review.

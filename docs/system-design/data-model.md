@@ -1,6 +1,6 @@
 # Data Model — ERD & Kamus Data (WBS 1.3.2)
 
-Target database: PostgreSQL 16 dengan ekstensi `citext`.
+Target database: PostgreSQL 17 dengan ekstensi `citext`.
 
 Konvensi kolom umum:
 - `id bigint identity` sebagai primary key.
