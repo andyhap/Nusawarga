@@ -6,6 +6,13 @@ Format entri: tanggal, keputusan, alasan singkat, dokumen yang terdampak.
 
 ---
 
+## 2026-12-09 — Tiga role database dan PostgreSQL dev di server infra
+
+- Database memakai tiga role: `nusawarga_owner` (pemilik, tanpa login), `nusawarga_migrate` (migrasi, seeder, test; otomatis `SET ROLE` owner), dan `nusawarga_app` (runtime, tanpa DDL). Menggantikan usulan dua role.
+- Laravel memakai koneksi `pgsql` (app) untuk runtime dan `pgsql_migrate` untuk migrasi dan test.
+- PostgreSQL dev untuk workstation ini ada di server infra pengguna lewat Tailscale; Redis tidak dipakai.
+- Terdampak: `system-design/operations.md` §3, `AGENTS.md` §7.4, BE-02, BE-04, BE-60, `config/database.php`, `phpunit.xml`, `.env.example`.
+
 ## 2026-12-09 — Versi framework: Laravel 13 + Inertia 3
 
 - Stack memakai **Laravel 13** (terbaru, `v13.46` saat dicek) dan **Inertia 3**, menggantikan Laravel 12 + Inertia 2. PHP tetap **8.4** di laptop, CI, Docker, dan VPS.

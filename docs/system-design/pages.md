@@ -138,6 +138,10 @@ Aksi:
 
 Pengajuan milik KK lain → 404.
 
+### 4.3 `Error` — semua route (FE-ERR-01)
+
+Props: `{ status: 403 | 404 | 500 | 503 }`. Hanya dirender saat `APP_DEBUG=false`; saat debug, Laravel menampilkan halaman error bawaan. Status 419 (halaman kedaluwarsa) tidak memakai halaman ini, tetapi redirect kembali dengan `flash.toast = { type: 'error', message }`. Permintaan JSON tidak terpengaruh. Dijaga oleh `tests/Feature/ErrorPageTest.php`.
+
 ## 5. Daftar kontrak
 
 Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode dan test `assertInertia` sudah ada). Kontrak ditulis oleh tiket BE yang tercantum (`docs/tickets/be/`).
@@ -149,7 +153,7 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Akun/Notifikasi` | `/notifikasi` | FE-AUTH-03 | BE-23 | belum |
 | `Pengurus/Akun/Index` | `/pengurus/akun` | FE-AUTH-04, 05 | BE-10, BE-11 | belum |
 | `Pengurus/Audit/Index` | `/pengurus/audit` | FE-AUTH-06 | BE-12 | belum |
-| `Error` | — | FE-ERR-01 | BE-01 | belum |
+| `Error` | — | FE-ERR-01 | BE-01 | final |
 | `Keluarga/Show` | `/keluarga` | FE-WRG-01, 02 | BE-13, BE-15 | belum |
 | `Pengurus/Kk/Index` | `/pengurus/kk` | FE-WRG-03 | BE-13 | belum |
 | `Pengurus/Kk/Show` | `/pengurus/kk/{kk}` | FE-WRG-04, 05, FE-IUR-05 | BE-13, BE-14, BE-32 | belum |

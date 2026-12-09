@@ -104,17 +104,20 @@ The source charter (`docs/Project Charter & WBS ... .pdf`) is background. Where 
 
 ### 7.4 Commands
 
-These become valid once the Laravel app is scaffolded (ticket `BE-01`). Update this list when they change.
+Valid since `BE-01`. Update this list when they change.
 
 | Purpose | Command |
 |---|---|
 | Install | `composer install` and `bun install --frozen-lockfile` |
-| Dev server | `composer run dev` |
-| Tests | `php artisan test` (Pest, PostgreSQL) |
+| Dev server | `composer run dev` (needs `.env`; on this workstation PostgreSQL runs on the infra server, credentials in `~/.config/nusawarga/db.env`) |
+| Tests | `php artisan test` (PHPUnit for now, Pest from `BE-03`; runs on `nusawarga_test` through the `pgsql_migrate` connection) |
+| Migrations | `php artisan migrate --database=pgsql_migrate` (never with the runtime `nusawarga_app` user, which has no DDL rights) |
 | Static analysis | `vendor/bin/phpstan analyse` |
 | PHP formatting | `vendor/bin/pint --test` (check), `vendor/bin/pint` (fix only files you changed) |
-| Frontend type check and build | `bun run build`, `bunx vue-tsc --noEmit` |
-| Local stack | `docker compose up -d` |
+| Frontend lint/format | `bun run check` (check), `bun run check:fix` (fix). Markdown is excluded from this formatter |
+| Frontend type check and build | `bun run types:check`, `bun run build` |
+| Regenerate route helpers | `php artisan wayfinder:generate --with-form` (also runs during the Vite build) |
+| Local stack | `docker compose up -d` (from `BE-02`) |
 
 ### 7.5 Definition of done
 

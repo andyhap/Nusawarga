@@ -26,7 +26,7 @@ Primitif keamanan yang dipakai semua modul.
 - `BlindIndex` (HMAC-SHA256 dengan `BLIND_INDEX_KEY`, normalisasi digit saja).
 - Cast `EncryptedWithBlindIndex` yang mengisi kolom terenkripsi, kolom hash, dan `last4`.
 - Perintah `nusawarga:crypto:generate-keys` (mencetak kunci, tidak menulis file).
-- Tabel `audit_logs` + trigger yang menolak UPDATE/DELETE, `AuditLogger` dengan masking before/after.
+- Tabel `audit_logs` + trigger yang menolak UPDATE/DELETE, `AuditLogger` dengan masking before/after. Migrasi yang sama menjalankan `REVOKE UPDATE, DELETE ON audit_logs FROM nusawarga_app` (migrasi berjalan sebagai owner lewat `pgsql_migrate`).
 - Middleware `SecurityHeaders` sesuai security.md §6; error production tanpa stack trace.
 - Konfigurasi log agar NIK/No. KK/sandi tidak tercatat.
 
