@@ -43,7 +43,7 @@ Sections 1–4 and 6 are the cross-project baseline. Sections 5 and 7 are specif
 |---|---|---|
 | PHP dependencies | Composer | `composer.lock` |
 | Frontend assets (Vite, Vue, TypeScript) | Bun | `bun.lock` |
-| Runtime target | PHP 8.4, PostgreSQL 16 (same in CI and on the VPS) | — |
+| Runtime target | PHP 8.4, PostgreSQL 17 (same in CI, on the VPS, and on the dev server) | — |
 
 - Install dependencies only from the lockfiles: `composer install` and `bun install --frozen-lockfile`.
 - Do not run `composer require/remove/update`, `bun add/remove/update`, or a plain `bun install`, and do not edit `composer.lock` or `bun.lock`, unless the user explicitly asks for a dependency change. The planned package list is in `docs/system-design/README.md` §4; it is a plan, not permission to install.
@@ -104,17 +104,20 @@ The source charter (`docs/Project Charter & WBS ... .pdf`) is background. Where 
 
 ### 7.4 Commands
 
-These become valid once the Laravel app is scaffolded (ticket `BE-01`). Update this list when they change.
+Valid since `BE-01`. Update this list when they change.
 
 | Purpose | Command |
 |---|---|
 | Install | `composer install` and `bun install --frozen-lockfile` |
-| Dev server | `composer run dev` |
-| Tests | `php artisan test` (Pest, PostgreSQL) |
+| Dev server | `composer run dev` (needs `.env`; on this workstation PostgreSQL runs on the infra server, credentials in `~/.config/nusawarga/db.env`) |
+| Tests | `php artisan test` (PHPUnit for now, Pest from `BE-03`; runs on `nusawarga_test` through the `pgsql_migrate` connection) |
+| Migrations | `php artisan migrate --database=pgsql_migrate` (never with the runtime `nusawarga_app` user, which has no DDL rights) |
 | Static analysis | `vendor/bin/phpstan analyse` |
 | PHP formatting | `vendor/bin/pint --test` (check), `vendor/bin/pint` (fix only files you changed) |
-| Frontend type check and build | `bun run build`, `bunx vue-tsc --noEmit` |
-| Local stack | `docker compose up -d` |
+| Frontend lint/format | `bun run check` (check), `bun run check:fix` (fix). Markdown is excluded from this formatter |
+| Frontend type check and build | `bun run types:check`, `bun run build` |
+| Regenerate route helpers | `php artisan wayfinder:generate --with-form` (also runs during the Vite build) |
+| Local stack | `docker compose up -d` (from `BE-02`) |
 
 ### 7.5 Definition of done
 

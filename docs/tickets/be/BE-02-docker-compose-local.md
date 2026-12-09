@@ -21,9 +21,9 @@ Lingkungan lokal yang sama bentuknya dengan staging/production.
 
 ## Lingkup
 
-- `compose.yaml` dengan service `app` (PHP 8.4-FPM + ekstensi di operations.md), `web` (Nginx), `queue`, `scheduler`, `db` (postgres:16).
+- `compose.yaml` dengan service `app` (PHP 8.4-FPM + ekstensi di operations.md), `web` (Nginx), `queue`, `scheduler`, `db` (postgres:17).
 - Dockerfile multi-stage: build aset dengan Bun, image akhir tanpa Bun dan tanpa dev dependency untuk production.
-- Inisialisasi DB: role `nusawarga_owner` dan `nusawarga_app`, ekstensi `citext` dan `pg_trgm`.
+- Inisialisasi DB (service `db`, untuk anggota tim yang tidak memakai server infra): tiga role sesuai `operations.md` §3, database `nusawarga` dan `nusawarga_test`, ekstensi `citext` dan `pg_trgm`.
 - Port Postgres hanya terbuka ke localhost.
 - `.env.example` lengkap dengan semua variabel di operations.md §5 (nilai palsu).
 

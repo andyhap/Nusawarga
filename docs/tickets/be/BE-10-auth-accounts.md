@@ -32,6 +32,7 @@ Pengguna bisa masuk dengan username, dan pengurus bisa membuat/mereset/menonakti
 - Nonaktifkan akun mencabut sesi dan login berikutnya gagal dengan pesan umum. Ketua aktif tidak bisa dinonaktifkan.
 - Shared props `auth`, `nav`, `counts`, `flash` (pages.md §3).
 - Tulis kontrak `Auth/Login` (final), `Akun/KataSandi`, dan bagian akun dari `Pengurus/Akun/Index`.
+- Sisa starter kit yang bertentangan dengan desain (ditemukan di BE-01): halaman `settings/Profile` mengizinkan ubah nama/email dan **hapus akun sendiri** (`DELETE settings/profile`), login memakai email dengan checkbox "Remember me", dan kolom `email`/`email_verified_at` di `users`. Hapus atau ganti sesuai desain (username, tanpa hapus akun, tanpa remember me).
 
 ## Di luar lingkup
 

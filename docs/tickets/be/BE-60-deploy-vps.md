@@ -24,7 +24,7 @@ Aplikasi berjalan di VPS sendiri dengan domain sendiri.
 ## Lingkup
 
 - Persiapan VPS (operations.md §1), Compose staging dan production terpisah, Nginx + TLS Let's Encrypt, basic auth staging.
-- Grant DB `nusawarga_app` (SELECT/INSERT saja di `audit_logs` dan `cash_entries`).
+- Tiga role DB sesuai `operations.md` §3 (`nusawarga_owner`, `nusawarga_migrate`, `nusawarga_app`) untuk staging dan production; deploy menjalankan migrasi lewat koneksi `pgsql_migrate`.
 - `deploy.sh`, build/push image ke GHCR dari CI, smoke test, uptime monitor.
 
 ## Di luar lingkup
