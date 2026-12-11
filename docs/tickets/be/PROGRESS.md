@@ -2,13 +2,13 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-12 — BE-11 siap review.
+Terakhir diperbarui: 2026-12-12 — BE-12 siap review.
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 20 | 0 | 1 | 6 | 2 |
+| 19 | 0 | 1 | 7 | 2 |
 
 ## Sedang dikerjakan
 
@@ -20,13 +20,13 @@ Terakhir diperbarui: 2026-12-12 — BE-11 siap review.
 
 Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 
-1. [BE-12](BE-12-authorization-base.md)
+1. [BE-13](BE-13-households-residents.md) *(menunggu BE-12)*
 
 ## Menunggu review
 
 | Tiket | Selesai dikerjakan | Yang perlu dicek |
 |---|---|---|
-| [BE-11](BE-11-roles-ketua.md) | 2026-12-12 | `AssignRole`, `RevokeRole`, `HandOverKetua`, artisan `nusawarga:ketua:assign`, route `/pengurus/peran/*`, tab peran & serah terima Ketua pada `Pengurus/Akun/Index` (`final`) |
+| [BE-12](BE-12-authorization-base.md) | 2026-12-12 | Gate dasar, `AuditLogPolicy`, pola 404 lintas KK (`HouseholdOwnedPolicy` + `BelongsToHouseholdScope`), helper & dataset matriks Pest (`roles.*`), `Pengurus/Audit/Index` (`final`) |
 
 ## Selesai
 
@@ -38,6 +38,7 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 | [BE-04](BE-04-security-foundation.md) | 2026-12-11 | Enkripsi AES-256-GCM + blind index + cast, `audit_logs` append-only + `AuditLogger`, `SecurityHeaders`, redaksi log |
 | [BE-05](BE-05-private-file-store.md) | 2026-12-11 | `PrivateFileStore`, `ImageProcessor` (`intervention/image` v4 + `exif`, maks. 1600 px, strip EXIF), `PrivateFileDownloadController` (`GET /files/{module}/{publicId}`) |
 | [BE-10](BE-10-auth-accounts.md) | 2026-12-12 | Migrasi `users`/`user_roles` (`citext`, `one_ketua`), login username + throttle 2 lapis 429, kebijakan sandi 6/8 & 72 byte, `EnsurePasswordChanged`, `PengurusIdleTimeout`, manajemen akun + `flash.secret`, kontrak `pages.md` (PR #6 di-merge ke `main`) |
+| [BE-11](BE-11-roles-ketua.md) | 2026-12-12 | `AssignRole`, `RevokeRole`, `HandOverKetua`, artisan `nusawarga:ketua:assign`, route `/pengurus/peran/*`, tab peran & serah terima Ketua pada `Pengurus/Akun/Index` (PR #7 di-merge ke `main`) |
 
 ## Blocked
 
@@ -67,8 +68,8 @@ Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang
 | [BE-04](BE-04-security-foundation.md) | Enkripsi field, blind index, audit log, header keamanan | 0 | BE-03 | `done` |
 | [BE-05](BE-05-private-file-store.md) | Penyimpanan file privat dan unduhan berotorisasi | 0 | BE-04 | `done` |
 | [BE-10](BE-10-auth-accounts.md) | Akun KK, login username, sandi, dan sesi | 1 | BE-04 | `done` |
-| [BE-11](BE-11-roles-ketua.md) | Kelola peran dan serah terima Ketua | 1 | BE-10 | `review` |
-| [BE-12](BE-12-authorization-base.md) | Gate, Policy dasar, dan audit log viewer | 1 | BE-10 | `todo` |
+| [BE-11](BE-11-roles-ketua.md) | Kelola peran dan serah terima Ketua | 1 | BE-10 | `done` |
+| [BE-12](BE-12-authorization-base.md) | Gate, Policy dasar, dan audit log viewer | 1 | BE-10 | `review` |
 | [BE-13](BE-13-households-residents.md) | Data KK dan anggota | 1 | BE-12 | `todo` |
 | [BE-14](BE-14-population-events.md) | Mutasi penduduk dan pengalihan akun KK | 1 | BE-13 | `todo` |
 | [BE-15](BE-15-change-requests.md) | Pengajuan perubahan data oleh warga | 1 | BE-13 | `todo` |

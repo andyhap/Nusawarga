@@ -4,6 +4,7 @@ use App\Http\Controllers\Akun\PasswordController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Files\PrivateFileDownloadController;
 use App\Http\Controllers\Pengurus\AccountController;
+use App\Http\Controllers\Pengurus\AuditLogController;
 use App\Http\Controllers\Pengurus\RoleController;
 use Illuminate\Support\Facades\Route;
 
@@ -43,4 +44,8 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::put('/{user}', [RoleController::class, 'update'])->name('update');
         Route::post('/serah-ketua', [RoleController::class, 'handOverKetua'])->name('handover-ketua');
     });
+
+    Route::get('/pengurus/audit', [AuditLogController::class, 'index'])
+        ->middleware('can:view-audit-logs')
+        ->name('pengurus.audit.index');
 });

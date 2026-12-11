@@ -2,10 +2,13 @@
 
 namespace App\Providers;
 
+use App\Domain\Akun\Enums\Role;
+use App\Domain\Shared\Audit\AuditLog;
 use App\Domain\Shared\Crypto\BlindIndex;
 use App\Domain\Shared\Crypto\FieldEncrypter;
 use App\Domain\Shared\Files\PrivateFileRegistry;
 use App\Models\User;
+use App\Policies\AuditLogPolicy;
 use App\Policies\UserPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -40,6 +43,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configurePolicies();
+        $this->configureGates();
         $this->configureRateLimiting();
     }
 
@@ -55,6 +59,22 @@ class AppServiceProvider extends ServiceProvider
     protected function configurePolicies(): void
     {
         Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(AuditLog::class, AuditLogPolicy::class);
+    }
+
+    protected function configureGates(): void
+    {
+        Gate::define('pengurus', static fn (User $user): bool => $user->isPengurus());
+        Gate::define('ketua', static fn (User $user): bool => $user->isKetua());
+        Gate::define('sekretaris', static fn (User $user): bool => $user->isSekretaris());
+        Gate::define('bendahara', static fn (User $user): bool => $user->isBendahara());
+
+        Gate::define('view-audit-logs', static fn (User $user): bool => $user->isKetua());
+        Gate::define('view-dashboard', static fn (User $user): bool => $user->isKetua());
+        Gate::define('approve-dues-rate', static fn (User $user): bool => $user->isKetua());
+        Gate::define('approve-cash-report', static fn (User $user): bool => $user->isKetua());
+        Gate::define('manage-accounts', static fn (User $user): bool => $user->hasAnyRole([Role::Sekretaris, Role::Ketua]));
+        Gate::define('manage-roles', static fn (User $user): bool => $user->isKetua());
     }
 
     protected function configureRateLimiting(): void
