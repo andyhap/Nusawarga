@@ -69,7 +69,7 @@ Semua tiket berikutnya punya alat uji dan CI yang sama.
 - `php artisan test` (Pest) → 27 lulus, 3 skipped (fitur Fortify yang dimatikan), 30 total.
 - `DB_CONNECTION=sqlite DB_DATABASE=:memory: php artisan test --filter=DatabaseIsPostgres` → ketiga test gagal, sesuai harapan.
 - `vendor/bin/pint --test` → lulus; `vendor/bin/phpstan analyse` → 0 error; `bunx vue-tsc --noEmit` → lulus; `bun run check` → lulus setelah P-02.
-- `ci.yml` di-parse sebagai YAML. Hasil run GitHub Actions: lihat PR.
+- `ci.yml` di-parse sebagai YAML. Run GitHub Actions pertama di PR #3 (commit `44ba61a`) → lulus semua langkah, termasuk skrip init DB BE-02 dan Pest di `postgres:17`.
 
 **Asumsi / sisa**
 - Helper login per peran dikerjakan di BE-10.

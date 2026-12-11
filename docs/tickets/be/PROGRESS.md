@@ -27,7 +27,7 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 
 | Tiket | Selesai dikerjakan | Yang perlu dicek |
 |---|---|---|
-| [BE-03](BE-03-quality-ci.md) | 2026-12-11 | Run CI di PR hijau; helper per peran ditunda ke BE-10; PHPUnit turun ke 12.5.33 karena Pest |
+| [BE-03](BE-03-quality-ci.md) | 2026-12-11 | CI di PR #3 sudah hijau; helper per peran ditunda ke BE-10; PHPUnit turun ke 12.5.33 karena Pest |
 
 ## Selesai
 
