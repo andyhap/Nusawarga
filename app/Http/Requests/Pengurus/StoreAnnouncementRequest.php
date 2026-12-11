@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Http\Requests\Pengurus;
+
+use App\Domain\Informasi\Models\Announcement;
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreAnnouncementRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->can('create', Announcement::class) ?? false;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:200'],
+            'body_html' => ['required', 'string', 'max:50000'],
+            'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'is_pinned' => ['sometimes', 'boolean'],
+            'published_at' => ['nullable', 'date'],
+            'expires_at' => ['nullable', 'date'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'title.required' => 'Judul pengumuman wajib diisi.',
+            'title.max' => 'Judul pengumuman maksimal 200 karakter.',
+            'body_html.required' => 'Isi pengumuman wajib diisi.',
+            'image.mimes' => 'Gambar pengumuman harus berformat JPG, PNG, atau WebP.',
+            'image.max' => 'Ukuran gambar pengumuman maksimal 2 MB.',
+            'published_at.date' => 'Tanggal terbit tidak valid.',
+            'expires_at.date' => 'Tanggal kedaluwarsa tidak valid.',
+        ];
+    }
+}

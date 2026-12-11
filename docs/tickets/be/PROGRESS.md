@@ -2,13 +2,13 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-12 — BE-23 selesai (PR #17), BE-40 siap review.
+Terakhir diperbarui: 2026-12-12 — BE-40 selesai (PR #18), BE-41 siap review.
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 10 | 0 | 1 | 16 | 2 |
+| 9 | 0 | 1 | 17 | 2 |
 
 ## Sedang dikerjakan
 
@@ -20,15 +20,15 @@ Terakhir diperbarui: 2026-12-12 — BE-23 selesai (PR #17), BE-40 siap review.
 
 Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 
-1. [BE-41](BE-41-information.md)
-2. [BE-30](BE-30-dues-types-rates.md)
-3. [BE-31](BE-31-dues-payments.md) (bergantung BE-30)
+1. [BE-30](BE-30-dues-types-rates.md)
+2. [BE-31](BE-31-dues-payments.md) (bergantung BE-30)
+3. [BE-32](BE-32-arrears.md) (bergantung BE-31)
 
 ## Menunggu review
 
 | Tiket | Selesai dikerjakan | Yang perlu dicek |
 |---|---|---|
-| [BE-40](BE-40-bansos.md) | 2026-12-12 | Migrasi tabel bansos (`UNIQUE (household_id, program_id)`, CHECK status, PK gabungan checklist), akses eksklusif S/K (`BansosProgramPolicy` + menu `bansos`), CRUD program & kriteria tanpa hard-delete, upsert status kelayakan manual tanpa skor otomatis + audit log, laporan PDF A4 landscape (No. KK dimasking, `private, no-store`), kontrak `Pengurus/Bansos/Program` & `Pengurus/Bansos/Kelayakan` |
+| [BE-41](BE-41-information.md) | 2026-12-12 | Migrasi 4 tabel informasi (`announcements`, `events`, `event_rsvps` UNIQUE per KK + CHECK headcount, `emergency_contacts`), sanitasi HTMLPurifier + gambar privat `/files/pengumuman/{id}`, RSVP per KK dibatasi anggota aktif & ditutup saat kegiatan dimulai, statistik agregat real-time dengan suppression `<3`, CRUD & rekap kehadiran khusus S/K + menu `informasi.kelola`, kontrak 10 halaman di `pages.md` |
 
 ## Selesai
 
@@ -50,6 +50,7 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 | [BE-21](BE-21-document-requests-flow.md) | 2026-12-12 | Pengajuan & alur status surat, 10 Action state machine ber-`lockForUpdate`, nomor surat `FOR UPDATE` + reset tahunan, `applicant_snapshot` terenkripsi, lampiran `PrivateFileStore`, event `DocumentRequestStatusChanged`, kontrak 5 halaman (PR #15 di-merge ke `main`) |
 | [BE-22](BE-22-document-pdf.md) | 2026-12-12 | PDF surat A4 `DejaVu Sans` (`barryvdh/laravel-dompdf`), pratinjau ber-watermark `BUKAN DOKUMEN RESMI` tanpa blok TTD, permintaan salinan memakai nomor & templat surat asal (PR #16 di-merge ke `main`) |
 | [BE-23](BE-23-whatsapp-notifications.md) | 2026-12-12 | Adapter `WhatsAppSender` + driver `log`, queue `notifications` (3x retry), `whatsapp_messages` & notifikasi in-app, kirim ulang manual S/K, kontrak `Akun/Notifikasi` & `Pengurus/WhatsApp/Index` (PR #17 di-merge ke `main`) |
+| [BE-40](BE-40-bansos.md) | 2026-12-12 | Program & kriteria bansos, status kelayakan & checklist manual per KK, laporan PDF A4 landscape (No. KK dimasking), akses eksklusif S/K, kontrak `Pengurus/Bansos/Program` & `Kelayakan` (PR #18 di-merge ke `main`) |
 
 ## Blocked
 
@@ -93,8 +94,8 @@ Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang
 | [BE-31](BE-31-dues-payments.md) | Pencatatan pembayaran iuran | 1 | BE-30 | `todo` |
 | [BE-32](BE-32-arrears.md) | Awal penagihan, tunggakan, dan status iuran warga | 1 | BE-31 | `todo` |
 | [BE-33](BE-33-cash-book-reports.md) | Buku kas dan laporan bulanan | 1 | BE-31, BE-23 | `todo` |
-| [BE-40](BE-40-bansos.md) | Program dan kelayakan bansos | 1 | BE-13 | `review` |
-| [BE-41](BE-41-information.md) | Pengumuman, kegiatan, kontak darurat, statistik | 1 | BE-13 | `todo` |
+| [BE-40](BE-40-bansos.md) | Program dan kelayakan bansos | 1 | BE-13 | `done` |
+| [BE-41](BE-41-information.md) | Pengumuman, kegiatan, kontak darurat, statistik | 1 | BE-13 | `review` |
 | [BE-50](BE-50-complaints.md) | Pengaduan | 2 | BE-12, BE-05, BE-23 | `todo` |
 | [BE-51](BE-51-inventory.md) | Inventaris dan peminjaman | 2 | BE-12, BE-23 | `todo` |
 | [BE-52](BE-52-event-documentation.md) | Arsip dokumentasi kegiatan | 2 | BE-41, BE-05 | `todo` |

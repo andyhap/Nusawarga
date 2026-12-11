@@ -5,6 +5,7 @@ namespace App\Domain\Akun\Services;
 use App\Domain\Bansos\Models\BansosProgram;
 use App\Domain\Dokumen\Models\DocumentRequest;
 use App\Domain\Dokumen\Models\DocumentType;
+use App\Domain\Informasi\Models\Announcement;
 use App\Domain\Notifikasi\Models\WhatsAppMessage;
 use App\Domain\Shared\Audit\AuditLog;
 use App\Domain\Warga\Models\DataChangeRequest;
@@ -53,6 +54,10 @@ final class NavigationBuilder
 
         if ($user->can('viewAny', BansosProgram::class)) {
             $items[] = 'bansos';
+        }
+
+        if ($user->can('manage', Announcement::class)) {
+            $items[] = 'informasi.kelola';
         }
 
         if ($user->can('viewAny', User::class)) {

@@ -5,9 +5,16 @@ use App\Http\Controllers\Akun\PasswordController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Dokumen\DocumentRequestController as ResidentDocumentRequestController;
 use App\Http\Controllers\Files\PrivateFileDownloadController;
+use App\Http\Controllers\Informasi\AnnouncementController as ResidentAnnouncementController;
+use App\Http\Controllers\Informasi\EmergencyContactController as ResidentEmergencyContactController;
+use App\Http\Controllers\Informasi\EventController as ResidentEventController;
+use App\Http\Controllers\Informasi\EventRsvpController;
+use App\Http\Controllers\Informasi\HomeController;
+use App\Http\Controllers\Informasi\StatisticsController;
 use App\Http\Controllers\Keluarga\DataChangeRequestController as KeluargaDataChangeRequestController;
 use App\Http\Controllers\Keluarga\HouseholdController as KeluargaHouseholdController;
 use App\Http\Controllers\Pengurus\AccountController;
+use App\Http\Controllers\Pengurus\AnnouncementController as PengurusAnnouncementController;
 use App\Http\Controllers\Pengurus\AuditLogController;
 use App\Http\Controllers\Pengurus\BansosEligibilityController;
 use App\Http\Controllers\Pengurus\BansosProgramController;
@@ -16,6 +23,8 @@ use App\Http\Controllers\Pengurus\DataChangeRequestController as PengurusDataCha
 use App\Http\Controllers\Pengurus\DocumentRequestController as PengurusDocumentRequestController;
 use App\Http\Controllers\Pengurus\DocumentSettingController;
 use App\Http\Controllers\Pengurus\DocumentTypeController;
+use App\Http\Controllers\Pengurus\EmergencyContactController as PengurusEmergencyContactController;
+use App\Http\Controllers\Pengurus\EventController as PengurusEventController;
 use App\Http\Controllers\Pengurus\HouseholdController as PengurusHouseholdController;
 use App\Http\Controllers\Pengurus\PopulationEventController as PengurusPopulationEventController;
 use App\Http\Controllers\Pengurus\ResidentController as PengurusResidentController;
@@ -41,8 +50,25 @@ Route::middleware(['auth', 'pengurus.idle'])->group(function (): void {
 });
 
 Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function (): void {
-    Route::redirect('/', '/dashboard')->name('home');
+    Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::inertia('/dashboard', 'Dashboard')->name('dashboard');
+
+    Route::get('/pengumuman/{announcement}', [ResidentAnnouncementController::class, 'show'])
+        ->whereUlid('announcement')
+        ->name('pengumuman.show');
+
+    Route::prefix('/kegiatan')->name('kegiatan.')->group(function (): void {
+        Route::get('/', [ResidentEventController::class, 'index'])->name('index');
+        Route::get('/{event}', [ResidentEventController::class, 'show'])
+            ->whereUlid('event')
+            ->name('show');
+        Route::put('/{event}/kehadiran', [EventRsvpController::class, 'upsert'])
+            ->whereUlid('event')
+            ->name('rsvp');
+    });
+
+    Route::get('/kontak-darurat', [ResidentEmergencyContactController::class, 'index'])->name('kontak-darurat.index');
+    Route::get('/statistik', [StatisticsController::class, 'index'])->name('statistik.index');
 
     Route::prefix('/notifikasi')->name('notifications.')->group(function (): void {
         Route::get('/', [NotificationController::class, 'index'])->name('index');
@@ -230,5 +256,41 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
             ->whereUlid('household')
             ->name('households.upsert');
         Route::get('/laporan', [BansosReportController::class, 'download'])->name('report');
+    });
+
+    Route::prefix('/pengurus/pengumuman')->name('pengurus.pengumuman.')->group(function (): void {
+        Route::get('/', [PengurusAnnouncementController::class, 'index'])->name('index');
+        Route::post('/', [PengurusAnnouncementController::class, 'store'])->name('store');
+        Route::put('/{announcement}', [PengurusAnnouncementController::class, 'update'])
+            ->whereUlid('announcement')
+            ->name('update');
+        Route::delete('/{announcement}', [PengurusAnnouncementController::class, 'destroy'])
+            ->whereUlid('announcement')
+            ->name('destroy');
+    });
+
+    Route::prefix('/pengurus/kegiatan')->name('pengurus.kegiatan.')->group(function (): void {
+        Route::get('/', [PengurusEventController::class, 'index'])->name('index');
+        Route::post('/', [PengurusEventController::class, 'store'])->name('store');
+        Route::put('/{event}', [PengurusEventController::class, 'update'])
+            ->whereUlid('event')
+            ->name('update');
+        Route::delete('/{event}', [PengurusEventController::class, 'destroy'])
+            ->whereUlid('event')
+            ->name('destroy');
+        Route::get('/{event}/kehadiran', [PengurusEventController::class, 'recap'])
+            ->whereUlid('event')
+            ->name('recap');
+    });
+
+    Route::prefix('/pengurus/kontak-darurat')->name('pengurus.kontak-darurat.')->group(function (): void {
+        Route::get('/', [PengurusEmergencyContactController::class, 'index'])->name('index');
+        Route::post('/', [PengurusEmergencyContactController::class, 'store'])->name('store');
+        Route::put('/{emergencyContact}', [PengurusEmergencyContactController::class, 'update'])
+            ->whereUlid('emergencyContact')
+            ->name('update');
+        Route::delete('/{emergencyContact}', [PengurusEmergencyContactController::class, 'destroy'])
+            ->whereUlid('emergencyContact')
+            ->name('destroy');
     });
 });
