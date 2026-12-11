@@ -2,13 +2,13 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-12 — BE-15 siap review.
+Terakhir diperbarui: 2026-12-12 — BE-16 siap review.
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 16 | 0 | 1 | 10 | 2 |
+| 15 | 0 | 1 | 11 | 2 |
 
 ## Sedang dikerjakan
 
@@ -20,14 +20,13 @@ Terakhir diperbarui: 2026-12-12 — BE-15 siap review.
 
 Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 
-1. [BE-16](BE-16-import-excel.md)
-2. [BE-20](BE-20-document-types-templates.md)
+1. [BE-20](BE-20-document-types-templates.md)
 
 ## Menunggu review
 
 | Tiket | Selesai dikerjakan | Yang perlu dicek |
 |---|---|---|
-| [BE-15](BE-15-change-requests.md) | 2026-12-12 | Tabel `data_change_requests` (+ partial unique index & CHECK constraint), allowlist 6 field (`address`, `whatsapp_number`, `education`, `occupation`, `marital_status`, `blood_type`), blokir keputusan KK sendiri (`authorization.md` §3.1), persetujuan transaksional + audit, kontrak `Keluarga/Show` & `Pengurus/Perubahan/Index` (`final`) |
+| [BE-16](BE-16-import-excel.md) | 2026-12-12 | Impor Excel/CSV streaming (`openspout/openspout`), validasi dry-run per baris tanpa tulis DB, commit satu transaksi atomik, file kredensial `.xlsx` terenkripsi (`FieldEncrypter`) sekali unduh + kedaluwarsa 30 menit + scheduler `nusawarga:imports:cleanup`, audit tanpa isi, kontrak `Pengurus/Impor/Index` (`final`) |
 
 ## Selesai
 
@@ -43,6 +42,7 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 | [BE-12](BE-12-authorization-base.md) | 2026-12-12 | Gate dasar, `AuditLogPolicy`, pola 404 lintas KK (`HouseholdOwnedPolicy` + `BelongsToHouseholdScope`), helper & dataset matriks Pest (`roles.*`), `Pengurus/Audit/Index` (PR #8 di-merge ke `main`) |
 | [BE-13](BE-13-households-residents.md) | 2026-12-12 | Migrasi `households`/`residents` + FK `users.household_id`, `CreateHouseholdAccount`, CRUD KK & anggota, pencarian `pg_trgm` & blind index `POST /pengurus/kk/cari-identitas`, `buka-nik`/`buka-kk` teraudit, daftar ringkas Bendahara, kontrak `Keluarga/Show`, `Pengurus/Kk/Index`, `Pengurus/Kk/Show` (PR #9 di-merge ke `main`) |
 | [BE-14](BE-14-population-events.md) | 2026-12-12 | Tabel `population_events`, 6 jenis mutasi penduduk tanpa hapus data, `TransferHouseholdAccount` (cabut peran pengurus, blokir Ketua, reset sandi + cabut sesi, audit `account.transferred`), pembaruan kontrak `Pengurus/Kk/Show` (PR #10 di-merge ke `main`) |
+| [BE-15](BE-15-change-requests.md) | 2026-12-12 | Tabel `data_change_requests` (+ partial unique index & CHECK constraint), allowlist 6 field, blokir keputusan KK sendiri, persetujuan transaksional + audit, kontrak `Keluarga/Show` & `Pengurus/Perubahan/Index` (PR #11 di-merge ke `main`) |
 
 ## Blocked
 
@@ -76,8 +76,8 @@ Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang
 | [BE-12](BE-12-authorization-base.md) | Gate, Policy dasar, dan audit log viewer | 1 | BE-10 | `done` |
 | [BE-13](BE-13-households-residents.md) | Data KK dan anggota | 1 | BE-12 | `done` |
 | [BE-14](BE-14-population-events.md) | Mutasi penduduk dan pengalihan akun KK | 1 | BE-13 | `done` |
-| [BE-15](BE-15-change-requests.md) | Pengajuan perubahan data oleh warga | 1 | BE-13 | `review` |
-| [BE-16](BE-16-import-excel.md) | Impor data awal dari Excel/CSV | 1 | BE-13 | `todo` |
+| [BE-15](BE-15-change-requests.md) | Pengajuan perubahan data oleh warga | 1 | BE-13 | `done` |
+| [BE-16](BE-16-import-excel.md) | Impor data awal dari Excel/CSV | 1 | BE-13 | `review` |
 | [BE-20](BE-20-document-types-templates.md) | Jenis surat, field, templat, format nomor | 1 | BE-12 | `todo` |
 | [BE-21](BE-21-document-requests-flow.md) | Pengajuan dan alur status surat | 1 | BE-20, BE-05 | `todo` |
 | [BE-22](BE-22-document-pdf.md) | PDF surat, pratinjau ber-watermark, dan salinan | 1 | BE-21 | `todo` |

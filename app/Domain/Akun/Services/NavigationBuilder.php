@@ -31,6 +31,10 @@ final class NavigationBuilder
             $items[] = 'warga.perubahan';
         }
 
+        if ($user->can('import-residents')) {
+            $items[] = 'warga.impor';
+        }
+
         if ($user->can('viewAny', User::class)) {
             $items[] = 'akun.kelola';
         }
