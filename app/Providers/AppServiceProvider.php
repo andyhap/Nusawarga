@@ -3,16 +3,19 @@
 namespace App\Providers;
 
 use App\Domain\Akun\Enums\Role;
+use App\Domain\Dokumen\Models\DocumentType;
 use App\Domain\Shared\Audit\AuditLog;
 use App\Domain\Shared\Crypto\BlindIndex;
 use App\Domain\Shared\Crypto\FieldEncrypter;
 use App\Domain\Shared\Files\PrivateFileRegistry;
+use App\Domain\Shared\Html\HtmlSanitizer;
 use App\Domain\Warga\Models\DataChangeRequest;
 use App\Domain\Warga\Models\Household;
 use App\Domain\Warga\Models\Resident;
 use App\Models\User;
 use App\Policies\AuditLogPolicy;
 use App\Policies\DataChangeRequestPolicy;
+use App\Policies\DocumentTypePolicy;
 use App\Policies\HouseholdPolicy;
 use App\Policies\ResidentPolicy;
 use App\Policies\UserPolicy;
@@ -40,6 +43,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(FieldEncrypter::class, fn (): FieldEncrypter => FieldEncrypter::fromConfig());
         $this->app->singleton(BlindIndex::class, fn (): BlindIndex => BlindIndex::fromConfig());
         $this->app->singleton(PrivateFileRegistry::class);
+        $this->app->singleton(HtmlSanitizer::class);
     }
 
     /**
@@ -69,6 +73,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Household::class, HouseholdPolicy::class);
         Gate::policy(Resident::class, ResidentPolicy::class);
         Gate::policy(DataChangeRequest::class, DataChangeRequestPolicy::class);
+        Gate::policy(DocumentType::class, DocumentTypePolicy::class);
     }
 
     protected function configureGates(): void
@@ -85,6 +90,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-accounts', static fn (User $user): bool => $user->hasAnyRole([Role::Sekretaris, Role::Ketua]));
         Gate::define('manage-roles', static fn (User $user): bool => $user->isKetua());
         Gate::define('import-residents', static fn (User $user): bool => $user->isSekretaris());
+        Gate::define('manage-document-settings', static fn (User $user): bool => $user->hasAnyRole([Role::Sekretaris, Role::Ketua]));
     }
 
     protected function configureRateLimiting(): void

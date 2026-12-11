@@ -8,6 +8,8 @@ use App\Http\Controllers\Keluarga\HouseholdController as KeluargaHouseholdContro
 use App\Http\Controllers\Pengurus\AccountController;
 use App\Http\Controllers\Pengurus\AuditLogController;
 use App\Http\Controllers\Pengurus\DataChangeRequestController as PengurusDataChangeRequestController;
+use App\Http\Controllers\Pengurus\DocumentSettingController;
+use App\Http\Controllers\Pengurus\DocumentTypeController;
 use App\Http\Controllers\Pengurus\HouseholdController as PengurusHouseholdController;
 use App\Http\Controllers\Pengurus\PopulationEventController as PengurusPopulationEventController;
 use App\Http\Controllers\Pengurus\ResidentController as PengurusResidentController;
@@ -100,6 +102,27 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::get('/{token}/kredensial', [ResidentImportController::class, 'downloadCredentials'])
             ->where('token', '[a-f0-9]{64}')
             ->name('credentials');
+    });
+
+    Route::prefix('/pengurus/jenis-surat')->name('pengurus.jenis-surat.')->group(function (): void {
+        Route::get('/', [DocumentTypeController::class, 'index'])->name('index');
+        Route::post('/', [DocumentTypeController::class, 'store'])->name('store');
+        Route::put('/pengaturan', [DocumentSettingController::class, 'update'])->name('settings.update');
+        Route::get('/{documentType}', [DocumentTypeController::class, 'edit'])
+            ->whereUlid('documentType')
+            ->name('edit');
+        Route::put('/{documentType}', [DocumentTypeController::class, 'update'])
+            ->whereUlid('documentType')
+            ->name('update');
+        Route::patch('/{documentType}/status', [DocumentTypeController::class, 'toggleStatus'])
+            ->whereUlid('documentType')
+            ->name('status');
+        Route::put('/{documentType}/field', [DocumentTypeController::class, 'syncFields'])
+            ->whereUlid('documentType')
+            ->name('fields.sync');
+        Route::post('/{documentType}/templat', [DocumentTypeController::class, 'storeTemplate'])
+            ->whereUlid('documentType')
+            ->name('templates.store');
     });
 
     Route::prefix('/pengurus/akun')->name('pengurus.akun.')->group(function (): void {
