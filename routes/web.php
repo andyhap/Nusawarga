@@ -23,6 +23,8 @@ use App\Http\Controllers\Pengurus\DataChangeRequestController as PengurusDataCha
 use App\Http\Controllers\Pengurus\DocumentRequestController as PengurusDocumentRequestController;
 use App\Http\Controllers\Pengurus\DocumentSettingController;
 use App\Http\Controllers\Pengurus\DocumentTypeController;
+use App\Http\Controllers\Pengurus\DuesRateController;
+use App\Http\Controllers\Pengurus\DuesTypeController;
 use App\Http\Controllers\Pengurus\EmergencyContactController as PengurusEmergencyContactController;
 use App\Http\Controllers\Pengurus\EventController as PengurusEventController;
 use App\Http\Controllers\Pengurus\HouseholdController as PengurusHouseholdController;
@@ -292,5 +294,27 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::delete('/{emergencyContact}', [PengurusEmergencyContactController::class, 'destroy'])
             ->whereUlid('emergencyContact')
             ->name('destroy');
+    });
+
+    Route::prefix('/pengurus/iuran')->name('pengurus.iuran.')->group(function (): void {
+        Route::get('/jenis', [DuesTypeController::class, 'index'])->name('jenis.index');
+        Route::post('/jenis', [DuesTypeController::class, 'store'])->name('jenis.store');
+        Route::put('/jenis/{duesType}', [DuesTypeController::class, 'update'])
+            ->whereUlid('duesType')
+            ->name('jenis.update');
+
+        Route::post('/tarif', [DuesRateController::class, 'store'])->name('tarif.store');
+        Route::put('/tarif/{duesRate}', [DuesRateController::class, 'update'])
+            ->whereUlid('duesRate')
+            ->name('tarif.update');
+        Route::delete('/tarif/{duesRate}', [DuesRateController::class, 'destroy'])
+            ->whereUlid('duesRate')
+            ->name('tarif.destroy');
+        Route::post('/tarif/{duesRate}/setujui', [DuesRateController::class, 'approve'])
+            ->whereUlid('duesRate')
+            ->name('tarif.approve');
+        Route::post('/tarif/{duesRate}/tolak', [DuesRateController::class, 'reject'])
+            ->whereUlid('duesRate')
+            ->name('tarif.reject');
     });
 });

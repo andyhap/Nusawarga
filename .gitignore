@@ -41,6 +41,7 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+/skills
 
 # Dokumen sumber (tidak dilacak Git)
 *.pdf

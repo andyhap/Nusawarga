@@ -2,13 +2,13 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-12 — BE-40 selesai (PR #18), BE-41 siap review.
+Terakhir diperbarui: 2026-12-12 — BE-41 selesai (PR #19), BE-30 siap review.
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 9 | 0 | 1 | 17 | 2 |
+| 8 | 0 | 1 | 18 | 2 |
 
 ## Sedang dikerjakan
 
@@ -20,15 +20,15 @@ Terakhir diperbarui: 2026-12-12 — BE-40 selesai (PR #18), BE-41 siap review.
 
 Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 
-1. [BE-30](BE-30-dues-types-rates.md)
-2. [BE-31](BE-31-dues-payments.md) (bergantung BE-30)
-3. [BE-32](BE-32-arrears.md) (bergantung BE-31)
+1. [BE-31](BE-31-dues-payments.md) (bergantung BE-30)
+2. [BE-32](BE-32-arrears.md) (bergantung BE-31)
+3. [BE-33](BE-33-cash-book-reports.md) (bergantung BE-31, BE-23)
 
 ## Menunggu review
 
 | Tiket | Selesai dikerjakan | Yang perlu dicek |
 |---|---|---|
-| [BE-41](BE-41-information.md) | 2026-12-12 | Migrasi 4 tabel informasi (`announcements`, `events`, `event_rsvps` UNIQUE per KK + CHECK headcount, `emergency_contacts`), sanitasi HTMLPurifier + gambar privat `/files/pengumuman/{id}`, RSVP per KK dibatasi anggota aktif & ditutup saat kegiatan dimulai, statistik agregat real-time dengan suppression `<3`, CRUD & rekap kehadiran khusus S/K + menu `informasi.kelola`, kontrak 10 halaman di `pages.md` |
+| [BE-30](BE-30-dues-types-rates.md) | 2026-12-12 | Migrasi `dues_types`, `dues_rates` (partial unique `status = 'disetujui'` + CHECK nominal/tanggal 1/keputusan), `cash_categories` + `CashCategorySeeder`; alur draf → disetujui/ditolak dengan tarif disetujui immutable; notifikasi in-app `DuesRatePending` ke Ketua; menu `iuran.jenis` & `counts.tarif_menunggu`; kontrak `Pengurus/Iuran/Jenis` di `pages.md` |
 
 ## Selesai
 
@@ -51,6 +51,7 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 | [BE-22](BE-22-document-pdf.md) | 2026-12-12 | PDF surat A4 `DejaVu Sans` (`barryvdh/laravel-dompdf`), pratinjau ber-watermark `BUKAN DOKUMEN RESMI` tanpa blok TTD, permintaan salinan memakai nomor & templat surat asal (PR #16 di-merge ke `main`) |
 | [BE-23](BE-23-whatsapp-notifications.md) | 2026-12-12 | Adapter `WhatsAppSender` + driver `log`, queue `notifications` (3x retry), `whatsapp_messages` & notifikasi in-app, kirim ulang manual S/K, kontrak `Akun/Notifikasi` & `Pengurus/WhatsApp/Index` (PR #17 di-merge ke `main`) |
 | [BE-40](BE-40-bansos.md) | 2026-12-12 | Program & kriteria bansos, status kelayakan & checklist manual per KK, laporan PDF A4 landscape (No. KK dimasking), akses eksklusif S/K, kontrak `Pengurus/Bansos/Program` & `Kelayakan` (PR #18 di-merge ke `main`) |
+| [BE-41](BE-41-information.md) | 2026-12-12 | Pengumuman (HTMLPurifier + gambar privat), kalender kegiatan + RSVP per KK, kontak darurat, statistik penduduk real-time dengan suppression `<3`, kontrak 10 halaman (PR #19 di-merge ke `main`) |
 
 ## Blocked
 
@@ -90,12 +91,12 @@ Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang
 | [BE-21](BE-21-document-requests-flow.md) | Pengajuan dan alur status surat | 1 | BE-20, BE-05 | `done` |
 | [BE-22](BE-22-document-pdf.md) | PDF surat, pratinjau ber-watermark, dan salinan | 1 | BE-21 | `done` |
 | [BE-23](BE-23-whatsapp-notifications.md) | Adapter WhatsApp dan notifikasi in-app | 1 | BE-21 | `done` |
-| [BE-30](BE-30-dues-types-rates.md) | Jenis iuran dan tarif | 1 | BE-12, BE-23 | `todo` |
+| [BE-30](BE-30-dues-types-rates.md) | Jenis iuran dan tarif | 1 | BE-12, BE-23 | `review` |
 | [BE-31](BE-31-dues-payments.md) | Pencatatan pembayaran iuran | 1 | BE-30 | `todo` |
 | [BE-32](BE-32-arrears.md) | Awal penagihan, tunggakan, dan status iuran warga | 1 | BE-31 | `todo` |
 | [BE-33](BE-33-cash-book-reports.md) | Buku kas dan laporan bulanan | 1 | BE-31, BE-23 | `todo` |
 | [BE-40](BE-40-bansos.md) | Program dan kelayakan bansos | 1 | BE-13 | `done` |
-| [BE-41](BE-41-information.md) | Pengumuman, kegiatan, kontak darurat, statistik | 1 | BE-13 | `review` |
+| [BE-41](BE-41-information.md) | Pengumuman, kegiatan, kontak darurat, statistik | 1 | BE-13 | `done` |
 | [BE-50](BE-50-complaints.md) | Pengaduan | 2 | BE-12, BE-05, BE-23 | `todo` |
 | [BE-51](BE-51-inventory.md) | Inventaris dan peminjaman | 2 | BE-12, BE-23 | `todo` |
 | [BE-52](BE-52-event-documentation.md) | Arsip dokumentasi kegiatan | 2 | BE-41, BE-05 | `todo` |

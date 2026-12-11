@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder
         // Akun Ketua awal dibuat lewat `php artisan nusawarga:ketua:assign` (BE-11).
         $this->call([
             DocumentTypeSeeder::class,
+            CashCategorySeeder::class,
         ]);
     }
 }
