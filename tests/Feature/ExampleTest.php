@@ -17,12 +17,12 @@ class ExampleTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function test_authenticated_user_visiting_home_is_redirected_to_dashboard()
+    public function test_authenticated_user_visiting_home_sees_beranda()
     {
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->get(route('home'));
 
-        $response->assertRedirect('/dashboard');
+        $response->assertOk();
     }
 }

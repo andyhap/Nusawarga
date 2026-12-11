@@ -8,6 +8,10 @@ use App\Domain\Dokumen\Events\DocumentRequestStatusChanged;
 use App\Domain\Dokumen\Models\DocumentRequest;
 use App\Domain\Dokumen\Models\DocumentType;
 use App\Domain\Dokumen\Services\DocumentAttachmentResolver;
+use App\Domain\Informasi\Models\Announcement;
+use App\Domain\Informasi\Models\EmergencyContact;
+use App\Domain\Informasi\Models\Event as CommunityEvent;
+use App\Domain\Informasi\Services\AnnouncementImageResolver;
 use App\Domain\Notifikasi\Contracts\WhatsAppSender;
 use App\Domain\Notifikasi\Listeners\HandleDocumentRequestStatusChanged;
 use App\Domain\Notifikasi\Models\WhatsAppMessage;
@@ -21,11 +25,14 @@ use App\Domain\Warga\Models\DataChangeRequest;
 use App\Domain\Warga\Models\Household;
 use App\Domain\Warga\Models\Resident;
 use App\Models\User;
+use App\Policies\AnnouncementPolicy;
 use App\Policies\AuditLogPolicy;
 use App\Policies\BansosProgramPolicy;
 use App\Policies\DataChangeRequestPolicy;
 use App\Policies\DocumentRequestPolicy;
 use App\Policies\DocumentTypePolicy;
+use App\Policies\EmergencyContactPolicy;
+use App\Policies\EventPolicy;
 use App\Policies\HouseholdPolicy;
 use App\Policies\ResidentPolicy;
 use App\Policies\UserPolicy;
@@ -92,6 +99,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(DocumentRequest::class, DocumentRequestPolicy::class);
         Gate::policy(WhatsAppMessage::class, WhatsAppMessagePolicy::class);
         Gate::policy(BansosProgram::class, BansosProgramPolicy::class);
+        Gate::policy(Announcement::class, AnnouncementPolicy::class);
+        Gate::policy(CommunityEvent::class, EventPolicy::class);
+        Gate::policy(EmergencyContact::class, EmergencyContactPolicy::class);
     }
 
     protected function configureEvents(): void
@@ -106,6 +116,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $registry = $this->app->make(PrivateFileRegistry::class);
         $registry->register('lampiran', DocumentAttachmentResolver::class);
+        $registry->register('pengumuman', AnnouncementImageResolver::class);
     }
 
     protected function configureGates(): void

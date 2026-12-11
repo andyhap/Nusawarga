@@ -1145,6 +1145,318 @@ Aksi:
 |---|---|---|---|
 | Catat / ubah kelayakan KK | `PUT /pengurus/bansos/kk/{household}` | `{ program_public_id, status, note?, criteria?: [{ criterion_public_id, is_met }] }` | S/K. Upsert unik `(household_id, program_id)`, memvalidasi kepemilikan kriteria pada program, menetapkan `decided_by` & `decided_at`, mencatat audit `bansos.eligibility.created` / `bansos.eligibility.updated`, redirect kembali + `flash.success` |
 
+### 4.2q `Beranda` — `GET /` (FE-INF-01, BE-41)
+
+Akses: semua akun yang login dan telah melewati ganti sandi awal. Menampilkan pengumuman aktif (disematkan di atas, lalu terbaru), ringkasan pribadi, dan 3 kegiatan mendatang terdekat.
+
+```ts
+// resources/js/types/pages/Informasi.ts
+export type AnnouncementStatus = 'aktif' | 'terjadwal' | 'kedaluwarsa';
+
+export interface AnnouncementCardItem {
+  public_id: string;
+  title: string;
+  excerpt: string;
+  image_url: string | null;          // /files/pengumuman/{public_id}
+  is_pinned: boolean;
+  published_at: string;              // ISO 8601 Asia/Makassar
+  expires_at: string | null;
+}
+
+export interface UpcomingEventItem {
+  public_id: string;
+  title: string;
+  location: string;
+  starts_at: string;
+  ends_at: string;
+}
+
+export interface BerandaProps {
+  announcements: Paginated<AnnouncementCardItem>;
+  upcoming_events: UpcomingEventItem[];
+  summary: {
+    document_attention_count: number; // pengajuan surat berstatus perlu_perbaikan / siap_diambil milik KK sendiri
+    upcoming_events_count: number;
+  };
+}
+```
+
+### 4.2r `Pengumuman/Show` — `GET /pengumuman/{announcement}` (FE-INF-02, BE-41)
+
+Akses: semua akun login untuk pengumuman **aktif**; Sekretaris & Ketua juga dapat melihat pengumuman terjadwal/kedaluwarsa. Untuk warga, pengumuman yang belum terbit atau sudah kedaluwarsa menjawab `404`. `body_html` selalu disanitasi HTMLPurifier di server.
+
+```ts
+export interface PengumumanShowProps {
+  announcement: {
+    public_id: string;
+    title: string;
+    body_html: string;               // HTML ter-sanitasi (dirender lewat SafeHtml)
+    image_url: string | null;        // /files/pengumuman/{public_id}
+    is_pinned: boolean;
+    status: AnnouncementStatus;
+    published_at: string;
+    expires_at: string | null;
+  };
+  can: {
+    manage: boolean;
+  };
+}
+```
+
+### 4.2s `Kegiatan/Index` — `GET /kegiatan` (FE-INF-03, BE-41)
+
+Akses: semua akun login. Query: `?month=YYYY-MM&scope=mendatang|selesai|semua&page=1&per_page=15`.
+
+```ts
+export interface EventRsvpSummary {
+  attending: boolean;
+  headcount: number;
+}
+
+export interface EventListItem {
+  public_id: string;
+  title: string;
+  location: string;
+  starts_at: string;
+  ends_at: string;
+  has_started: boolean;
+  has_ended: boolean;
+  my_rsvp: EventRsvpSummary | null;
+}
+
+export interface KegiatanIndexProps {
+  events: Paginated<EventListItem>;
+  calendar_events: UpcomingEventItem[];
+  filters: {
+    month: string;                   // YYYY-MM
+    scope: 'mendatang' | 'selesai' | 'semua';
+  };
+}
+```
+
+### 4.2t `Kegiatan/Show` — `GET /kegiatan/{event}` (FE-INF-03, BE-41)
+
+Akses: semua akun login.
+
+```ts
+export interface KegiatanShowProps {
+  event: {
+    public_id: string;
+    title: string;
+    description: string | null;
+    location: string;
+    starts_at: string;
+    ends_at: string;
+    has_started: boolean;
+    has_ended: boolean;
+  };
+  my_rsvp: {
+    attending: boolean;
+    headcount: number;
+    updated_at: string | null;
+  } | null;
+  max_headcount: number;             // jumlah anggota aktif KK sendiri
+  can: {
+    rsvp: boolean;                   // true bila punya KK aktif dan !has_started
+    view_recap: boolean;             // true untuk S/K
+  };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Simpan / ubah RSVP KK | `PUT /kegiatan/{event}/kehadiran` | `{ attending: boolean, headcount?: number }` | Semua akun ber-KK sebelum `starts_at`. Bila `attending = true`, `headcount` wajib 1..`max_headcount`; bila `false`, dinormalisasi ke `0`. Ditolak (422) jika kegiatan sudah dimulai. Mencatat audit `event_rsvp.created` / `event_rsvp.updated`, redirect ke `/kegiatan/{event}` + `flash.success` |
+
+### 4.2u `KontakDarurat/Index` — `GET /kontak-darurat` (FE-INF-04, BE-41)
+
+Akses: semua akun login. Query: `?category=semua|puskesmas|damkar|polisi|ambulans|lainnya`.
+
+```ts
+export type EmergencyContactCategory = 'puskesmas' | 'damkar' | 'polisi' | 'ambulans' | 'lainnya';
+
+export interface EmergencyContactItem {
+  public_id: string;
+  category: EmergencyContactCategory;
+  name: string;
+  phone: string;
+  phone_href: string | null;         // tel:... tervalidasi
+  whatsapp_href: string | null;      // https://wa.me/62... bila nomor seluler Indonesia
+  address: string | null;
+  sort_order: number;
+}
+
+export interface CategoryOption {
+  value: EmergencyContactCategory;
+  label: string;
+}
+
+export interface KontakDaruratIndexProps {
+  contacts: EmergencyContactItem[];
+  categories: CategoryOption[];
+  filters: {
+    category: 'semua' | EmergencyContactCategory;
+  };
+}
+```
+
+### 4.2v `Statistik/Index` — `GET /statistik` (FE-WRG-08, BE-41)
+
+Akses: semua akun login. Dihitung langsung dari KK aktif & anggota aktif (`PopulationStatisticsService`). Sel dengan jumlah 1 atau 2 selalu disupresi (`count: null, display: '<3', is_suppressed: true`). Hanya agregat, tanpa daftar nama.
+
+```ts
+export interface StatisticCell {
+  count: number | null;              // null bila 1 <= nilai < 3
+  display: string;                   // "0", "<3", atau angka >= 3
+  is_suppressed: boolean;
+}
+
+export interface StatisticBucket extends StatisticCell {
+  key: string;
+  label: string;
+}
+
+export interface PopulationStatisticsData {
+  generated_at: string;
+  suppression_threshold: number;     // 3
+  total_households: StatisticCell;
+  total_residents: StatisticCell;
+  gender: StatisticBucket[];         // L, P
+  age_groups: StatisticBucket[];     // 0-5, 6-11, 12-17, 18-25, 26-40, 41-59, 60+
+  residency: StatisticBucket[];      // tetap, pendatang
+}
+
+export interface StatistikIndexProps {
+  statistics: PopulationStatisticsData;
+}
+```
+
+### 4.2w `Pengurus/Informasi/Pengumuman` — `GET /pengurus/pengumuman` (FE-INF-05, BE-41)
+
+Akses: hanya **Sekretaris dan Ketua** (`AnnouncementPolicy::manage`). Warga dan Bendahara ditolak `403`. Query: `?status=semua|aktif|terjadwal|kedaluwarsa&q=...&page=1&per_page=15`.
+
+```ts
+export interface PengurusAnnouncementRow {
+  public_id: string;
+  title: string;
+  body_html: string;
+  image_url: string | null;
+  is_pinned: boolean;
+  status: AnnouncementStatus;
+  published_at: string;
+  expires_at: string | null;
+  created_by_name: string;
+  updated_at: string | null;
+  can: { update: boolean; delete: boolean };
+}
+
+export interface PengurusInformasiPengumumanProps {
+  announcements: Paginated<PengurusAnnouncementRow>;
+  filters: { status: 'semua' | AnnouncementStatus; q: string };
+  upload_rules: UploadRules;         // 1 file, max 2048 KB, image/jpeg|png|webp
+  can: { create: boolean };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Buat pengumuman | `POST /pengurus/pengumuman` | `multipart/form-data`: `{ title, body_html, image?, is_pinned?, published_at?, expires_at? }` | S/K. Sanitasi HTMLPurifier, simpan gambar via `PrivateFileStore` (`pengumuman`), audit `announcement.created`, redirect ke `/pengurus/pengumuman` + `flash.success` |
+| Ubah pengumuman | `PUT /pengurus/pengumuman/{announcement}` | `{ title, body_html, image?, remove_image?, is_pinned?, published_at?, expires_at? }` (atau `POST` dengan `_method=PUT` untuk unggah file) | S/K. Audit `announcement.updated`, hapus gambar lama setelah commit bila diganti/dihapus, redirect kembali + `flash.success` |
+| Hapus pengumuman | `DELETE /pengurus/pengumuman/{announcement}` | — | S/K. Audit `announcement.deleted`, hapus file gambar setelah commit, redirect kembali + `flash.success` |
+
+### 4.2x `Pengurus/Informasi/Kegiatan` & `Pengurus/Informasi/KegiatanKehadiran` (FE-INF-05, BE-41)
+
+Akses: hanya **Sekretaris dan Ketua** (`EventPolicy::manage` / `viewRecap`). Warga dan Bendahara ditolak `403`.
+- Daftar kegiatan: `GET /pengurus/kegiatan?scope=semua|mendatang|selesai&page=1&per_page=15` (`Pengurus/Informasi/Kegiatan`)
+- Rekap kehadiran: `GET /pengurus/kegiatan/{event}/kehadiran` (`Pengurus/Informasi/KegiatanKehadiran`)
+
+```ts
+export interface PengurusEventRow {
+  public_id: string;
+  title: string;
+  description: string | null;
+  location: string;
+  starts_at: string;
+  ends_at: string;
+  has_started: boolean;
+  has_ended: boolean;
+  attending_households_count: number;
+  not_attending_households_count: number;
+  total_headcount: number;
+  can: { update: boolean; delete: boolean; view_recap: boolean };
+}
+
+export interface PengurusInformasiKegiatanProps {
+  events: Paginated<PengurusEventRow>;
+  filters: { scope: 'semua' | 'mendatang' | 'selesai' };
+  can: { create: boolean };
+}
+
+export interface EventRsvpRecapRow {
+  household_public_id: string;
+  head_name: string;
+  address: string;
+  attending: boolean;
+  headcount: number;
+  updated_at: string | null;
+}
+
+export interface PengurusInformasiKegiatanKehadiranProps {
+  event: {
+    public_id: string;
+    title: string;
+    location: string;
+    starts_at: string;
+    ends_at: string;
+    has_started: boolean;
+    has_ended: boolean;
+  };
+  summary: {
+    attending_households: number;
+    not_attending_households: number;
+    total_headcount: number;
+    total_responses: number;
+  };
+  rsvps: EventRsvpRecapRow[];
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Buat kegiatan | `POST /pengurus/kegiatan` | `{ title, description?, location, starts_at, ends_at }` | S/K. Validasi `ends_at > starts_at`, audit `event.created`, redirect ke `/pengurus/kegiatan` + `flash.success` |
+| Ubah kegiatan | `PUT /pengurus/kegiatan/{event}` | `{ title, description?, location, starts_at, ends_at }` | S/K. Audit `event.updated`, redirect kembali + `flash.success` |
+| Hapus kegiatan | `DELETE /pengurus/kegiatan/{event}` | — | S/K. Audit `event.deleted`, redirect kembali + `flash.success` |
+
+### 4.2y `Pengurus/Informasi/KontakDarurat` — `GET /pengurus/kontak-darurat` (FE-INF-05, BE-41)
+
+Akses: hanya **Sekretaris dan Ketua** (`EmergencyContactPolicy::manage`). Warga dan Bendahara ditolak `403`. Query: `?category=semua|puskesmas|damkar|polisi|ambulans|lainnya`.
+
+```ts
+export interface PengurusEmergencyContactRow extends EmergencyContactItem {
+  can: { update: boolean; delete: boolean };
+}
+
+export interface PengurusInformasiKontakDaruratProps {
+  contacts: PengurusEmergencyContactRow[];
+  categories: CategoryOption[];
+  filters: { category: 'semua' | EmergencyContactCategory };
+  can: { create: boolean };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Buat kontak | `POST /pengurus/kontak-darurat` | `{ category, name, phone, address?, sort_order? }` | S/K. Audit `emergency_contact.created`, redirect ke `/pengurus/kontak-darurat` + `flash.success` |
+| Ubah kontak | `PUT /pengurus/kontak-darurat/{emergencyContact}` | `{ category, name, phone, address?, sort_order? }` | S/K. Audit `emergency_contact.updated`, redirect kembali + `flash.success` |
+| Hapus kontak | `DELETE /pengurus/kontak-darurat/{emergencyContact}` | — | S/K. Audit `emergency_contact.deleted`, redirect kembali + `flash.success` |
+
 ### 4.3 `Error` — semua route (FE-ERR-01)
 
 Props: `{ status: 403 | 404 | 500 | 503 }`. Hanya dirender saat `APP_DEBUG=false`; saat debug, Laravel menampilkan halaman error bawaan. Status 419 (halaman kedaluwarsa) tidak memakai halaman ini, tetapi redirect kembali dengan `flash.toast = { type: 'error', message }`. Permintaan JSON tidak terpengaruh. Dijaga oleh `tests/Feature/ErrorPageTest.php`.
@@ -1166,7 +1478,7 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Pengurus/Kk/Show` | `/pengurus/kk/{kk}` | FE-WRG-04, 05, FE-IUR-05 | BE-13, BE-14, BE-32 | final |
 | `Pengurus/Perubahan/Index` | `/pengurus/perubahan` | FE-WRG-06 | BE-15 | final |
 | `Pengurus/Impor/Index` | `/pengurus/impor` | FE-WRG-07 | BE-16 | final |
-| `Statistik/Index` | `/statistik` | FE-WRG-08 | BE-41 | belum |
+| `Statistik/Index` | `/statistik` | FE-WRG-08 | BE-41 | final |
 | `Dokumen/Index` | `/surat` | FE-DOK-01 | BE-21 | final |
 | `Dokumen/Create` | `/surat/baru/{jenis}` | FE-DOK-02 | BE-21 | final |
 | `Dokumen/Show` | `/surat/{pengajuan}` | FE-DOK-03 | BE-21, BE-22 | final |
@@ -1184,11 +1496,11 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `LaporanKas/Index`, `LaporanKas/Show` | `/laporan-kas`, `/laporan-kas/{bulan}` | FE-KAS-03 | BE-33 | belum |
 | `Pengurus/Bansos/Program` | `/pengurus/bansos/program` | FE-BNS-01 | BE-40 | final |
 | `Pengurus/Bansos/Kelayakan` | `/pengurus/bansos/program/{program}` | FE-BNS-02 | BE-40 | final |
-| `Beranda` | `/` | FE-INF-01 | BE-41 | belum |
-| `Pengumuman/Show` | `/pengumuman/{id}` | FE-INF-02 | BE-41 | belum |
-| `Kegiatan/Index`, `Kegiatan/Show` | `/kegiatan`, `/kegiatan/{kegiatan}` | FE-INF-03, 06 | BE-41, BE-52 | belum |
-| `KontakDarurat/Index` | `/kontak-darurat` | FE-INF-04 | BE-41 | belum |
-| `Pengurus/Informasi/*` | `/pengurus/pengumuman…`, `/pengurus/kegiatan…`, `/pengurus/kontak-darurat…` | FE-INF-05 | BE-41 | belum |
+| `Beranda` | `/` | FE-INF-01 | BE-41 | final |
+| `Pengumuman/Show` | `/pengumuman/{id}` | FE-INF-02 | BE-41 | final |
+| `Kegiatan/Index`, `Kegiatan/Show` | `/kegiatan`, `/kegiatan/{kegiatan}` | FE-INF-03, 06 | BE-41, BE-52 | final |
+| `KontakDarurat/Index` | `/kontak-darurat` | FE-INF-04 | BE-41 | final |
+| `Pengurus/Informasi/Pengumuman`, `Kegiatan`, `KegiatanKehadiran`, `KontakDarurat` | `/pengurus/pengumuman…`, `/pengurus/kegiatan…`, `/pengurus/kontak-darurat…` | FE-INF-05 | BE-41 | final |
 | `Pengaduan/Index`, `Pengaduan/Show` | `/pengaduan`, `/pengaduan/{aduan}` | FE-ADU-01 | BE-50 | belum |
 | `Pengurus/Pengaduan/Index` | `/pengurus/pengaduan` | FE-ADU-02 | BE-50 | belum |
 | `Inventaris/Index`, `Inventaris/Show` | `/inventaris`, `/inventaris/{barang}` | FE-INV-01 | BE-51 | belum |
