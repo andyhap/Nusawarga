@@ -1,0 +1,100 @@
+# CI sesuai docs/system-design/operations.md §8. Build dan push image ada di BE-60.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_PASSWORD: ci-app-password
+      DB_MIGRATE_PASSWORD: ci-migrate-password
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # Skrip yang sama dengan service db di compose.yaml: tiga role, dua database, ekstensi.
+      - name: Siapkan role dan database PostgreSQL
+        env:
+          PGHOST: 127.0.0.1
+          PGPASSWORD: postgres
+          POSTGRES_USER: postgres
+          NUSAWARGA_APP_PASSWORD: ${{ env.DB_PASSWORD }}
+          NUSAWARGA_MIGRATE_PASSWORD: ${{ env.DB_MIGRATE_PASSWORD }}
+        run: sh docker/postgres/initdb/10-nusawarga.sh
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, intl, gd, zip, bcmath
+          coverage: none
+
+      - name: Lokasi cache Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Composer install
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Siapkan .env
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Bun install
+        run: bun install --frozen-lockfile
+
+      - name: Build aset
+        run: bun run build
+
+      - name: Type check (vue-tsc)
+        run: bunx vue-tsc --noEmit
+
+      - name: Lint dan format frontend
+        run: bun run check
+
+      - name: Pint
+        run: vendor/bin/pint --test
+
+      - name: Larastan
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Test (Pest, PostgreSQL)
+        run: php artisan test

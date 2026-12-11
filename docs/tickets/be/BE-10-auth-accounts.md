@@ -56,6 +56,8 @@ Pengguna bisa masuk dengan username, dan pengurus bisa membuat/mereset/menonakti
 
 <!-- Agen menambah baris: tanggal — apa yang dikerjakan / keputusan kecil / hambatan. -->
 
+- 2026-12-11 — Catatan dari BE-03: helper test per peran (`asWarga()`, `asSekretaris()`, `asBendahara()`, `asKetua()`) di `tests/Pest.php` ditunda ke tiket ini karena butuh tabel `user_roles`. Buat bersama factory user per peran.
+
 ## Hasil
 
 <!-- Diisi saat selesai: file penting yang berubah, perintah cek yang dijalankan beserta hasilnya, asumsi, sisa pekerjaan. -->

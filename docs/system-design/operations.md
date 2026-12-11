@@ -115,10 +115,10 @@ RPO ≤ 24 jam, RTO ≤ 1 hari kerja.
 
 Workflow `ci.yml` berjalan pada setiap PR dan push ke `main`/`staging`:
 1. Setup PHP 8.4 + Composer cache, lalu `composer install --no-interaction`.
-2. Setup Bun, lalu `bun install --frozen-lockfile`, `bun run build`, dan `bunx vue-tsc --noEmit`.
+2. Setup Bun, lalu `bun install --frozen-lockfile`, `bun run build`, `bunx vue-tsc --noEmit`, dan `bun run check`.
 3. `vendor/bin/pint --test`.
-4. `vendor/bin/phpstan analyse` (Larastan, level 6 sebagai awal).
-5. `php artisan test` (Pest) dengan service `postgres:17`, karena partial index dan trigger hanya teruji di PostgreSQL, bukan SQLite.
+4. `vendor/bin/phpstan analyse` (Larastan, level 7 sejak BE-01).
+5. `php artisan test` (Pest) dengan service `postgres:17`, karena partial index dan trigger hanya teruji di PostgreSQL, bukan SQLite. Role dan database disiapkan dengan skrip yang sama dengan Compose lokal (`docker/postgres/initdb/10-nusawarga.sh`).
 6. Pada `main`/`staging`: build & push image ke GHCR.
 
 Aturan merge: PR ke `main` wajib CI hijau dan 1 review.

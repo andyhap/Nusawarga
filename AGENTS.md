@@ -104,13 +104,13 @@ The source charter (`docs/Project Charter & WBS ... .pdf`) is background. Where 
 
 ### 7.4 Commands
 
-Valid since `BE-01`. Update this list when they change.
+Valid since `BE-03`. Update this list when they change.
 
 | Purpose | Command |
 |---|---|
 | Install | `composer install` and `bun install --frozen-lockfile` |
 | Dev server | `composer run dev` (needs `.env`; on this workstation PostgreSQL runs on the infra server, credentials in `~/.config/nusawarga/db.env`) |
-| Tests | `php artisan test` (PHPUnit for now, Pest from `BE-03`; runs on `nusawarga_test` through the `pgsql_migrate` connection) |
+| Tests | `php artisan test` (Pest; runs on `nusawarga_test` through the `pgsql_migrate` connection). New tests use Pest syntax; `tests/Pest.php` applies `RefreshDatabase` in `tests/Feature` |
 | Migrations | `php artisan migrate --database=pgsql_migrate` (never with the runtime `nusawarga_app` user, which has no DDL rights) |
 | Static analysis | `vendor/bin/phpstan analyse` |
 | PHP formatting | `vendor/bin/pint --test` (check), `vendor/bin/pint` (fix only files you changed) |
