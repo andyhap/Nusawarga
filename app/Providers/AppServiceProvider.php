@@ -7,8 +7,12 @@ use App\Domain\Shared\Audit\AuditLog;
 use App\Domain\Shared\Crypto\BlindIndex;
 use App\Domain\Shared\Crypto\FieldEncrypter;
 use App\Domain\Shared\Files\PrivateFileRegistry;
+use App\Domain\Warga\Models\Household;
+use App\Domain\Warga\Models\Resident;
 use App\Models\User;
 use App\Policies\AuditLogPolicy;
+use App\Policies\HouseholdPolicy;
+use App\Policies\ResidentPolicy;
 use App\Policies\UserPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -60,6 +64,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(AuditLog::class, AuditLogPolicy::class);
+        Gate::policy(Household::class, HouseholdPolicy::class);
+        Gate::policy(Resident::class, ResidentPolicy::class);
     }
 
     protected function configureGates(): void
