@@ -75,14 +75,14 @@ Read in this order. A later document never overrides an earlier one silently; if
 2. `docs/prd-backend.md` — requirements with IDs (`FR-*`, `NFR-*`), acceptance criteria, WBS codes, and iteration. Business rules, data, and permissions are decided here.
 3. `docs/system-design/` — how it is built: data model, authorization matrix, workflows, security, integrations, routes, operations. `pages.md` is the FE/BE contract for every Inertia page (props, forms, `can.*` flags).
 4. `docs/prd-frontend.md` — screens, navigation, shared components, status labels, and UI rules. It never overrides backend rules.
-5. `docs/tickets/` — backend tickets (`be/BE-xx-*.md`) and the progress board `be/PROGRESS.md`; frontend tasks are still listed in `docs/backlog-frontend.md`. Pick work from here.
+5. `docs/tickets/` — backend tickets (`be/BE-xx-*.md`, board `be/PROGRESS.md`) and frontend tickets (`fe/FE-xx-*.md`, board `fe/PROGRESS.md`). Pick work from here.
 6. `docs/backend.md` and `docs/frontend.md` — general engineering principles.
 
 The source charter (`docs/Project Charter & WBS ... .pdf`) is background. Where it conflicts with the documents above, the documents above win, because they record decisions made after the charter.
 
 ### 7.2 How to take a task
 
-- Follow the ticket workflow in `docs/tickets/README.md`: take the top ticket under "Berikutnya" in `docs/tickets/be/PROGRESS.md` whose dependencies are `done` (or the ticket the user names), set it to `doing`, and keep the ticket file and `PROGRESS.md` in sync in the same change.
+- Follow the ticket workflow in `docs/tickets/README.md`: take the top ticket under "Berikutnya" in `docs/tickets/be/PROGRESS.md` or `docs/tickets/fe/PROGRESS.md` whose dependencies are met (or the ticket the user names), set it to `doing`, and keep the ticket file and its `PROGRESS.md` in sync in the same change.
 - Work on one ticket at a time (one ticket per thread, unless tickets are continuous or explicitly worked on together such as `BE-02` and `BE-03`) and name its ID (for example `BE-04`) and the `FR-*` IDs it covers in the commit message or PR description.
 - Whenever a task needs an action that explicitly requires user permission under these rules (such as installing/changing Composer or Bun dependencies, running destructive commands, or moving a ticket to `done`), ask the user first whether they permit it instead of silently bypassing or working around it.
 - Keep the ticket's "Log kerja" current. If you stop before finishing, write where you stopped and the next step so another session can continue.
@@ -126,4 +126,4 @@ Valid since `BE-03`. Update this list when they change.
 - Feature tests cover the success path, validation failures, and every role in the authorization matrix that must be allowed or denied.
 - Pint, Larastan, the test suite, and the frontend build pass, or the report says which were skipped and why.
 - For pages: the contract in `pages.md` matches the code, the page works at 360 px and 1280 px wide, and `bunx vue-tsc --noEmit` passes.
-- Affected documents, `.env.example`, the ticket file, and `docs/tickets/be/PROGRESS.md` are updated.
+- Affected documents, `.env.example`, the ticket file, and the corresponding `PROGRESS.md` (`docs/tickets/be/PROGRESS.md` or `docs/tickets/fe/PROGRESS.md`) are updated.

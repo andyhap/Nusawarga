@@ -32,6 +32,7 @@ Parameter `{x}` berisi `public_id` (ULID) untuk resource yang terlihat warga.
 | Method | Path | Izin |
 |---|---|---|
 | GET | `/keluarga` (KK saya) | W |
+| POST | `/keluarga/buka-kk` · `/keluarga/anggota/{anggota}/buka-nik` | W (own, audit) |
 | POST | `/keluarga/perubahan` | W (own) |
 | GET | `/pengurus/kk`, `/pengurus/kk/{kk}` (cari nama/alamat lewat query) | S, K (B: daftar ringkas) |
 | POST | `/pengurus/kk/cari-identitas` (NIK/No. KK lengkap di body, bukan di URL) | S, K |
@@ -39,7 +40,7 @@ Parameter `{x}` berisi `public_id` (ULID) untuk resource yang terlihat warga.
 | POST/PUT | `/pengurus/kk/{kk}/anggota`, `/pengurus/anggota/{anggota}` | S |
 | POST | `/pengurus/anggota/{anggota}/mutasi` | S |
 | POST | `/pengurus/kk/{kk}/alihkan-akun` | S |
-| POST | `/pengurus/anggota/{anggota}/buka-nik` | S, K (audit) |
+| POST | `/pengurus/kk/{kk}/buka-kk` · `/pengurus/anggota/{anggota}/buka-nik` | S, K (audit) |
 | GET/POST | `/pengurus/perubahan`, `/pengurus/perubahan/{id}/putuskan` | S |
 | GET/POST | `/pengurus/impor`, `/pengurus/impor/validasi`, `/pengurus/impor/commit`, GET `/pengurus/impor/{token}/kredensial` | S |
 | GET | `/statistik` | Semua |

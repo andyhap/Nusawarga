@@ -20,7 +20,7 @@
 | Blind index | `HMAC-SHA256(BLIND_INDEX_KEY, normalize(nilai))` dalam bentuk hex 64 karakter. `normalize` = hapus spasi/non-digit dan pastikan 16 digit |
 | Kunci blind index | `BLIND_INDEX_KEY` (32 byte), terpisah dari kunci enkripsi. **Tidak boleh dirotasi** tanpa menghitung ulang seluruh index |
 | Pencarian | Hanya exact match: input dinormalisasi, di-HMAC, lalu dicari di `*_bidx`. Tidak ada pencarian sebagian NIK |
-| Tampilan | Default termasking (`6408********0001`, memakai `*_last4`). Membuka nilai lengkap membutuhkan aksi eksplisit, tercatat di audit `*.nik_revealed` |
+| Tampilan | Default termasking (`•••• •••• •••• 0001`, memakai `*_last4`). Membuka nilai lengkap membutuhkan aksi eksplisit, tercatat di audit `*.nik_revealed` / `*.kk_revealed` |
 | Rotasi kunci data | Artisan `nusawarga:crypto:rotate` membaca nilai dengan kunci lama (`DATA_ENCRYPTION_KEY_PREVIOUS`) dan menulis ulang dengan kunci baru secara bertahap |
 
 Catatan jadwal: skema kolom (`*_encrypted`, `*_bidx`, `*_last4`) dan cast sudah dipakai sejak **iterasi 1**. Pekerjaan iterasi 2 (WBS 1.4.10.3) meliputi enkripsi file, rotasi kunci, verifikasi bahwa tidak ada plaintext di database atau dump, dan uji.
