@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\Akun\PasswordController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Dokumen\DocumentRequestController as ResidentDocumentRequestController;
 use App\Http\Controllers\Files\PrivateFileDownloadController;
 use App\Http\Controllers\Keluarga\DataChangeRequestController as KeluargaDataChangeRequestController;
 use App\Http\Controllers\Keluarga\HouseholdController as KeluargaHouseholdController;
 use App\Http\Controllers\Pengurus\AccountController;
 use App\Http\Controllers\Pengurus\AuditLogController;
 use App\Http\Controllers\Pengurus\DataChangeRequestController as PengurusDataChangeRequestController;
+use App\Http\Controllers\Pengurus\DocumentRequestController as PengurusDocumentRequestController;
 use App\Http\Controllers\Pengurus\DocumentSettingController;
 use App\Http\Controllers\Pengurus\DocumentTypeController;
 use App\Http\Controllers\Pengurus\HouseholdController as PengurusHouseholdController;
@@ -102,6 +104,51 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::get('/{token}/kredensial', [ResidentImportController::class, 'downloadCredentials'])
             ->where('token', '[a-f0-9]{64}')
             ->name('credentials');
+    });
+
+    Route::prefix('/surat')->name('dokumen.')->group(function (): void {
+        Route::get('/', [ResidentDocumentRequestController::class, 'index'])->name('index');
+        Route::get('/baru/{documentType}', [ResidentDocumentRequestController::class, 'create'])
+            ->whereUlid('documentType')
+            ->name('create');
+        Route::post('/', [ResidentDocumentRequestController::class, 'store'])->name('store');
+        Route::get('/{documentRequest}', [ResidentDocumentRequestController::class, 'show'])
+            ->whereUlid('documentRequest')
+            ->name('show');
+        Route::put('/{documentRequest}', [ResidentDocumentRequestController::class, 'update'])
+            ->whereUlid('documentRequest')
+            ->name('update');
+        Route::post('/{documentRequest}/batal', [ResidentDocumentRequestController::class, 'cancel'])
+            ->whereUlid('documentRequest')
+            ->name('cancel');
+    });
+
+    Route::prefix('/pengurus/surat')->name('pengurus.dokumen.')->group(function (): void {
+        Route::get('/', [PengurusDocumentRequestController::class, 'index'])->name('index');
+        Route::get('/{documentRequest}', [PengurusDocumentRequestController::class, 'show'])
+            ->whereUlid('documentRequest')
+            ->name('show');
+        Route::post('/{documentRequest}/verifikasi', [PengurusDocumentRequestController::class, 'verify'])
+            ->whereUlid('documentRequest')
+            ->name('verify');
+        Route::post('/{documentRequest}/perlu-perbaikan', [PengurusDocumentRequestController::class, 'requestRevision'])
+            ->whereUlid('documentRequest')
+            ->name('revision');
+        Route::post('/{documentRequest}/tolak', [PengurusDocumentRequestController::class, 'reject'])
+            ->whereUlid('documentRequest')
+            ->name('reject');
+        Route::post('/{documentRequest}/setujui', [PengurusDocumentRequestController::class, 'approve'])
+            ->whereUlid('documentRequest')
+            ->name('approve');
+        Route::post('/{documentRequest}/siap-diambil', [PengurusDocumentRequestController::class, 'markReady'])
+            ->whereUlid('documentRequest')
+            ->name('ready');
+        Route::post('/{documentRequest}/diambil', [PengurusDocumentRequestController::class, 'markPickedUp'])
+            ->whereUlid('documentRequest')
+            ->name('picked-up');
+        Route::post('/{documentRequest}/diteruskan-rw', [PengurusDocumentRequestController::class, 'markForwardedToRw'])
+            ->whereUlid('documentRequest')
+            ->name('forwarded-rw');
     });
 
     Route::prefix('/pengurus/jenis-surat')->name('pengurus.jenis-surat.')->group(function (): void {

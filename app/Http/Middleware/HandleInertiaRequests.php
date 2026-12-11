@@ -3,8 +3,10 @@
 namespace App\Http\Middleware;
 
 use App\Domain\Akun\Services\NavigationBuilder;
+use App\Domain\Dokumen\Models\DocumentRequest;
 use App\Domain\Warga\Enums\DataChangeRequestStatus;
 use App\Domain\Warga\Models\DataChangeRequest;
+use App\Http\Controllers\Pengurus\DocumentRequestController as PengurusDocumentRequestController;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -69,6 +71,13 @@ class HandleInertiaRequests extends Middleware
         $counts = [
             'notifikasi_belum_dibaca' => 0,
         ];
+
+        if ($user !== null && $user->can('viewAnyPengurus', DocumentRequest::class)) {
+            $actionableStatuses = PengurusDocumentRequestController::actionableStatusesFor($user);
+            $counts['surat_perlu_tindakan'] = $actionableStatuses !== []
+                ? DocumentRequest::query()->whereIn('status', $actionableStatuses)->count()
+                : 0;
+        }
 
         if ($user !== null && $user->can('viewAny', DataChangeRequest::class)) {
             $counts['perubahan_menunggu'] = DataChangeRequest::query()

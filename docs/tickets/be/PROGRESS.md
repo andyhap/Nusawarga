@@ -2,13 +2,13 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-12 — BE-16 selesai (PR #12), BE-20 siap review.
+Terakhir diperbarui: 2026-12-12 — BE-20 selesai (PR #14), BE-21 siap review.
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 14 | 0 | 1 | 12 | 2 |
+| 13 | 0 | 1 | 13 | 2 |
 
 ## Sedang dikerjakan
 
@@ -20,7 +20,7 @@ Terakhir diperbarui: 2026-12-12 — BE-16 selesai (PR #12), BE-20 siap review.
 
 Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 
-1. [BE-21](BE-21-document-requests-flow.md) (menunggu BE-20)
+1. [BE-22](BE-22-document-pdf.md) (menunggu BE-21)
 2. [BE-40](BE-40-bansos.md)
 3. [BE-41](BE-41-information.md)
 
@@ -28,7 +28,7 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 
 | Tiket | Selesai dikerjakan | Yang perlu dicek |
 |---|---|---|
-| [BE-20](BE-20-document-types-templates.md) | 2026-12-12 | Migrasi `document_types`/`document_type_fields`/`document_templates` (immutable + trigger DB)/`app_settings`, sanitasi HTMLPurifier (`ezyang/htmlpurifier`), validasi placeholder + `TemplateRenderer`, format nomor surat `{seq:N}` + pratinjau, seeder 5 jenis surat awal, kontrak `Pengurus/JenisSurat/Index` & `Edit` (`final`) |
+| [BE-21](BE-21-document-requests-flow.md) | 2026-12-12 | Migrasi `document_requests`/`letter_number_counters`/`document_request_logs`/`document_attachments`, 10 Action state machine ber-`lockForUpdate`, nomor surat `FOR UPDATE` + reset tahunan + constraint unik, `applicant_snapshot` terenkripsi, lampiran `PrivateFileStore` (`/files/lampiran/{id}`), event `DocumentRequestStatusChanged`, kontrak `Dokumen/{Index,Create,Show}` & `Pengurus/Dokumen/{Index,Show}` (`final`) |
 
 ## Selesai
 
@@ -46,6 +46,7 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 | [BE-14](BE-14-population-events.md) | 2026-12-12 | Tabel `population_events`, 6 jenis mutasi penduduk tanpa hapus data, `TransferHouseholdAccount` (cabut peran pengurus, blokir Ketua, reset sandi + cabut sesi, audit `account.transferred`), pembaruan kontrak `Pengurus/Kk/Show` (PR #10 di-merge ke `main`) |
 | [BE-15](BE-15-change-requests.md) | 2026-12-12 | Tabel `data_change_requests` (+ partial unique index & CHECK constraint), allowlist 6 field, blokir keputusan KK sendiri, persetujuan transaksional + audit, kontrak `Keluarga/Show` & `Pengurus/Perubahan/Index` (PR #11 di-merge ke `main`) |
 | [BE-16](BE-16-import-excel.md) | 2026-12-12 | Impor Excel/CSV streaming (`openspout/openspout`), validasi dry-run, commit satu transaksi, file kredensial `.xlsx` terenkripsi sekali unduh + 30 menit + cleanup scheduler, kontrak `Pengurus/Impor/Index` (PR #12 di-merge ke `main`) |
+| [BE-20](BE-20-document-types-templates.md) | 2026-12-12 | Jenis surat dinamis, field, templat berversi immutable, sanitasi HTMLPurifier, format nomor surat `{seq:N}`, `app_settings`, seeder 5 jenis awal, kontrak `Pengurus/JenisSurat/Index` & `Edit` (PR #14 di-merge ke `main`) |
 
 ## Blocked
 
@@ -81,8 +82,8 @@ Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang
 | [BE-14](BE-14-population-events.md) | Mutasi penduduk dan pengalihan akun KK | 1 | BE-13 | `done` |
 | [BE-15](BE-15-change-requests.md) | Pengajuan perubahan data oleh warga | 1 | BE-13 | `done` |
 | [BE-16](BE-16-import-excel.md) | Impor data awal dari Excel/CSV | 1 | BE-13 | `done` |
-| [BE-20](BE-20-document-types-templates.md) | Jenis surat, field, templat, format nomor | 1 | BE-12 | `review` |
-| [BE-21](BE-21-document-requests-flow.md) | Pengajuan dan alur status surat | 1 | BE-20, BE-05 | `todo` |
+| [BE-20](BE-20-document-types-templates.md) | Jenis surat, field, templat, format nomor | 1 | BE-12 | `done` |
+| [BE-21](BE-21-document-requests-flow.md) | Pengajuan dan alur status surat | 1 | BE-20, BE-05 | `review` |
 | [BE-22](BE-22-document-pdf.md) | PDF surat, pratinjau ber-watermark, dan salinan | 1 | BE-21 | `todo` |
 | [BE-23](BE-23-whatsapp-notifications.md) | Adapter WhatsApp dan notifikasi in-app | 1 | BE-21 | `todo` |
 | [BE-30](BE-30-dues-types-rates.md) | Jenis iuran dan tarif | 1 | BE-12, BE-23 | `todo` |

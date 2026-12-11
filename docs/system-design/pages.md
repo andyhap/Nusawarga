@@ -517,38 +517,144 @@ Aksi:
 | Commit (Tahap 2) | `POST /pengurus/impor/commit` | `batch_public_id` (atau `file`) | Validasi ulang, lalu simpan seluruh KK, anggota, dan akun KK (`must_change_password = true`, peran `warga`) dalam satu transaksi; satu baris error membatalkan seluruhnya (422). File kredensial `.xlsx` disimpan terenkripsi (`FieldEncrypter`) dan audit `import.committed` mencatat ringkasan jumlah baris tanpa isi. Redirect ke `/pengurus/impor` + `flash.success` + `import_result` |
 | Unduh kredensial (sekali) | `GET /pengurus/impor/{token}/kredensial` | — | Hanya Sekretaris pembuat impor, dalam 30 menit, dan hanya sekali. File didekripsi lalu segera dihapus dari disk dan tercatat di audit `import.credentials_downloaded`. Akses kedua, kedaluwarsa, atau Sekretaris lain mengembalikan HTTP 404 |
 
-### 4.2 `Dokumen/Show` — `GET /surat/{pengajuan}` (FE-DOK-03)
+### 4.2 `Dokumen/Index` — `GET /surat` (FE-DOK-01)
+
+Menampilkan daftar pengajuan surat milik KK akun yang login serta daftar jenis surat aktif untuk memulai pengajuan baru.
 
 ```ts
+export type DocumentRequestStatus =
+  | 'diajukan'
+  | 'perlu_perbaikan'
+  | 'diverifikasi'
+  | 'disetujui'
+  | 'ditolak'
+  | 'dibatalkan'
+  | 'dicetak'
+  | 'siap_diambil'
+  | 'diambil';
+
+export type DocumentRequestKind = 'baru' | 'salinan';
+
+export interface ActiveDocumentTypeOption {
+  public_id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  attachment_policy: AttachmentPolicy;
+}
+
+export interface ResidentDocumentRequestListItem {
+  public_id: string;
+  jenis: { public_id: string; code: string; name: string };
+  kind: DocumentRequestKind;
+  status: DocumentRequestStatus;
+  status_note: string | null;
+  letter_number: string | null;
+  applicant_name: string;
+  purpose: string;
+  forwarded_to_rw_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DokumenIndexProps {
+  requests: Paginated<ResidentDocumentRequestListItem>;
+  document_types: ActiveDocumentTypeOption[];
+  filters: {
+    status: 'semua' | DocumentRequestStatus;
+  };
+  can: {
+    create: boolean;
+  };
+}
+```
+
+Query parameter: `status` (`semua` atau salah satu nilai `DocumentRequestStatus`), `page`, `per_page` (default 20, maks. 100).
+
+### 4.2a `Dokumen/Create` — `GET /surat/baru/{jenis}` (FE-DOK-02)
+
+Form pengajuan surat dinamis untuk jenis surat aktif. Mengembalikan 404 bila jenis surat nonaktif.
+
+```ts
+export interface DocumentApplicantOption {
+  public_id: string;
+  full_name: string;
+  family_relationship: string;
+  nik: MaskedIdentifier;
+}
+
+export interface DocumentFormField {
+  key: string;
+  label: string;
+  input_type: DocumentFieldInputType;
+  options: string[] | null;
+  is_required: boolean;
+  max_length: number | null;
+}
+
+export interface DokumenCreateProps {
+  document_type: ActiveDocumentTypeOption;
+  fields: DocumentFormField[];
+  applicants: DocumentApplicantOption[];
+  upload_rules: UploadRules; // { max_files: 3, max_kb: 2048, mimes: ['jpg','jpeg','png','webp','pdf'] }
+  can: {
+    submit: boolean; // POST /surat
+  };
+}
+```
+
+Form `POST /surat`:
+
+| Field | Tipe | Aturan |
+|---|---|---|
+| `document_type_public_id` | string (ULID) | wajib, jenis surat harus aktif |
+| `applicant_resident_public_id` | string (ULID) | wajib, anggota KK sendiri berstatus `aktif` |
+| `purpose` | string | wajib, maks. 255 karakter |
+| `field_values` | object | divalidasi server sesuai definisi field jenis surat |
+| `attachments[]` | File[] | sesuai `attachment_policy` (`none` menolak file, `required` minimal 1), maks. 3 file, ≤ 2 MB, JPG/PNG/WEBP/PDF terdeteksi isi |
+
+Hasil: sukses → redirect ke `/surat/{pengajuan}` + `flash.success`.
+
+### 4.2b `Dokumen/Show` — `GET /surat/{pengajuan}` (FE-DOK-03)
+
+```ts
+export interface DocumentAttachmentItem {
+  id: string;            // public_id ULID
+  original_name: string;
+  mime: string;
+  size_kb: number;
+  url: string;           // GET /files/lampiran/{id}
+}
+
 export interface DokumenShowProps {
   pengajuan: {
     public_id: string;
     jenis: { code: string; name: string };
-    kind: 'baru' | 'salinan';
-    status: 'diajukan' | 'perlu_perbaikan' | 'diverifikasi' | 'disetujui' | 'ditolak'
-          | 'dibatalkan' | 'dicetak' | 'siap_diambil' | 'diambil';
+    kind: DocumentRequestKind;
+    status: DocumentRequestStatus;
     status_note: string | null;
     letter_number: string | null;
     pemohon: { nama: string; hubungan: string; nik: MaskedIdentifier };
     purpose: string;
     fields: { key: string; label: string; value: string | null }[];
-    lampiran: { id: string; original_name: string; size_kb: number; url: string }[];
+    lampiran: DocumentAttachmentItem[];
     forwarded_to_rw_at: string | null;
+    forwarded_note: string | null;
+    pickup_instructions: string | null; // terisi saat status siap_diambil
     created_at: string;
     timeline: TimelineItem[];
   };
   // Hanya diisi saat status perlu_perbaikan, untuk form perbaikan
   form_schema: {
-    fields: { key: string; label: string; input_type: 'text' | 'textarea' | 'date' | 'number' | 'select';
-              options: string[] | null; is_required: boolean; max_length: number | null }[];
-    attachment_policy: 'none' | 'optional' | 'required';
+    fields: DocumentFormField[];
+    attachment_policy: AttachmentPolicy;
     upload_rules: UploadRules;
   } | null;
   can: {
-    resubmit: boolean;   // PUT /surat/{pengajuan}
-    cancel: boolean;     // POST /surat/{pengajuan}/batal
-    preview: boolean;    // GET /surat/{pengajuan}/pratinjau
-    request_copy: boolean; // POST /surat/{pengajuan}/salinan
+    resubmit: boolean;     // PUT /surat/{pengajuan}
+    cancel: boolean;       // POST /surat/{pengajuan}/batal
+    preview: boolean;      // GET /surat/{pengajuan}/pratinjau (BE-22)
+    request_copy: boolean; // POST /surat/{pengajuan}/salinan (BE-22)
   };
 }
 ```
@@ -557,13 +663,117 @@ Aksi:
 
 | Aksi | Route | Body | Hasil |
 |---|---|---|---|
-| Kirim ulang | `PUT /surat/{pengajuan}` | `purpose`, `field_values{}`, `attachments[]`, `remove_attachment_ids[]` | Redirect ke halaman ini, status `diajukan` |
-| Batalkan | `POST /surat/{pengajuan}/batal` | — | Redirect, status `dibatalkan` |
-| Minta salinan | `POST /surat/{pengajuan}/salinan` | `purpose` | Redirect ke pengajuan salinan baru |
+| Kirim ulang | `PUT /surat/{pengajuan}` | `purpose`, `field_values{}`, `attachments[]`, `remove_attachment_ids[]` | Hanya saat status `perlu_perbaikan`. Redirect ke halaman ini, status `diajukan` + `flash.success` |
+| Batalkan | `POST /surat/{pengajuan}/batal` | — | Hanya saat status `diajukan`, `perlu_perbaikan`, atau `diverifikasi`. Redirect, status `dibatalkan` + `flash.success` |
+| Minta salinan | `POST /surat/{pengajuan}/salinan` | `purpose` | Diimplementasikan pada BE-22 (`can.request_copy` bernilai `false` sampai BE-22) |
 
 Pengajuan milik KK lain → 404.
 
-### 4.2b `Pengurus/JenisSurat/Index` — `GET /pengurus/jenis-surat` (FE-DOK-06, FE-DOK-08)
+### 4.2c `Pengurus/Dokumen/Index` — `GET /pengurus/surat` (FE-DOK-04)
+
+Hanya dapat diakses oleh Sekretaris dan Ketua RT (W/B ditolak HTTP 403).
+
+```ts
+export interface PengurusDocumentRequestListItem {
+  public_id: string;
+  jenis: { public_id: string; code: string; name: string };
+  kind: DocumentRequestKind;
+  status: DocumentRequestStatus;
+  status_note: string | null;
+  letter_number: string | null;
+  applicant_name: string;
+  household_public_id: string;
+  household_address: string;
+  purpose: string;
+  printed_count: number;
+  forwarded_to_rw_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PengurusDokumenIndexProps {
+  requests: Paginated<PengurusDocumentRequestListItem>;
+  filters: {
+    q: string;
+    status: 'perlu_tindakan' | 'semua' | DocumentRequestStatus;
+  };
+  status_counts: Record<string, number>;
+}
+```
+
+Query parameter: `q` (cari nama pemohon, nomor surat, keperluan, atau nama jenis surat), `status` (default `perlu_tindakan`: untuk Sekretaris `diajukan`/`disetujui`/`dicetak`, untuk Ketua `diverifikasi`), `page`, `per_page` (default 20, maks. 100).
+
+### 4.2d `Pengurus/Dokumen/Show` — `GET /pengurus/surat/{pengajuan}` (FE-DOK-05)
+
+Hanya dapat diakses oleh Sekretaris dan Ketua RT (W/B ditolak HTTP 403).
+
+```ts
+export interface PengurusDocumentApplicantInfo {
+  from_snapshot: boolean;
+  nama: string;
+  nik: MaskedIdentifier;
+  no_kk: MaskedIdentifier;
+  hubungan: string;
+  tempat_lahir: string;
+  tanggal_lahir: string;
+  jenis_kelamin: string;
+  agama: string;
+  status_perkawinan: string;
+  pekerjaan: string;
+  kewarganegaraan: string;
+  alamat: string;
+  whatsapp_number: string | null;
+}
+
+export interface PengurusDokumenShowProps {
+  pengajuan: {
+    public_id: string;
+    household_public_id: string;
+    is_own_household: boolean;
+    jenis: { public_id: string; code: string; name: string };
+    kind: DocumentRequestKind;
+    status: DocumentRequestStatus;
+    status_note: string | null;
+    letter_number: string | null;
+    approved_by_label: string | null;
+    approved_at: string | null;
+    printed_count: number;
+    forwarded_to_rw_at: string | null;
+    forwarded_note: string | null;
+    pemohon: PengurusDocumentApplicantInfo;
+    purpose: string;
+    fields: { key: string; label: string; value: string | null }[];
+    lampiran: DocumentAttachmentItem[];
+    created_at: string;
+    timeline: TimelineItem[];
+  };
+  can: {
+    verify: boolean;               // POST /pengurus/surat/{pengajuan}/verifikasi (S, status diajukan)
+    request_revision: boolean;     // POST /pengurus/surat/{pengajuan}/perlu-perbaikan (S, status diajukan)
+    reject: boolean;               // POST /pengurus/surat/{pengajuan}/tolak (S saat diajukan, K saat diverifikasi)
+    approve: boolean;              // POST /pengurus/surat/{pengajuan}/setujui (K, status diverifikasi)
+    print: boolean;                // GET /pengurus/surat/{pengajuan}/cetak (BE-22)
+    preview: boolean;              // GET /surat/{pengajuan}/pratinjau (BE-22)
+    mark_ready: boolean;           // POST /pengurus/surat/{pengajuan}/siap-diambil (S, status dicetak)
+    mark_picked_up: boolean;       // POST /pengurus/surat/{pengajuan}/diambil (S, status siap_diambil)
+    mark_forwarded_to_rw: boolean; // POST /pengurus/surat/{pengajuan}/diteruskan-rw (S, status dicetak/siap_diambil/diambil)
+  };
+}
+```
+
+Aksi pengurus:
+
+| Aksi | Route | Body | Izin & Aturan |
+|---|---|---|---|
+| Verifikasi | `POST /pengurus/surat/{pengajuan}/verifikasi` | `note?` | Sekretaris, dari `diajukan` → `diverifikasi` |
+| Minta perbaikan | `POST /pengurus/surat/{pengajuan}/perlu-perbaikan` | `note` (wajib) | Sekretaris, dari `diajukan` → `perlu_perbaikan` |
+| Tolak | `POST /pengurus/surat/{pengajuan}/tolak` | `note` (wajib) | Sekretaris (dari `diajukan`) atau Ketua (dari `diverifikasi`) → `ditolak` |
+| Setujui | `POST /pengurus/surat/{pengajuan}/setujui` | `note?` | Ketua, dari `diverifikasi` → `disetujui`, menghasilkan nomor surat (`FOR UPDATE`) dan membekukan `applicant_snapshot` |
+| Tandai siap diambil | `POST /pengurus/surat/{pengajuan}/siap-diambil` | `note?` | Sekretaris, dari `dicetak` → `siap_diambil` |
+| Tandai diambil | `POST /pengurus/surat/{pengajuan}/diambil` | `note?` | Sekretaris, dari `siap_diambil` → `diambil` |
+| Tandai diteruskan RW/Desa | `POST /pengurus/surat/{pengajuan}/diteruskan-rw` | `note?` | Sekretaris, dari `dicetak`/`siap_diambil`/`diambil`, tidak mengubah status |
+
+### 4.2e `Pengurus/JenisSurat/Index` — `GET /pengurus/jenis-surat` (FE-DOK-06, FE-DOK-08)
 
 Hanya dapat diakses oleh Sekretaris dan Ketua RT (W/B ditolak HTTP 403). Menggabungkan daftar jenis surat dengan pengaturan format nomor surat, identitas kop RT, dan `pickup_instructions` (`app_settings`).
 
@@ -624,7 +834,7 @@ Aksi:
 
 Query parameter `GET /pengurus/jenis-surat`: `q`, `status` (`semua` | `aktif` | `nonaktif`), `page`, `per_page` (default 20, maks. 100).
 
-### 4.2c `Pengurus/JenisSurat/Edit` — `GET /pengurus/jenis-surat/{jenis}` (FE-DOK-07)
+### 4.2f `Pengurus/JenisSurat/Edit` — `GET /pengurus/jenis-surat/{jenis}` (FE-DOK-07)
 
 Hanya dapat diakses oleh Sekretaris dan Ketua RT (W/B ditolak HTTP 403).
 
@@ -731,11 +941,11 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Pengurus/Perubahan/Index` | `/pengurus/perubahan` | FE-WRG-06 | BE-15 | final |
 | `Pengurus/Impor/Index` | `/pengurus/impor` | FE-WRG-07 | BE-16 | final |
 | `Statistik/Index` | `/statistik` | FE-WRG-08 | BE-41 | belum |
-| `Dokumen/Index` | `/surat` | FE-DOK-01 | BE-21 | belum |
-| `Dokumen/Create` | `/surat/baru/{jenis}` | FE-DOK-02 | BE-21 | belum |
-| `Dokumen/Show` | `/surat/{pengajuan}` | FE-DOK-03 | BE-21, BE-22 | draf |
-| `Pengurus/Dokumen/Index` | `/pengurus/surat` | FE-DOK-04 | BE-21 | belum |
-| `Pengurus/Dokumen/Show` | `/pengurus/surat/{pengajuan}` | FE-DOK-05 | BE-21, BE-22, BE-23 | belum |
+| `Dokumen/Index` | `/surat` | FE-DOK-01 | BE-21 | final |
+| `Dokumen/Create` | `/surat/baru/{jenis}` | FE-DOK-02 | BE-21 | final |
+| `Dokumen/Show` | `/surat/{pengajuan}` | FE-DOK-03 | BE-21, BE-22 | final |
+| `Pengurus/Dokumen/Index` | `/pengurus/surat` | FE-DOK-04 | BE-21 | final |
+| `Pengurus/Dokumen/Show` | `/pengurus/surat/{pengajuan}` | FE-DOK-05 | BE-21, BE-22, BE-23 | final |
 | `Pengurus/JenisSurat/Index` | `/pengurus/jenis-surat` | FE-DOK-06, 08 | BE-20 | final |
 | `Pengurus/JenisSurat/Edit` | `/pengurus/jenis-surat/{jenis}` | FE-DOK-07 | BE-20 | final |
 | `Pengurus/WhatsApp/Index` | `/pengurus/whatsapp` | FE-DOK-09 | BE-23 | belum |

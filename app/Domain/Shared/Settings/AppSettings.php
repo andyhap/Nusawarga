@@ -136,4 +136,20 @@ final class AppSettings
             self::KEY_LETTERHEAD_ADDRESS => $settings[self::KEY_LETTERHEAD_ADDRESS],
         ];
     }
+
+    public function letterNumberFormat(): string
+    {
+        return $this->get(
+            self::KEY_LETTER_NUMBER_FORMAT,
+            self::DOCUMENT_DEFAULTS[self::KEY_LETTER_NUMBER_FORMAT],
+        ) ?? self::DOCUMENT_DEFAULTS[self::KEY_LETTER_NUMBER_FORMAT];
+    }
+
+    public function pickupInstructions(): string
+    {
+        return $this->get(
+            self::KEY_PICKUP_INSTRUCTIONS,
+            self::DOCUMENT_DEFAULTS[self::KEY_PICKUP_INSTRUCTIONS],
+        ) ?? self::DOCUMENT_DEFAULTS[self::KEY_PICKUP_INSTRUCTIONS];
+    }
 }
