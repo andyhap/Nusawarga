@@ -3,8 +3,11 @@
 use App\Http\Controllers\Akun\PasswordController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Files\PrivateFileDownloadController;
+use App\Http\Controllers\Keluarga\HouseholdController as KeluargaHouseholdController;
 use App\Http\Controllers\Pengurus\AccountController;
 use App\Http\Controllers\Pengurus\AuditLogController;
+use App\Http\Controllers\Pengurus\HouseholdController as PengurusHouseholdController;
+use App\Http\Controllers\Pengurus\ResidentController as PengurusResidentController;
 use App\Http\Controllers\Pengurus\RoleController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +35,41 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         ->where('module', '[a-z0-9_-]+')
         ->where('publicId', '[A-Za-z0-9_-]+')
         ->name('files.show');
+
+    Route::prefix('/keluarga')->name('keluarga.')->group(function (): void {
+        Route::get('/', [KeluargaHouseholdController::class, 'show'])->name('show');
+        Route::post('/buka-kk', [KeluargaHouseholdController::class, 'revealKkNumber'])->name('reveal-kk');
+        Route::post('/anggota/{resident}/buka-nik', [KeluargaHouseholdController::class, 'revealNik'])
+            ->whereUlid('resident')
+            ->name('residents.reveal-nik');
+    });
+
+    Route::prefix('/pengurus/kk')->name('pengurus.kk.')->group(function (): void {
+        Route::get('/', [PengurusHouseholdController::class, 'index'])->name('index');
+        Route::post('/cari-identitas', [PengurusHouseholdController::class, 'searchByIdentity'])->name('search-identity');
+        Route::post('/', [PengurusHouseholdController::class, 'store'])->name('store');
+        Route::get('/{household}', [PengurusHouseholdController::class, 'show'])
+            ->whereUlid('household')
+            ->name('show');
+        Route::put('/{household}', [PengurusHouseholdController::class, 'update'])
+            ->whereUlid('household')
+            ->name('update');
+        Route::post('/{household}/buka-kk', [PengurusHouseholdController::class, 'revealKkNumber'])
+            ->whereUlid('household')
+            ->name('reveal-kk');
+        Route::post('/{household}/anggota', [PengurusResidentController::class, 'store'])
+            ->whereUlid('household')
+            ->name('residents.store');
+    });
+
+    Route::prefix('/pengurus/anggota')->name('pengurus.residents.')->group(function (): void {
+        Route::put('/{resident}', [PengurusResidentController::class, 'update'])
+            ->whereUlid('resident')
+            ->name('update');
+        Route::post('/{resident}/buka-nik', [PengurusResidentController::class, 'revealNik'])
+            ->whereUlid('resident')
+            ->name('reveal-nik');
+    });
 
     Route::prefix('/pengurus/akun')->name('pengurus.akun.')->group(function (): void {
         Route::get('/', [AccountController::class, 'index'])->name('index');

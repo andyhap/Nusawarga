@@ -4,6 +4,7 @@ use App\Domain\Akun\Actions\RevokeRole;
 use App\Domain\Akun\Enums\Role;
 use App\Domain\Shared\Authorization\Concerns\BelongsToHouseholdScope;
 use App\Domain\Shared\Authorization\HouseholdOwned;
+use App\Domain\Warga\Models\Household;
 use App\Models\User;
 use App\Policies\HouseholdOwnedPolicy;
 use Illuminate\Auth\Access\Response;
@@ -114,21 +115,26 @@ test('pola HouseholdOwnedPolicy dan BelongsToHouseholdScope mengembalikan 404 un
         });
     });
 
+    $household1 = Household::factory()->create();
+    $household2 = Household::factory()->create();
+    $household3 = Household::factory()->create();
+    $household4 = Household::factory()->create();
+
     $resourceKk1 = DummyHouseholdResource::query()->create([
         'public_id' => '01TESTKK000000000000000001',
-        'household_id' => 101,
-        'title' => 'Pengajuan KK 101',
+        'household_id' => $household1->id,
+        'title' => 'Pengajuan KK 1',
     ]);
     $resourceKk2 = DummyHouseholdResource::query()->create([
         'public_id' => '01TESTKK000000000000000002',
-        'household_id' => 202,
-        'title' => 'Pengajuan KK 202',
+        'household_id' => $household2->id,
+        'title' => 'Pengajuan KK 2',
     ]);
 
-    $wargaKk1 = User::factory()->warga()->create(['household_id' => 101]);
+    $wargaKk1 = User::factory()->warga()->create(['household_id' => $household1->id]);
     $wargaTanpaKk = User::factory()->warga()->create(['household_id' => null]);
-    $sekretaris = User::factory()->sekretaris()->create(['household_id' => 303]);
-    $bendahara = User::factory()->bendahara()->create(['household_id' => 404]);
+    $sekretaris = User::factory()->sekretaris()->create(['household_id' => $household3->id]);
+    $bendahara = User::factory()->bendahara()->create(['household_id' => $household4->id]);
 
     // Warga KK 1 boleh akses miliknya, tetapi menerima 404 (bukan 403) untuk KK 2
     $this->actingAs($wargaKk1);

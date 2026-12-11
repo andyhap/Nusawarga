@@ -6,12 +6,14 @@ use App\Domain\Akun\Enums\Role;
 use App\Domain\Akun\Models\UserRole;
 use App\Domain\Shared\Authorization\Concerns\BelongsToHouseholdScope;
 use App\Domain\Shared\Authorization\HouseholdOwned;
+use App\Domain\Warga\Models\Household;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -31,6 +33,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Collection<int, UserRole> $userRoles
+ * @property-read Household|null $household
  */
 #[Fillable([
     'public_id',
@@ -95,6 +98,14 @@ class User extends Authenticatable implements HouseholdOwned
         return Attribute::make(
             set: static fn (string $value): string => Str::lower(trim($value)),
         );
+    }
+
+    /**
+     * @return BelongsTo<Household, $this>
+     */
+    public function household(): BelongsTo
+    {
+        return $this->belongsTo(Household::class, 'household_id');
     }
 
     /**
@@ -190,10 +201,20 @@ class User extends Authenticatable implements HouseholdOwned
     }
 
     /**
-     * Nama kepala keluarga jika sudah terhubung KK (BE-13), atau username bila belum.
+     * Nama kepala keluarga jika sudah terhubung KK, atau username bila belum.
      */
     public function displayName(): string
     {
-        return $this->username;
+        if ($this->household_id === null) {
+            return $this->username;
+        }
+
+        $household = $this->relationLoaded('household')
+            ? $this->household
+            : $this->household()->with('headOfFamily:id,household_id,full_name')->first();
+
+        $headName = $household?->headOfFamily?->full_name;
+
+        return is_string($headName) && $headName !== '' ? $headName : $this->username;
     }
 }

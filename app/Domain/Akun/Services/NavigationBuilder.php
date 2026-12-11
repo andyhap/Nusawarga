@@ -3,6 +3,7 @@
 namespace App\Domain\Akun\Services;
 
 use App\Domain\Shared\Audit\AuditLog;
+use App\Domain\Warga\Models\Household;
 use App\Models\User;
 
 final class NavigationBuilder
@@ -20,6 +21,10 @@ final class NavigationBuilder
         }
 
         $items = [];
+
+        if ($user->can('viewAny', Household::class)) {
+            $items[] = 'warga.kk';
+        }
 
         if ($user->can('viewAny', User::class)) {
             $items[] = 'akun.kelola';

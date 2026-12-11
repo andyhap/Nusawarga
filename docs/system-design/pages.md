@@ -194,6 +194,143 @@ export interface PengurusAuditIndexProps {
 
 Query parameter: `date_from`, `date_to`, `module`, `actor`, `page`, `per_page` (default 20, maks. 100). Tidak ada aksi tulis.
 
+### 4.1d `Keluarga/Show` — `GET /keluarga` (FE-WRG-01)
+
+Menampilkan data KK dan daftar anggota milik akun yang sedang login. Semua NIK dan No. KK dikirim sebagai `MaskedIdentifier`.
+
+```ts
+export interface ResidentItem {
+  public_id: string;
+  nik: MaskedIdentifier;
+  full_name: string;
+  birth_place: string;
+  birth_date: string;           // YYYY-MM-DD
+  gender: 'L' | 'P';
+  religion: 'islam' | 'kristen' | 'katolik' | 'hindu' | 'buddha' | 'konghucu' | 'kepercayaan';
+  marital_status: 'belum_kawin' | 'kawin' | 'cerai_hidup' | 'cerai_mati';
+  education: string;
+  occupation: string;
+  citizenship: 'WNI' | 'WNA';
+  blood_type: 'A' | 'B' | 'AB' | 'O' | '-';
+  family_relationship:
+    | 'kepala_keluarga' | 'suami' | 'istri' | 'anak' | 'menantu'
+    | 'cucu' | 'orang_tua' | 'mertua' | 'famili_lain' | 'lainnya';
+  father_name: string;
+  mother_name: string;
+  status: 'aktif' | 'pindah' | 'meninggal';
+  status_changed_on: string | null;
+  can: {
+    update: boolean;
+    reveal_nik: boolean;
+  };
+}
+
+export interface HouseholdDetail {
+  public_id: string;
+  kk_number: MaskedIdentifier;
+  address: string;
+  rt: string;
+  rw: string;
+  village: string;
+  district: string;
+  regency: string;
+  province: string;
+  postal_code: string | null;
+  residency_status: 'tetap' | 'pendatang';
+  whatsapp_number: string | null;
+  registered_on: string;        // YYYY-MM-DD
+  billing_start_month: string;  // YYYY-MM
+  status: 'aktif' | 'pindah' | 'nonaktif';
+  account: {
+    public_id: string;
+    username: string;
+    is_active: boolean;
+  } | null;
+}
+
+export interface KeluargaShowProps {
+  household: HouseholdDetail | null;
+  residents: ResidentItem[];
+  can: {
+    reveal_kk: boolean;         // POST /keluarga/buka-kk
+  };
+}
+```
+
+Aksi buka identitas (respons JSON `{ value: string, expires_in_seconds: 30 }` dengan header `Cache-Control: private, no-store`, tercatat di audit log):
+- `POST /keluarga/buka-kk` — membuka No. KK milik sendiri (`household.kk_number_revealed`).
+- `POST /keluarga/anggota/{resident}/buka-nik` — membuka NIK anggota KK sendiri (`resident.nik_revealed`); anggota KK lain mengembalikan HTTP 404.
+
+### 4.1e `Pengurus/Kk/Index` — `GET /pengurus/kk` & `POST /pengurus/kk/cari-identitas` (FE-WRG-03)
+
+Dapat diakses oleh Sekretaris, Ketua, dan Bendahara (daftar ringkas). Warga ditolak dengan HTTP 403.
+
+```ts
+export interface HouseholdListRow {
+  public_id: string;
+  head_name: string | null;
+  address: string;
+  status: 'aktif' | 'pindah' | 'nonaktif';
+  // Hanya dikirim untuk Sekretaris dan Ketua (tidak dikirim pada compact_mode Bendahara)
+  kk_number?: MaskedIdentifier;
+  residency_status?: 'tetap' | 'pendatang';
+  whatsapp_number?: string | null;
+  active_members_count?: number;
+  username?: string | null;
+  can: {
+    view_detail: boolean;
+  };
+}
+
+export interface PengurusKkIndexProps {
+  households: Paginated<HouseholdListRow>;
+  compact_mode: boolean;        // true khusus Bendahara (tanpa S/K)
+  filters: {
+    q: string;
+    status: 'semua' | 'aktif' | 'pindah' | 'nonaktif';
+  };
+  identity_search: {
+    performed: boolean;
+    matched_by: 'kk_number' | 'nik' | null;
+  };
+  can: {
+    create: boolean;            // POST /pengurus/kk (Sekretaris)
+    search_identity: boolean;   // POST /pengurus/kk/cari-identitas (Sekretaris, Ketua)
+  };
+}
+```
+
+Aturan pencarian:
+- `GET /pengurus/kk?q=...&status=...` mencari berdasarkan nama anggota (`pg_trgm`) dan alamat (`pg_trgm`). Query parameter `nik`, `kk_number`, atau `identity_number` pada `GET` ditolak (HTTP 400).
+- `POST /pengurus/kk/cari-identitas` (body `{ identity_number }`, 16 digit) mencari exact match lewat blind index (No. KK atau NIK), khusus S/K, dan merender ulang `Pengurus/Kk/Index` tanpa mengembalikan input mentah ke props maupun URL.
+- `POST /pengurus/kk` (Sekretaris) membuat KK, kepala keluarga aktif, dan akun KK dalam satu transaksi, lalu redirect ke `/pengurus/kk/{household}` dengan `flash.success` dan `flash.secret`.
+
+### 4.1f `Pengurus/Kk/Show` — `GET /pengurus/kk/{household}` (FE-WRG-04)
+
+Dapat diakses oleh Sekretaris (lihat & ubah) dan Ketua (lihat). Bendahara ditolak 403; warga ditolak 404.
+
+```ts
+export interface PengurusKkShowProps {
+  household: HouseholdDetail;
+  residents: ResidentItem[];
+  can: {
+    update_household: boolean;  // PUT /pengurus/kk/{household}
+    create_resident: boolean;   // POST /pengurus/kk/{household}/anggota
+    reveal_kk: boolean;         // POST /pengurus/kk/{household}/buka-kk
+  };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Izin | Hasil |
+|---|---|---|---|
+| Ubah KK | `PUT /pengurus/kk/{household}` | S | Redirect ke `/pengurus/kk/{household}` + `flash.success` |
+| Tambah anggota | `POST /pengurus/kk/{household}/anggota` | S | Redirect ke `/pengurus/kk/{household}` + `flash.success` |
+| Ubah anggota | `PUT /pengurus/anggota/{resident}` | S | Redirect ke `/pengurus/kk/{household}` + `flash.success` |
+| Buka No. KK lengkap | `POST /pengurus/kk/{household}/buka-kk` | S, K | JSON `{ value, expires_in_seconds: 30 }`, `Cache-Control: private, no-store`, audit `household.kk_number_revealed` |
+| Buka NIK lengkap | `POST /pengurus/anggota/{resident}/buka-nik` | S, K | JSON `{ value, expires_in_seconds: 30 }`, `Cache-Control: private, no-store`, audit `resident.nik_revealed` |
+
 ### 4.2 `Dokumen/Show` — `GET /surat/{pengajuan}` (FE-DOK-03)
 
 ```ts
@@ -256,9 +393,9 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Pengurus/Akun/Index` | `/pengurus/akun` | FE-AUTH-04, 05 | BE-10, BE-11 | final |
 | `Pengurus/Audit/Index` | `/pengurus/audit` | FE-AUTH-06 | BE-12 | final |
 | `Error` | — | FE-ERR-01 | BE-01 | final |
-| `Keluarga/Show` | `/keluarga` | FE-WRG-01, 02 | BE-13, BE-15 | belum |
-| `Pengurus/Kk/Index` | `/pengurus/kk` | FE-WRG-03 | BE-13 | belum |
-| `Pengurus/Kk/Show` | `/pengurus/kk/{kk}` | FE-WRG-04, 05, FE-IUR-05 | BE-13, BE-14, BE-32 | belum |
+| `Keluarga/Show` | `/keluarga` | FE-WRG-01, 02 | BE-13, BE-15 | final |
+| `Pengurus/Kk/Index` | `/pengurus/kk` | FE-WRG-03 | BE-13 | final |
+| `Pengurus/Kk/Show` | `/pengurus/kk/{kk}` | FE-WRG-04, 05, FE-IUR-05 | BE-13, BE-14, BE-32 | final |
 | `Pengurus/Perubahan/Index` | `/pengurus/perubahan` | FE-WRG-06 | BE-15 | belum |
 | `Pengurus/Impor/Index` | `/pengurus/impor` | FE-WRG-07 | BE-16 | belum |
 | `Statistik/Index` | `/statistik` | FE-WRG-08 | BE-41 | belum |

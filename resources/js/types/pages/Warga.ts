@@ -1,0 +1,129 @@
+import type { MaskedIdentifier, Paginated } from '@/types/shared';
+
+export type HouseholdStatus = 'aktif' | 'pindah' | 'nonaktif';
+export type ResidencyStatus = 'tetap' | 'pendatang';
+export type Gender = 'L' | 'P';
+export type Religion =
+    | 'islam'
+    | 'kristen'
+    | 'katolik'
+    | 'hindu'
+    | 'buddha'
+    | 'konghucu'
+    | 'kepercayaan';
+export type MaritalStatus =
+    | 'belum_kawin'
+    | 'kawin'
+    | 'cerai_hidup'
+    | 'cerai_mati';
+export type Citizenship = 'WNI' | 'WNA';
+export type BloodType = 'A' | 'B' | 'AB' | 'O' | '-';
+export type FamilyRelationship =
+    | 'kepala_keluarga'
+    | 'suami'
+    | 'istri'
+    | 'anak'
+    | 'menantu'
+    | 'cucu'
+    | 'orang_tua'
+    | 'mertua'
+    | 'famili_lain'
+    | 'lainnya';
+export type ResidentStatus = 'aktif' | 'pindah' | 'meninggal';
+
+export interface ResidentItem {
+    public_id: string;
+    nik: MaskedIdentifier;
+    full_name: string;
+    birth_place: string;
+    birth_date: string;
+    gender: Gender;
+    religion: Religion;
+    marital_status: MaritalStatus;
+    education: string;
+    occupation: string;
+    citizenship: Citizenship;
+    blood_type: BloodType;
+    family_relationship: FamilyRelationship;
+    father_name: string;
+    mother_name: string;
+    status: ResidentStatus;
+    status_changed_on: string | null;
+    can: {
+        update: boolean;
+        reveal_nik: boolean;
+    };
+}
+
+export interface HouseholdDetail {
+    public_id: string;
+    kk_number: MaskedIdentifier;
+    address: string;
+    rt: string;
+    rw: string;
+    village: string;
+    district: string;
+    regency: string;
+    province: string;
+    postal_code: string | null;
+    residency_status: ResidencyStatus;
+    whatsapp_number: string | null;
+    registered_on: string;
+    billing_start_month: string;
+    status: HouseholdStatus;
+    account: {
+        public_id: string;
+        username: string;
+        is_active: boolean;
+    } | null;
+}
+
+export interface KeluargaShowProps {
+    household: HouseholdDetail | null;
+    residents: ResidentItem[];
+    can: {
+        reveal_kk: boolean;
+    };
+}
+
+export interface HouseholdListRow {
+    public_id: string;
+    head_name: string | null;
+    address: string;
+    status: HouseholdStatus;
+    kk_number?: MaskedIdentifier;
+    residency_status?: ResidencyStatus;
+    whatsapp_number?: string | null;
+    active_members_count?: number;
+    username?: string | null;
+    can: {
+        view_detail: boolean;
+    };
+}
+
+export interface PengurusKkIndexProps {
+    households: Paginated<HouseholdListRow>;
+    compact_mode: boolean;
+    filters: {
+        q: string;
+        status: 'semua' | HouseholdStatus;
+    };
+    identity_search: {
+        performed: boolean;
+        matched_by: 'kk_number' | 'nik' | null;
+    };
+    can: {
+        create: boolean;
+        search_identity: boolean;
+    };
+}
+
+export interface PengurusKkShowProps {
+    household: HouseholdDetail;
+    residents: ResidentItem[];
+    can: {
+        update_household: boolean;
+        create_resident: boolean;
+        reveal_kk: boolean;
+    };
+}
