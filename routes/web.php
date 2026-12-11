@@ -9,6 +9,9 @@ use App\Http\Controllers\Keluarga\DataChangeRequestController as KeluargaDataCha
 use App\Http\Controllers\Keluarga\HouseholdController as KeluargaHouseholdController;
 use App\Http\Controllers\Pengurus\AccountController;
 use App\Http\Controllers\Pengurus\AuditLogController;
+use App\Http\Controllers\Pengurus\BansosEligibilityController;
+use App\Http\Controllers\Pengurus\BansosProgramController;
+use App\Http\Controllers\Pengurus\BansosReportController;
 use App\Http\Controllers\Pengurus\DataChangeRequestController as PengurusDataChangeRequestController;
 use App\Http\Controllers\Pengurus\DocumentRequestController as PengurusDocumentRequestController;
 use App\Http\Controllers\Pengurus\DocumentSettingController;
@@ -212,5 +215,20 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::post('/{whatsappMessage}/kirim-ulang', [WhatsAppMessageController::class, 'resend'])
             ->whereUlid('whatsappMessage')
             ->name('resend');
+    });
+
+    Route::prefix('/pengurus/bansos')->name('pengurus.bansos.')->group(function (): void {
+        Route::get('/program', [BansosProgramController::class, 'index'])->name('programs.index');
+        Route::post('/program', [BansosProgramController::class, 'store'])->name('programs.store');
+        Route::put('/program/{bansosProgram}', [BansosProgramController::class, 'update'])
+            ->whereUlid('bansosProgram')
+            ->name('programs.update');
+        Route::get('/program/{bansosProgram}', [BansosEligibilityController::class, 'index'])
+            ->whereUlid('bansosProgram')
+            ->name('programs.show');
+        Route::put('/kk/{household}', [BansosEligibilityController::class, 'upsert'])
+            ->whereUlid('household')
+            ->name('households.upsert');
+        Route::get('/laporan', [BansosReportController::class, 'download'])->name('report');
     });
 });

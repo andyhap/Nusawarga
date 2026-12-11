@@ -2,13 +2,13 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-12 — BE-22 selesai (PR #16), BE-23 siap review.
+Terakhir diperbarui: 2026-12-12 — BE-23 selesai (PR #17), BE-40 siap review.
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 11 | 0 | 1 | 15 | 2 |
+| 10 | 0 | 1 | 16 | 2 |
 
 ## Sedang dikerjakan
 
@@ -20,15 +20,15 @@ Terakhir diperbarui: 2026-12-12 — BE-22 selesai (PR #16), BE-23 siap review.
 
 Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 
-1. [BE-40](BE-40-bansos.md)
-2. [BE-41](BE-41-information.md)
-3. [BE-30](BE-30-dues-types-rates.md) (bergantung BE-23 — siap setelah BE-23 di-merge)
+1. [BE-41](BE-41-information.md)
+2. [BE-30](BE-30-dues-types-rates.md)
+3. [BE-31](BE-31-dues-payments.md) (bergantung BE-30)
 
 ## Menunggu review
 
 | Tiket | Selesai dikerjakan | Yang perlu dicek |
 |---|---|---|
-| [BE-23](BE-23-whatsapp-notifications.md) | 2026-12-12 | Adapter `WhatsAppSender` + driver `log`, queue `notifications` (`tries=3`, backoff `[60, 300, 900]`), tabel `whatsapp_messages` & `notifications`, kirim ulang manual S/K (`resent_from_id` + audit `whatsapp.resent`), notifikasi in-app + `counts.notifikasi_belum_dibaca` + cleanup 180 hari, kontrak `Akun/Notifikasi`, `Pengurus/WhatsApp/Index`, dan `whatsapp_terakhir` di `Pengurus/Dokumen/Show` |
+| [BE-40](BE-40-bansos.md) | 2026-12-12 | Migrasi tabel bansos (`UNIQUE (household_id, program_id)`, CHECK status, PK gabungan checklist), akses eksklusif S/K (`BansosProgramPolicy` + menu `bansos`), CRUD program & kriteria tanpa hard-delete, upsert status kelayakan manual tanpa skor otomatis + audit log, laporan PDF A4 landscape (No. KK dimasking, `private, no-store`), kontrak `Pengurus/Bansos/Program` & `Pengurus/Bansos/Kelayakan` |
 
 ## Selesai
 
@@ -49,6 +49,7 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 | [BE-20](BE-20-document-types-templates.md) | 2026-12-12 | Jenis surat dinamis, field, templat berversi immutable, sanitasi HTMLPurifier, format nomor surat `{seq:N}`, `app_settings`, seeder 5 jenis awal, kontrak `Pengurus/JenisSurat/Index` & `Edit` (PR #14 di-merge ke `main`) |
 | [BE-21](BE-21-document-requests-flow.md) | 2026-12-12 | Pengajuan & alur status surat, 10 Action state machine ber-`lockForUpdate`, nomor surat `FOR UPDATE` + reset tahunan, `applicant_snapshot` terenkripsi, lampiran `PrivateFileStore`, event `DocumentRequestStatusChanged`, kontrak 5 halaman (PR #15 di-merge ke `main`) |
 | [BE-22](BE-22-document-pdf.md) | 2026-12-12 | PDF surat A4 `DejaVu Sans` (`barryvdh/laravel-dompdf`), pratinjau ber-watermark `BUKAN DOKUMEN RESMI` tanpa blok TTD, permintaan salinan memakai nomor & templat surat asal (PR #16 di-merge ke `main`) |
+| [BE-23](BE-23-whatsapp-notifications.md) | 2026-12-12 | Adapter `WhatsAppSender` + driver `log`, queue `notifications` (3x retry), `whatsapp_messages` & notifikasi in-app, kirim ulang manual S/K, kontrak `Akun/Notifikasi` & `Pengurus/WhatsApp/Index` (PR #17 di-merge ke `main`) |
 
 ## Blocked
 
@@ -87,12 +88,12 @@ Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang
 | [BE-20](BE-20-document-types-templates.md) | Jenis surat, field, templat, format nomor | 1 | BE-12 | `done` |
 | [BE-21](BE-21-document-requests-flow.md) | Pengajuan dan alur status surat | 1 | BE-20, BE-05 | `done` |
 | [BE-22](BE-22-document-pdf.md) | PDF surat, pratinjau ber-watermark, dan salinan | 1 | BE-21 | `done` |
-| [BE-23](BE-23-whatsapp-notifications.md) | Adapter WhatsApp dan notifikasi in-app | 1 | BE-21 | `review` |
+| [BE-23](BE-23-whatsapp-notifications.md) | Adapter WhatsApp dan notifikasi in-app | 1 | BE-21 | `done` |
 | [BE-30](BE-30-dues-types-rates.md) | Jenis iuran dan tarif | 1 | BE-12, BE-23 | `todo` |
 | [BE-31](BE-31-dues-payments.md) | Pencatatan pembayaran iuran | 1 | BE-30 | `todo` |
 | [BE-32](BE-32-arrears.md) | Awal penagihan, tunggakan, dan status iuran warga | 1 | BE-31 | `todo` |
 | [BE-33](BE-33-cash-book-reports.md) | Buku kas dan laporan bulanan | 1 | BE-31, BE-23 | `todo` |
-| [BE-40](BE-40-bansos.md) | Program dan kelayakan bansos | 1 | BE-13 | `todo` |
+| [BE-40](BE-40-bansos.md) | Program dan kelayakan bansos | 1 | BE-13 | `review` |
 | [BE-41](BE-41-information.md) | Pengumuman, kegiatan, kontak darurat, statistik | 1 | BE-13 | `todo` |
 | [BE-50](BE-50-complaints.md) | Pengaduan | 2 | BE-12, BE-05, BE-23 | `todo` |
 | [BE-51](BE-51-inventory.md) | Inventaris dan peminjaman | 2 | BE-12, BE-23 | `todo` |

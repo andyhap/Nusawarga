@@ -38,7 +38,7 @@ test('ketua dapat melihat halaman Pengurus/Audit/Index sesuai kontrak Inertia da
         ->assertInertia(fn (Assert $page) => $page
             ->component('Pengurus/Audit/Index')
             ->where('nav.pengurus', true)
-            ->where('nav.items', ['warga.kk', 'surat.antrian', 'surat.jenis', 'whatsapp.log', 'akun.kelola', 'audit'])
+            ->where('nav.items', ['warga.kk', 'surat.antrian', 'surat.jenis', 'whatsapp.log', 'bansos', 'akun.kelola', 'audit'])
             ->where('filters', [
                 'date_from' => '',
                 'date_to' => '',

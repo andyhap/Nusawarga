@@ -2,6 +2,7 @@
 
 namespace App\Domain\Akun\Services;
 
+use App\Domain\Bansos\Models\BansosProgram;
 use App\Domain\Dokumen\Models\DocumentRequest;
 use App\Domain\Dokumen\Models\DocumentType;
 use App\Domain\Notifikasi\Models\WhatsAppMessage;
@@ -48,6 +49,10 @@ final class NavigationBuilder
 
         if ($user->can('viewAny', WhatsAppMessage::class)) {
             $items[] = 'whatsapp.log';
+        }
+
+        if ($user->can('viewAny', BansosProgram::class)) {
+            $items[] = 'bansos';
         }
 
         if ($user->can('viewAny', User::class)) {
