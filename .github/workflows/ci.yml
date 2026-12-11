@@ -81,8 +81,23 @@ jobs:
       - name: Bun install
         run: bun install --frozen-lockfile
 
+      - name: Cache font Vite (laravel:fonts)
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.cache/laravel-vite-plugin/fonts
+          key: vite-fonts-${{ hashFiles('vite.config.ts') }}
+          restore-keys: vite-fonts-
+
       - name: Build aset
-        run: bun run build
+        run: |
+          for attempt in 1 2 3; do
+            if bun run build; then
+              exit 0
+            fi
+            echo "bun run build gagal pada percobaan ke-${attempt}; mencoba ulang dalam 5 detik..."
+            sleep 5
+          done
+          exit 1
 
       - name: Type check (vue-tsc)
         run: bunx vue-tsc --noEmit

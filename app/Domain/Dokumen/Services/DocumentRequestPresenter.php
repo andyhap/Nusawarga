@@ -9,6 +9,7 @@ use App\Domain\Dokumen\Models\DocumentRequest;
 use App\Domain\Dokumen\Models\DocumentRequestLog;
 use App\Domain\Dokumen\Models\DocumentTypeField;
 use App\Domain\Shared\Settings\AppSettings;
+use App\Domain\Warga\Enums\HouseholdStatus;
 use App\Models\User;
 
 final class DocumentRequestPresenter
@@ -124,8 +125,10 @@ final class DocumentRequestPresenter
             'can' => [
                 'resubmit' => $isRevision && $viewer->belongsToHousehold($request->household_id),
                 'cancel' => $request->status->canBeCancelledByResident() && $viewer->belongsToHousehold($request->household_id),
-                'preview' => false,
-                'request_copy' => false,
+                'preview' => $request->status->canBePrintedOrPreviewed(),
+                'request_copy' => $request->status->canRequestCopy()
+                    && $viewer->belongsToHousehold($request->household_id)
+                    && $request->household->status === HouseholdStatus::Aktif,
             ],
         ];
     }
@@ -244,8 +247,8 @@ final class DocumentRequestPresenter
                 'reject' => ($isSekretaris && $status === DocumentRequestStatus::Diajukan)
                     || ($isKetua && $status === DocumentRequestStatus::Diverifikasi),
                 'approve' => $isKetua && $status === DocumentRequestStatus::Diverifikasi,
-                'print' => false,
-                'preview' => false,
+                'print' => $isSekretaris && $status->canBePrintedOrPreviewed(),
+                'preview' => ($isSekretaris || $isKetua) && $status->canBePrintedOrPreviewed(),
                 'mark_ready' => $isSekretaris && $status === DocumentRequestStatus::Dicetak,
                 'mark_picked_up' => $isSekretaris && $status === DocumentRequestStatus::SiapDiambil,
                 'mark_forwarded_to_rw' => $isSekretaris && $status->canBeForwardedToRw(),

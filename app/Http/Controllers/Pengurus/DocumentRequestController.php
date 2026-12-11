@@ -6,6 +6,7 @@ use App\Domain\Dokumen\Actions\ApproveDocumentRequest;
 use App\Domain\Dokumen\Actions\MarkDocumentForwardedToRw;
 use App\Domain\Dokumen\Actions\MarkDocumentPickedUp;
 use App\Domain\Dokumen\Actions\MarkDocumentReadyForPickup;
+use App\Domain\Dokumen\Actions\PrintDocumentRequest;
 use App\Domain\Dokumen\Actions\RejectDocumentRequest;
 use App\Domain\Dokumen\Actions\RequestDocumentRevision;
 use App\Domain\Dokumen\Actions\VerifyDocumentRequest;
@@ -18,6 +19,7 @@ use App\Http\Requests\Pengurus\DocumentRequestOptionalNoteRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -196,6 +198,27 @@ class DocumentRequestController extends Controller
         return redirect()
             ->route('pengurus.dokumen.show', $approved)
             ->with('success', "Pengajuan disetujui dengan nomor surat {$approved->letter_number}.");
+    }
+
+    public function print(
+        Request $request,
+        DocumentRequest $documentRequest,
+        PrintDocumentRequest $action,
+    ): HttpResponse {
+        Gate::authorize('print', $documentRequest);
+
+        /** @var User $actor */
+        $actor = $request->user();
+
+        $result = $action->handle($actor, $documentRequest);
+
+        return response($result['pdf'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$result['filename'].'"',
+            'Content-Length' => (string) strlen($result['pdf']),
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     public function markReady(

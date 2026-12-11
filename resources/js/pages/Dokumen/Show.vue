@@ -3,7 +3,9 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { Button } from '@/components/ui/button';
 import {
     cancel as cancelDocument,
+    copy as requestCopyDocument,
     index as indexDocuments,
+    preview as previewDocument,
     update as updateDocument,
 } from '@/routes/dokumen';
 import type { DokumenShowProps } from '@/types/pages/Dokumen';
@@ -42,6 +44,17 @@ function submitRevision(): void {
         .post(updateDocument(props.pengajuan.public_id).url, {
             forceFormData: true,
         });
+}
+
+const copyForm = useForm({
+    purpose: '',
+});
+
+function submitCopyRequest(): void {
+    copyForm.post(requestCopyDocument(props.pengajuan.public_id).url, {
+        preserveScroll: true,
+        onSuccess: () => copyForm.reset(),
+    });
 }
 
 function submitCancel(): void {
@@ -135,11 +148,58 @@ function submitCancel(): void {
                 </ul>
             </div>
 
-            <div v-if="props.can.cancel" class="pt-2">
-                <Button variant="outline" @click="submitCancel">
+            <div class="flex flex-wrap gap-2 pt-2">
+                <a
+                    v-if="props.can.preview"
+                    :href="previewDocument(props.pengajuan.public_id).url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center rounded-md border border-emerald-700 px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
+                >
+                    Lihat Pratinjau PDF (Watermark)
+                </a>
+                <Button
+                    v-if="props.can.cancel"
+                    variant="outline"
+                    @click="submitCancel"
+                >
                     Batalkan Pengajuan
                 </Button>
             </div>
+        </section>
+
+        <section
+            v-if="props.can.request_copy"
+            class="space-y-3 rounded-xl border border-slate-200 bg-white p-5"
+        >
+            <h2 class="text-sm font-semibold text-slate-800">
+                Minta Salinan Surat
+            </h2>
+            <form class="space-y-3" @submit.prevent="submitCopyRequest">
+                <div>
+                    <label
+                        class="mb-1 block text-sm font-medium text-slate-800"
+                    >
+                        Keperluan Salinan
+                    </label>
+                    <input
+                        v-model="copyForm.purpose"
+                        type="text"
+                        maxlength="255"
+                        required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    />
+                    <p
+                        v-if="copyForm.errors.purpose"
+                        class="mt-1 text-xs text-red-600"
+                    >
+                        {{ copyForm.errors.purpose }}
+                    </p>
+                </div>
+                <Button type="submit" :disabled="copyForm.processing">
+                    Ajukan Salinan
+                </Button>
+            </form>
         </section>
 
         <section

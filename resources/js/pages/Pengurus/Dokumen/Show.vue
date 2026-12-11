@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { Button } from '@/components/ui/button';
+import { preview as previewDocument } from '@/routes/dokumen';
 import {
     approve as approveDocument,
     forwardedRw as forwardDocumentToRw,
     index as indexPengurusDocuments,
     pickedUp as markPickedUpDocument,
+    print as printDocument,
     ready as markReadyDocument,
     reject as rejectDocument,
     revision as requestRevisionDocument,
@@ -177,6 +179,28 @@ function postAction(url: string): void {
                 >
                     Tolak
                 </Button>
+                <a
+                    v-if="props.can.print"
+                    :href="printDocument(props.pengajuan.public_id).url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center rounded-md bg-emerald-700 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-800"
+                >
+                    {{
+                        props.pengajuan.printed_count > 0
+                            ? 'Cetak Ulang PDF Resmi'
+                            : 'Cetak PDF Resmi'
+                    }}
+                </a>
+                <a
+                    v-if="props.can.preview"
+                    :href="previewDocument(props.pengajuan.public_id).url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center rounded-md border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                    Pratinjau Watermark
+                </a>
                 <Button
                     v-if="props.can.mark_ready"
                     :disabled="noteForm.processing"

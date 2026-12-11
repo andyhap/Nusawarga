@@ -83,6 +83,25 @@ final class DocumentRequestPolicy extends HouseholdOwnedPolicy
         return $actor->isSekretaris();
     }
 
+    public function print(User $actor, DocumentRequest $documentRequest): bool
+    {
+        return $actor->isSekretaris();
+    }
+
+    public function preview(User $actor, DocumentRequest $documentRequest): Response
+    {
+        return $this->allowOwnOrNotFound(
+            $actor,
+            $documentRequest,
+            allowBypass: $actor->hasAnyRole([Role::Sekretaris, Role::Ketua]),
+        );
+    }
+
+    public function requestCopy(User $actor, DocumentRequest $documentRequest): Response
+    {
+        return $this->allowOwnOnlyOrNotFound($actor, $documentRequest);
+    }
+
     public function downloadAttachment(User $actor, DocumentRequest $documentRequest): Response
     {
         return $this->allowOwnOrNotFound(

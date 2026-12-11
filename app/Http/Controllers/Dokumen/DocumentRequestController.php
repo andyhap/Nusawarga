@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Dokumen;
 
 use App\Domain\Dokumen\Actions\CancelDocumentRequest;
+use App\Domain\Dokumen\Actions\PreviewDocumentRequest;
+use App\Domain\Dokumen\Actions\RequestDocumentCopy;
 use App\Domain\Dokumen\Actions\ResubmitDocumentRequest;
 use App\Domain\Dokumen\Actions\SubmitDocumentRequest;
 use App\Domain\Dokumen\Enums\DocumentRequestStatus;
@@ -16,11 +18,13 @@ use App\Domain\Warga\Models\Household;
 use App\Domain\Warga\Models\Resident;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dokumen\CancelDocumentRequestRequest;
+use App\Http\Requests\Dokumen\RequestDocumentCopyRequest;
 use App\Http\Requests\Dokumen\ResubmitDocumentRequestRequest;
 use App\Http\Requests\Dokumen\StoreDocumentRequestRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -264,6 +268,44 @@ class DocumentRequestController extends Controller
         return redirect()
             ->route('dokumen.show', $documentRequest)
             ->with('success', 'Pengajuan surat telah dibatalkan.');
+    }
+
+    public function preview(
+        Request $request,
+        DocumentRequest $documentRequest,
+        PreviewDocumentRequest $action,
+    ): HttpResponse {
+        Gate::authorize('preview', $documentRequest);
+
+        /** @var User $actor */
+        $actor = $request->user();
+
+        $result = $action->handle($actor, $documentRequest);
+
+        return response($result['pdf'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$result['filename'].'"',
+            'Content-Length' => (string) strlen($result['pdf']),
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    public function requestCopy(
+        RequestDocumentCopyRequest $request,
+        DocumentRequest $documentRequest,
+        RequestDocumentCopy $action,
+    ): RedirectResponse {
+        Gate::authorize('requestCopy', $documentRequest);
+
+        /** @var User $actor */
+        $actor = $request->user();
+
+        $copy = $action->handle($actor, $documentRequest, (string) $request->validated('purpose'));
+
+        return redirect()
+            ->route('dokumen.show', $copy)
+            ->with('success', 'Permintaan salinan surat berhasil dikirim.');
     }
 
     /**

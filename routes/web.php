@@ -121,6 +121,12 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::post('/{documentRequest}/batal', [ResidentDocumentRequestController::class, 'cancel'])
             ->whereUlid('documentRequest')
             ->name('cancel');
+        Route::get('/{documentRequest}/pratinjau', [ResidentDocumentRequestController::class, 'preview'])
+            ->whereUlid('documentRequest')
+            ->name('preview');
+        Route::post('/{documentRequest}/salinan', [ResidentDocumentRequestController::class, 'requestCopy'])
+            ->whereUlid('documentRequest')
+            ->name('copy');
     });
 
     Route::prefix('/pengurus/surat')->name('pengurus.dokumen.')->group(function (): void {
@@ -140,6 +146,9 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::post('/{documentRequest}/setujui', [PengurusDocumentRequestController::class, 'approve'])
             ->whereUlid('documentRequest')
             ->name('approve');
+        Route::get('/{documentRequest}/cetak', [PengurusDocumentRequestController::class, 'print'])
+            ->whereUlid('documentRequest')
+            ->name('print');
         Route::post('/{documentRequest}/siap-diambil', [PengurusDocumentRequestController::class, 'markReady'])
             ->whereUlid('documentRequest')
             ->name('ready');
