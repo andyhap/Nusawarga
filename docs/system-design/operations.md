@@ -30,6 +30,10 @@ Volume: `pgdata`, `storage` (`storage/app/private`), `logs`.
 
 Build image dilakukan di CI, lalu di-push ke registry (GHCR) dan di-pull di VPS.
 
+Satu `Dockerfile` di root repo dengan dua target: `app` (PHP-FPM, kode + `vendor` tanpa dev dependency + aset hasil build; Bun dan Composer tidak ikut) dipakai `app`, `queue`, dan `scheduler`; `web` (Nginx + isi `public/`) dipakai `web`. Aset dibangun di tahap yang juga punya PHP karena plugin Wayfinder menjalankan `php artisan` saat build.
+
+Lokal (`compose.yaml`, BE-02): image dibangun dari kode, tanpa bind mount, jadi perubahan kode butuh `docker compose up -d --build`. Port Nginx dan PostgreSQL hanya di-bind ke `127.0.0.1`. Service `db` membuat tiga role, dua database, dan ekstensi (§3) lewat `docker/postgres/initdb/` saat volume `pgdata` masih kosong.
+
 ## 3. Database & hak akses
 
 Tiga role PostgreSQL, sama di setiap lingkungan (dev di server infra, staging, production):
