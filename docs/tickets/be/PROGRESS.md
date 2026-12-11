@@ -2,13 +2,13 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-11 — BE-02 menunggu review (verifikasi Docker belum dijalankan); berikutnya BE-03.
+Terakhir diperbarui: 2026-12-11 — BE-02 selesai (verifikasi Docker ditunda ke BE-60, lihat P-01); berikutnya BE-03.
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 25 | 0 | 1 | 1 | 2 |
+| 25 | 0 | 0 | 2 | 2 |
 
 ## Sedang dikerjakan
 
@@ -28,13 +28,14 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 
 | Tiket | Selesai dikerjakan | Yang perlu dicek |
 |---|---|---|
-| [BE-02](BE-02-docker-compose-local.md) | 2026-12-11 | Jalankan langkah verifikasi Docker di bagian Hasil tiket (workstation pengerja tidak punya Docker) |
+| — | | |
 
 ## Selesai
 
 | Tiket | Selesai | Ringkasan hasil |
 |---|---|---|
 | [BE-01](BE-01-scaffold-laravel.md) | 2026-12-09 | Scaffold Laravel 13 + Inertia 3 + Vue TS, PostgreSQL 3 role, halaman Error; disetujui pengguna |
+| [BE-02](BE-02-docker-compose-local.md) | 2026-12-11 | Dockerfile multi-stage, `compose.yaml` lokal, init DB 3 role, `.env.example`; disetujui pengguna dengan verifikasi Docker ditunda (P-01) |
 
 ## Blocked
 
@@ -49,7 +50,7 @@ Temuan setelah sebuah tiket `done`: bug, celah test, utang teknis, atau hasil re
 
 | ID | Dari tiket | Masalah | Prioritas | Status | Tiket/commit |
 |---|---|---|---|---|---|
-| — | | | | | |
+| P-01 | BE-02 | Stack Docker belum pernah dijalankan: `compose up` + migrate, `GET /up` 200, `app` non-root, skrip init DB, dan tag image belum terverifikasi. Langkah ada di Hasil BE-02 | sedang | `todo`, dikerjakan saat BE-60 (Docker di VPS) | — |
 
 Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang` · `rendah`.
 
@@ -58,7 +59,7 @@ Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang
 | Tiket | Judul | It. | Bergantung | Status |
 |---|---|---|---|---|
 | [BE-01](BE-01-scaffold-laravel.md) | Scaffold Laravel 13 + Inertia 3 + Vue TS | 0 | — | `done` |
-| [BE-02](BE-02-docker-compose-local.md) | Docker Compose lokal + .env.example | 0 | BE-01 | `review` |
+| [BE-02](BE-02-docker-compose-local.md) | Docker Compose lokal + .env.example | 0 | BE-01 | `done` |
 | [BE-03](BE-03-quality-ci.md) | Pest, Larastan, Pint, dan GitHub Actions | 0 | BE-01 | `todo` |
 | [BE-04](BE-04-security-foundation.md) | Enkripsi field, blind index, audit log, header keamanan | 0 | BE-03 | `todo` |
 | [BE-05](BE-05-private-file-store.md) | Penyimpanan file privat dan unduhan berotorisasi | 0 | BE-04 | `todo` |

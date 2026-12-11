@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 0 — Fondasi |
 | Bergantung pada | [BE-01](BE-01-scaffold-laravel.md) |
 | Mencakup | NFR-10 |
@@ -52,6 +52,7 @@ Lingkungan lokal yang sama bentuknya dengan staging/production.
 - 2026-12-11 — Kriteria menulis `docker compose exec app php artisan migrate`, tetapi koneksi default memakai `nusawarga_app` yang tidak punya hak DDL. Perintah yang benar: `docker compose exec app php artisan migrate --database=pgsql_migrate` (sesuai AGENTS.md §7.4).
 - 2026-12-11 — Skrip init DB meniru konfigurasi role di server infra (diperiksa read-only: owner database, `CONNECT` dicabut dari `PUBLIC`, `migrate` anggota owner dengan `INHERIT FALSE, SET TRUE` + `SET role` per database, default privileges tabel `arwd` dan sequence `rU` untuk `app`).
 - 2026-12-11 — Port Nginx dan PostgreSQL di-bind ke `127.0.0.1` saja.
+- 2026-12-11 — Pengguna memindahkan tiket ke `done` dengan **verifikasi Docker ditunda ke BE-60** (belum ada Docker di tim; Docker dipasang saat VPS tersedia). Tiga kriteria pertama sengaja tetap tidak dicentang. Tindak lanjut: P-01 di `PROGRESS.md` bagian Perbaikan.
 
 ## Hasil
 
@@ -85,5 +86,5 @@ Lingkungan lokal yang sama bentuknya dengan staging/production.
 - Font Bunny diunduh saat `bun run build`, jadi build image butuh akses internet.
 
 **Sisa pekerjaan**
-- Verifikasi Docker di atas. Bila ada yang gagal, perbaiki di tiket ini sebelum `done`.
+- Verifikasi Docker di atas, ditunda ke BE-60 (P-01 di `PROGRESS.md`). Kegagalan yang ditemukan diperbaiki lewat P-01, bukan di tiket lain.
 - Compose staging/production, TLS, dan push image ke GHCR tetap di BE-60/BE-03.

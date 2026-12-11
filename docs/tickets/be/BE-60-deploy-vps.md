@@ -45,6 +45,8 @@ Aplikasi berjalan di VPS sendiri dengan domain sendiri.
 
 <!-- Agen menambah baris: tanggal — apa yang dikerjakan / keputusan kecil / hambatan. -->
 
+- 2026-12-11 — Catatan dari BE-02: stack Compose lokal belum pernah diverifikasi dengan Docker (P-01 di `PROGRESS.md`). Setelah Docker terpasang di VPS, jalankan dulu langkah verifikasi di bagian Hasil BE-02 sebelum membangun Compose staging/production.
+
 ## Hasil
 
 <!-- Diisi saat selesai: file penting yang berubah, perintah cek yang dijalankan beserta hasilnya, asumsi, sisa pekerjaan. -->
