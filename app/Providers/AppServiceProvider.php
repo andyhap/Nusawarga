@@ -12,6 +12,7 @@ use App\Domain\Informasi\Models\Announcement;
 use App\Domain\Informasi\Models\EmergencyContact;
 use App\Domain\Informasi\Models\Event as CommunityEvent;
 use App\Domain\Informasi\Services\AnnouncementImageResolver;
+use App\Domain\Keuangan\Models\DuesPayment;
 use App\Domain\Keuangan\Models\DuesRate;
 use App\Domain\Keuangan\Models\DuesType;
 use App\Domain\Notifikasi\Contracts\WhatsAppSender;
@@ -33,6 +34,7 @@ use App\Policies\BansosProgramPolicy;
 use App\Policies\DataChangeRequestPolicy;
 use App\Policies\DocumentRequestPolicy;
 use App\Policies\DocumentTypePolicy;
+use App\Policies\DuesPaymentPolicy;
 use App\Policies\DuesRatePolicy;
 use App\Policies\DuesTypePolicy;
 use App\Policies\EmergencyContactPolicy;
@@ -108,6 +110,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(EmergencyContact::class, EmergencyContactPolicy::class);
         Gate::policy(DuesType::class, DuesTypePolicy::class);
         Gate::policy(DuesRate::class, DuesRatePolicy::class);
+        Gate::policy(DuesPayment::class, DuesPaymentPolicy::class);
     }
 
     protected function configureEvents(): void

@@ -23,6 +23,7 @@ use App\Http\Controllers\Pengurus\DataChangeRequestController as PengurusDataCha
 use App\Http\Controllers\Pengurus\DocumentRequestController as PengurusDocumentRequestController;
 use App\Http\Controllers\Pengurus\DocumentSettingController;
 use App\Http\Controllers\Pengurus\DocumentTypeController;
+use App\Http\Controllers\Pengurus\DuesPaymentController;
 use App\Http\Controllers\Pengurus\DuesRateController;
 use App\Http\Controllers\Pengurus\DuesTypeController;
 use App\Http\Controllers\Pengurus\EmergencyContactController as PengurusEmergencyContactController;
@@ -316,5 +317,11 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::post('/tarif/{duesRate}/tolak', [DuesRateController::class, 'reject'])
             ->whereUlid('duesRate')
             ->name('tarif.reject');
+
+        Route::get('/pembayaran', [DuesPaymentController::class, 'index'])->name('pembayaran.index');
+        Route::post('/pembayaran', [DuesPaymentController::class, 'store'])->name('pembayaran.store');
+        Route::post('/pembayaran/{duesPayment}/batal', [DuesPaymentController::class, 'void'])
+            ->whereUlid('duesPayment')
+            ->name('pembayaran.void');
     });
 });

@@ -6,6 +6,7 @@ use App\Domain\Bansos\Models\BansosProgram;
 use App\Domain\Dokumen\Models\DocumentRequest;
 use App\Domain\Dokumen\Models\DocumentType;
 use App\Domain\Informasi\Models\Announcement;
+use App\Domain\Keuangan\Models\DuesPayment;
 use App\Domain\Keuangan\Models\DuesType;
 use App\Domain\Notifikasi\Models\WhatsAppMessage;
 use App\Domain\Shared\Audit\AuditLog;
@@ -51,6 +52,10 @@ final class NavigationBuilder
 
         if ($user->can('viewAny', WhatsAppMessage::class)) {
             $items[] = 'whatsapp.log';
+        }
+
+        if ($user->can('viewAny', DuesPayment::class)) {
+            $items[] = 'iuran.pembayaran';
         }
 
         if ($user->can('viewAny', DuesType::class)) {

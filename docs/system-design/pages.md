@@ -1525,6 +1525,89 @@ Aksi:
 | Setujui tarif | `POST /pengurus/iuran/tarif/{duesRate}/setujui` | `{ decision_note? }` | Khusus Ketua (`403` untuk peran lain). Hanya status `draf`. Ditolak `422` pada `effective_from` bila sudah ada tarif `disetujui` dengan bulan berlaku sama pada jenis iuran yang sama (dijaga juga oleh partial unique index). Audit `dues_rate.approved`, redirect + `flash.success` |
 | Tolak tarif | `POST /pengurus/iuran/tarif/{duesRate}/tolak` | `{ decision_note }` | Khusus Ketua. Hanya status `draf`, `decision_note` wajib. Audit `dues_rate.rejected`, redirect + `flash.success` |
 
+### 4.2za `Pengurus/Iuran/Pembayaran` — `GET /pengurus/iuran/pembayaran` (FE-IUR-02, BE-31)
+
+Akses: hanya **Bendahara dan Ketua** (`DuesPaymentPolicy::viewAny`). Warga dan Sekretaris ditolak `403`. Bendahara dapat mencatat pembayaran/keringanan dan membatalkan (void); Ketua hanya melihat riwayat (`can.record = false`, `payment.can.void = false`). Query: `?household=<public_id>&dues_type=<public_id>&month=YYYY-MM&status=semua|aktif|dibatalkan`.
+
+```ts
+// resources/js/types/pages/Keuangan.ts
+export type DuesPaymentMethod = 'tunai' | 'transfer';
+export type DuesPaymentKind = 'bayar' | 'keringanan';
+export type DuesPaymentStatus = 'aktif' | 'dibatalkan';
+
+export interface DuesHouseholdOption {
+  public_id: string;
+  head_name: string;
+  address: string;
+  billing_start_month: string;     // 'YYYY-MM'
+}
+
+export interface DuesTypeOption {
+  public_id: string;
+  name: string;
+  is_active: boolean;
+}
+
+export interface PaymentMonthCell {
+  period_month: string;            // 'YYYY-MM'
+  status: 'belum' | 'lunas' | 'keringanan';
+  rate_amount: number | null;      // snapshot tarif berlaku dari server; null jika belum ada tarif disetujui
+  selectable: boolean;             // true hanya bila status === 'belum' && rate_amount !== null
+}
+
+export interface DuesPaymentRow {
+  public_id: string;
+  batch_public_id: string;
+  household_public_id: string;
+  household_head_name: string;
+  household_address: string;
+  dues_type_public_id: string;
+  dues_type_name: string;
+  period_month: string;            // 'YYYY-MM'
+  paid_on: string;                 // 'YYYY-MM-DD'
+  method: DuesPaymentMethod;
+  kind: DuesPaymentKind;
+  amount: number;                  // 0 untuk keringanan, snapshot tarif untuk bayar
+  note: string | null;
+  status: DuesPaymentStatus;
+  recorded_by_name: string;
+  is_self_household: boolean;      // penanda bila Bendahara mencatat untuk KK sendiri
+  voided_by_name: string | null;
+  voided_at: string | null;        // ISO 8601 Asia/Makassar
+  void_reason: string | null;
+  replaces_payment_public_id: string | null;
+  created_at: string | null;       // ISO 8601 Asia/Makassar
+  can: {
+    void: boolean;                 // true hanya untuk Bendahara pada status 'aktif'
+  };
+}
+
+export interface PengurusIuranPembayaranProps {
+  payments: Paginated<DuesPaymentRow>;
+  households: DuesHouseholdOption[];
+  dues_types: DuesTypeOption[];
+  month_grid: PaymentMonthCell[];  // terisi bila filter household & dues_type dipilih
+  today: string;                   // 'YYYY-MM-DD' (Asia/Makassar)
+  current_month: string;           // 'YYYY-MM' (Asia/Makassar)
+  filters: {
+    household: string;
+    dues_type: string;
+    month: string;
+    status: 'semua' | DuesPaymentStatus;
+  };
+  can: {
+    record: boolean;               // POST /pengurus/iuran/pembayaran
+  };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Catat pembayaran / keringanan | `POST /pengurus/iuran/pembayaran` | `{ household_public_id, paid_on, method, kind, note?, items: [{ dues_type_public_id, period_month }] }` | Khusus Bendahara (`403` untuk peran lain). Satu transaksi membuat `dues_payment_batches`, satu baris `dues_payments` per `(jenis, bulan)` dengan snapshot tarif berlaku (atau `amount = 0` + `note` wajib untuk `keringanan`), dan satu `cash_entries` (`source = iuran`) per jenis dalam batch (tanpa entri kas untuk `keringanan`). Menolak pembayaran ganda (menyebut bulan, seluruh transaksi batal), KK nonaktif, bulan `< billing_start_month`, bulan tanpa tarif disetujui, atau `paid_on` pada bulan terkunci (`errors.paid_on`). Audit `dues_payment.recorded` / `dues_payment.relief_recorded` (menandai `is_self_household`). |
+| Batalkan (void) pembayaran | `POST /pengurus/iuran/pembayaran/{duesPayment}/batal` | `{ void_reason, replacement?: { paid_on, method, kind, note?, dues_type_public_id?, period_month? } }` | Khusus Bendahara. Hanya status `aktif` (`422` bila sudah dibatalkan). Mengubah status ke `dibatalkan` tanpa menghapus entri asli; bila `kind = bayar`, otomatis membuat `cash_entries` `source = pembalik`, arah `keluar`, nominal sama, bertanggal hari ini (`Asia/Makassar`). Bila `replacement` diisi, langsung mencatat entri pengganti dalam transaksi sama dengan `replaces_payment_id` menunjuk ke entri yang di-void. Audit `dues_payment.voided`. |
+
 ### 4.3 `Error` — semua route (FE-ERR-01)
 
 Props: `{ status: 403 | 404 | 500 | 503 }`. Hanya dirender saat `APP_DEBUG=false`; saat debug, Laravel menampilkan halaman error bawaan. Status 419 (halaman kedaluwarsa) tidak memakai halaman ini, tetapi redirect kembali dengan `flash.toast = { type: 'error', message }`. Permintaan JSON tidak terpengaruh. Dijaga oleh `tests/Feature/ErrorPageTest.php`.
@@ -1556,7 +1639,7 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Pengurus/JenisSurat/Edit` | `/pengurus/jenis-surat/{jenis}` | FE-DOK-07 | BE-20 | final |
 | `Pengurus/WhatsApp/Index` | `/pengurus/whatsapp` | FE-DOK-09 | BE-23 | final |
 | `Iuran/Index` | `/iuran` | FE-IUR-01 | BE-32 | belum |
-| `Pengurus/Iuran/Pembayaran` | `/pengurus/iuran/pembayaran` | FE-IUR-02 | BE-31 | belum |
+| `Pengurus/Iuran/Pembayaran` | `/pengurus/iuran/pembayaran` | FE-IUR-02 | BE-31 | final |
 | `Pengurus/Iuran/Tunggakan` | `/pengurus/iuran/tunggakan` | FE-IUR-03 | BE-32 | belum |
 | `Pengurus/Iuran/Jenis` | `/pengurus/iuran/jenis` | FE-IUR-04 | BE-30 | final |
 | `Pengurus/Kas/Index` | `/pengurus/kas` | FE-KAS-01 | BE-33 | belum |
