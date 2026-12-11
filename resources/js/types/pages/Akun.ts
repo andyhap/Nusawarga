@@ -43,3 +43,28 @@ export interface PengurusAkunIndexProps {
         handover_ketua: boolean;
     };
 }
+
+export interface NotificationItem {
+    id: string;
+    kind: string;
+    title: string;
+    body: string;
+    url: string | null;
+    related_type: string | null;
+    related_public_id: string | null;
+    status: string | null;
+    is_read: boolean;
+    read_at: string | null;
+    created_at: string;
+}
+
+export interface AkunNotifikasiProps {
+    notifications: Paginated<NotificationItem>;
+    filters: {
+        status: 'semua' | 'belum_dibaca';
+    };
+    unread_count: number;
+    can: {
+        mark_all_read: boolean;
+    };
+}

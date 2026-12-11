@@ -4,6 +4,7 @@ namespace App\Domain\Akun\Services;
 
 use App\Domain\Dokumen\Models\DocumentRequest;
 use App\Domain\Dokumen\Models\DocumentType;
+use App\Domain\Notifikasi\Models\WhatsAppMessage;
 use App\Domain\Shared\Audit\AuditLog;
 use App\Domain\Warga\Models\DataChangeRequest;
 use App\Domain\Warga\Models\Household;
@@ -43,6 +44,10 @@ final class NavigationBuilder
 
         if ($user->can('viewAny', DocumentType::class)) {
             $items[] = 'surat.jenis';
+        }
+
+        if ($user->can('viewAny', WhatsAppMessage::class)) {
+            $items[] = 'whatsapp.log';
         }
 
         if ($user->can('viewAny', User::class)) {

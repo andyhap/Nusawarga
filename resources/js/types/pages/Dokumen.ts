@@ -340,6 +340,7 @@ export interface PengurusDokumenShowProps {
         lampiran: DocumentAttachmentItem[];
         created_at: string;
         timeline: TimelineItem[];
+        whatsapp_terakhir: LatestWhatsAppSummary | null;
     };
     can: {
         verify: boolean;
@@ -351,5 +352,55 @@ export interface PengurusDokumenShowProps {
         mark_ready: boolean;
         mark_picked_up: boolean;
         mark_forwarded_to_rw: boolean;
+    };
+}
+
+export type WhatsAppMessageStatus = 'queued' | 'sent' | 'failed';
+
+export interface LatestWhatsAppSummary {
+    public_id: string;
+    to_number: string | null;
+    template_key: string;
+    status: WhatsAppMessageStatus;
+    attempts: number;
+    last_error: string | null;
+    sent_at: string | null;
+    created_at: string;
+    can: {
+        resend: boolean;
+    };
+}
+
+export interface WhatsAppMessageRow {
+    public_id: string;
+    household_public_id: string;
+    household_label: string;
+    to_number: string | null;
+    template_key: string;
+    body: string;
+    status: WhatsAppMessageStatus;
+    attempts: number;
+    provider: string;
+    provider_message_id: string | null;
+    last_error: string | null;
+    sent_at: string | null;
+    created_at: string;
+    resent_from_public_id: string | null;
+    related_public_id: string | null;
+    related_url: string | null;
+    can: {
+        resend: boolean;
+    };
+}
+
+export interface PengurusWhatsAppIndexProps {
+    messages: Paginated<WhatsAppMessageRow>;
+    filters: {
+        status: 'semua' | WhatsAppMessageStatus;
+    };
+    status_counts: {
+        queued: number;
+        sent: number;
+        failed: number;
     };
 }

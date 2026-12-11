@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [BE-21](BE-21-document-requests-flow.md) |
 | Mencakup | FR-DOK-12, FR-DOK-13, FR-DOK-14 |

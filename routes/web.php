@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Akun\NotificationController;
 use App\Http\Controllers\Akun\PasswordController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Dokumen\DocumentRequestController as ResidentDocumentRequestController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Pengurus\PopulationEventController as PengurusPopulatio
 use App\Http\Controllers\Pengurus\ResidentController as PengurusResidentController;
 use App\Http\Controllers\Pengurus\ResidentImportController;
 use App\Http\Controllers\Pengurus\RoleController;
+use App\Http\Controllers\Pengurus\WhatsAppMessageController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -38,6 +40,14 @@ Route::middleware(['auth', 'pengurus.idle'])->group(function (): void {
 Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function (): void {
     Route::redirect('/', '/dashboard')->name('home');
     Route::inertia('/dashboard', 'Dashboard')->name('dashboard');
+
+    Route::prefix('/notifikasi')->name('notifications.')->group(function (): void {
+        Route::get('/', [NotificationController::class, 'index'])->name('index');
+        Route::post('/dibaca-semua', [NotificationController::class, 'markAllRead'])->name('read-all');
+        Route::post('/{notification}/dibaca', [NotificationController::class, 'markRead'])
+            ->whereUuid('notification')
+            ->name('read');
+    });
 
     Route::get('/files/{module}/{publicId}', PrivateFileDownloadController::class)
         ->where('module', '[a-z0-9_-]+')
@@ -196,4 +206,11 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
     Route::get('/pengurus/audit', [AuditLogController::class, 'index'])
         ->middleware('can:view-audit-logs')
         ->name('pengurus.audit.index');
+
+    Route::prefix('/pengurus/whatsapp')->name('pengurus.whatsapp.')->group(function (): void {
+        Route::get('/', [WhatsAppMessageController::class, 'index'])->name('index');
+        Route::post('/{whatsappMessage}/kirim-ulang', [WhatsAppMessageController::class, 'resend'])
+            ->whereUlid('whatsappMessage')
+            ->name('resend');
+    });
 });

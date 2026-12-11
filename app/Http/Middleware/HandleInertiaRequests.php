@@ -69,7 +69,7 @@ class HandleInertiaRequests extends Middleware
     private function countsFor(?User $user): array
     {
         $counts = [
-            'notifikasi_belum_dibaca' => 0,
+            'notifikasi_belum_dibaca' => $user !== null ? $user->unreadNotifications()->count() : 0,
         ];
 
         if ($user !== null && $user->can('viewAnyPengurus', DocumentRequest::class)) {
