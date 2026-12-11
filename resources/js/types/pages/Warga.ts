@@ -214,3 +214,59 @@ export interface PengurusKkShowProps {
         reveal_kk: boolean;
     };
 }
+
+export interface ResidentImportRowError {
+    row_number: number;
+    kk_masked: string | null;
+    nik_masked: string | null;
+    full_name: string | null;
+    messages: string[];
+}
+
+export interface ResidentImportValidationPayload {
+    valid: boolean;
+    batch_public_id: string | null;
+    original_filename: string;
+    summary: {
+        total_rows: number;
+        valid_rows: number;
+        error_rows: number;
+        households_count: number;
+        residents_count: number;
+    };
+    file_errors: string[];
+    row_errors: ResidentImportRowError[];
+}
+
+export interface ResidentImportCommitResult {
+    batch_public_id: string;
+    original_filename: string;
+    households_count: number;
+    residents_count: number;
+    accounts_count: number;
+    credential_download_url: string;
+    credential_expires_at: string;
+}
+
+export interface ResidentImportBatchSummary {
+    public_id: string;
+    original_filename: string;
+    households_count: number;
+    residents_count: number;
+    committed_at: string | null;
+    credential_status: 'tersedia' | 'diunduh' | 'kedaluwarsa';
+}
+
+export interface PengurusImporIndexProps {
+    limits: {
+        max_file_mb: number;
+        max_rows: number;
+        credential_ttl_minutes: number;
+        allowed_extensions: string[];
+    };
+    columns: string[];
+    template_url: string;
+    validation: ResidentImportValidationPayload | null;
+    import_result: ResidentImportCommitResult | null;
+    recent_batches: ResidentImportBatchSummary[];
+}

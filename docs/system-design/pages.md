@@ -423,6 +423,77 @@ Aksi:
 |---|---|---|---|
 | Putuskan pengajuan | `POST /pengurus/perubahan/{changeRequest}/putuskan` | `decision: 'disetujui' \| 'ditolak'`, `review_note?` (wajib bila `ditolak`) | Hanya Sekretaris untuk KK selain milik sendiri (KK sendiri ditolak 403). `disetujui` menerapkan perubahan ke `households`/`residents` dalam transaksi yang sama + audit `data_change_request.approved`; `ditolak` mencatat audit `data_change_request.rejected`. Redirect ke `/pengurus/perubahan` + `flash.success` |
 
+### 4.1h `Pengurus/Impor/Index` — `GET /pengurus/impor` (FE-WRG-07)
+
+Hanya dapat diakses oleh Sekretaris (`can:import-residents`). Warga, Bendahara, dan Ketua (tanpa peran Sekretaris) ditolak dengan HTTP 403.
+
+```ts
+export interface ResidentImportRowError {
+  row_number: number;
+  kk_masked: string | null;
+  nik_masked: string | null;
+  full_name: string | null;
+  messages: string[];
+}
+
+export interface ResidentImportValidationPayload {
+  valid: boolean;
+  batch_public_id: string | null;   // terisi hanya bila valid === true
+  original_filename: string;
+  summary: {
+    total_rows: number;
+    valid_rows: number;
+    error_rows: number;
+    households_count: number;
+    residents_count: number;
+  };
+  file_errors: string[];
+  row_errors: ResidentImportRowError[];
+}
+
+export interface ResidentImportCommitResult {
+  batch_public_id: string;
+  original_filename: string;
+  households_count: number;
+  residents_count: number;
+  accounts_count: number;
+  credential_download_url: string;  // GET /pengurus/impor/{token}/kredensial (sekali unduh, 30 menit)
+  credential_expires_at: string;    // ISO 8601 Asia/Makassar
+}
+
+export interface ResidentImportBatchSummary {
+  public_id: string;
+  original_filename: string;
+  households_count: number;
+  residents_count: number;
+  committed_at: string | null;      // ISO 8601 Asia/Makassar
+  credential_status: 'tersedia' | 'diunduh' | 'kedaluwarsa';
+}
+
+export interface PengurusImporIndexProps {
+  limits: {
+    max_file_mb: number;            // 5
+    max_rows: number;               // 5000
+    credential_ttl_minutes: number; // 30
+    allowed_extensions: string[];   // ['xlsx', 'csv']
+  };
+  columns: string[];
+  template_url: string;             // GET /pengurus/impor/templat
+  validation: ResidentImportValidationPayload | null;
+  import_result: ResidentImportCommitResult | null;
+  recent_batches: ResidentImportBatchSummary[];
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Unduh templat contoh | `GET /pengurus/impor/templat` | — | File `.xlsx` dengan kolom baku dan data palsu (`Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`) |
+| Validasi (Tahap 1 / dry run) | `POST /pengurus/impor/validasi` | `file` (`.xlsx`/`.csv`, ≤ 5 MB, ≤ 5.000 baris) | Render ulang `Pengurus/Impor/Index` dengan prop `validation` tanpa menulis ke tabel warga/akun. Jika 100% valid, file sumber disimpan terenkripsi sementara (`FieldEncrypter`, berlaku 30 menit) dan mengembalikan `batch_public_id` |
+| Commit (Tahap 2) | `POST /pengurus/impor/commit` | `batch_public_id` (atau `file`) | Validasi ulang, lalu simpan seluruh KK, anggota, dan akun KK (`must_change_password = true`, peran `warga`) dalam satu transaksi; satu baris error membatalkan seluruhnya (422). File kredensial `.xlsx` disimpan terenkripsi (`FieldEncrypter`) dan audit `import.committed` mencatat ringkasan jumlah baris tanpa isi. Redirect ke `/pengurus/impor` + `flash.success` + `import_result` |
+| Unduh kredensial (sekali) | `GET /pengurus/impor/{token}/kredensial` | — | Hanya Sekretaris pembuat impor, dalam 30 menit, dan hanya sekali. File didekripsi lalu segera dihapus dari disk dan tercatat di audit `import.credentials_downloaded`. Akses kedua, kedaluwarsa, atau Sekretaris lain mengembalikan HTTP 404 |
+
 ### 4.2 `Dokumen/Show` — `GET /surat/{pengajuan}` (FE-DOK-03)
 
 ```ts
@@ -489,7 +560,7 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Pengurus/Kk/Index` | `/pengurus/kk` | FE-WRG-03 | BE-13 | final |
 | `Pengurus/Kk/Show` | `/pengurus/kk/{kk}` | FE-WRG-04, 05, FE-IUR-05 | BE-13, BE-14, BE-32 | final |
 | `Pengurus/Perubahan/Index` | `/pengurus/perubahan` | FE-WRG-06 | BE-15 | final |
-| `Pengurus/Impor/Index` | `/pengurus/impor` | FE-WRG-07 | BE-16 | belum |
+| `Pengurus/Impor/Index` | `/pengurus/impor` | FE-WRG-07 | BE-16 | final |
 | `Statistik/Index` | `/statistik` | FE-WRG-08 | BE-41 | belum |
 | `Dokumen/Index` | `/surat` | FE-DOK-01 | BE-21 | belum |
 | `Dokumen/Create` | `/surat/baru/{jenis}` | FE-DOK-02 | BE-21 | belum |

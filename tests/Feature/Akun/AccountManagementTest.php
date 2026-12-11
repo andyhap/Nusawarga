@@ -50,7 +50,7 @@ test('halaman Pengurus/Akun/Index memenuhi kontrak Inertia dan flag can per pera
             ->where('auth.user.username', 'sekretaris.rt')
             ->where('auth.user.roles', ['warga', 'sekretaris'])
             ->where('nav.pengurus', true)
-            ->where('nav.items', ['warga.kk', 'warga.perubahan', 'akun.kelola'])
+            ->where('nav.items', ['warga.kk', 'warga.perubahan', 'warga.impor', 'akun.kelola'])
             ->where('can.create', true)
             ->where('filters.q', '')
             ->where('filters.status', 'semua')

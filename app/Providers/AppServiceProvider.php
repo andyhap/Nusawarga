@@ -84,6 +84,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('approve-cash-report', static fn (User $user): bool => $user->isKetua());
         Gate::define('manage-accounts', static fn (User $user): bool => $user->hasAnyRole([Role::Sekretaris, Role::Ketua]));
         Gate::define('manage-roles', static fn (User $user): bool => $user->isKetua());
+        Gate::define('import-residents', static fn (User $user): bool => $user->isSekretaris());
     }
 
     protected function configureRateLimiting(): void

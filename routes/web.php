@@ -11,6 +11,7 @@ use App\Http\Controllers\Pengurus\DataChangeRequestController as PengurusDataCha
 use App\Http\Controllers\Pengurus\HouseholdController as PengurusHouseholdController;
 use App\Http\Controllers\Pengurus\PopulationEventController as PengurusPopulationEventController;
 use App\Http\Controllers\Pengurus\ResidentController as PengurusResidentController;
+use App\Http\Controllers\Pengurus\ResidentImportController;
 use App\Http\Controllers\Pengurus\RoleController;
 use Illuminate\Support\Facades\Route;
 
@@ -89,6 +90,16 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::post('/{changeRequest}/putuskan', [PengurusDataChangeRequestController::class, 'decide'])
             ->whereUlid('changeRequest')
             ->name('decide');
+    });
+
+    Route::prefix('/pengurus/impor')->name('pengurus.impor.')->middleware('can:import-residents')->group(function (): void {
+        Route::get('/', [ResidentImportController::class, 'index'])->name('index');
+        Route::get('/templat', [ResidentImportController::class, 'template'])->name('template');
+        Route::post('/validasi', [ResidentImportController::class, 'validateImport'])->name('validate');
+        Route::post('/commit', [ResidentImportController::class, 'commit'])->name('commit');
+        Route::get('/{token}/kredensial', [ResidentImportController::class, 'downloadCredentials'])
+            ->where('token', '[a-f0-9]{64}')
+            ->name('credentials');
     });
 
     Route::prefix('/pengurus/akun')->name('pengurus.akun.')->group(function (): void {
