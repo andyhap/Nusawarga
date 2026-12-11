@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('nusawarga:imports:cleanup')->everyFifteenMinutes();
+Schedule::command('nusawarga:notifications:cleanup')->daily();

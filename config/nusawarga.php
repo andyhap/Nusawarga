@@ -12,4 +12,13 @@ return [
         'data_encryption_key_previous' => env('DATA_ENCRYPTION_KEY_PREVIOUS'),
         'blind_index_key' => env('BLIND_INDEX_KEY'),
     ],
+
+    'whatsapp' => [
+        'driver' => env('WHATSAPP_DRIVER', 'log'),
+        'api_url' => env('WHATSAPP_API_URL'),
+        'api_token' => env('WHATSAPP_API_TOKEN'),
+        'sender' => env('WHATSAPP_SENDER'),
+        'timeout_seconds' => 10,
+        'log_channel' => env('WHATSAPP_LOG_CHANNEL', 'whatsapp'),
+    ],
 ];

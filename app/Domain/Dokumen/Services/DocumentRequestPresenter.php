@@ -8,6 +8,7 @@ use App\Domain\Dokumen\Models\DocumentAttachment;
 use App\Domain\Dokumen\Models\DocumentRequest;
 use App\Domain\Dokumen\Models\DocumentRequestLog;
 use App\Domain\Dokumen\Models\DocumentTypeField;
+use App\Domain\Notifikasi\Models\WhatsAppMessage;
 use App\Domain\Shared\Settings\AppSettings;
 use App\Domain\Warga\Enums\HouseholdStatus;
 use App\Models\User;
@@ -172,6 +173,7 @@ final class DocumentRequestPresenter
             'attachments',
             'approver',
             'logs.actor.userRoles',
+            'whatsappMessages',
         ]);
 
         $snapshot = $request->applicant_snapshot;
@@ -214,6 +216,8 @@ final class DocumentRequestPresenter
         $isSekretaris = $viewer->isSekretaris();
         $isKetua = $viewer->isKetua();
         $status = $request->status;
+        /** @var WhatsAppMessage|null $latestWa */
+        $latestWa = $request->whatsappMessages->first();
 
         return [
             'pengajuan' => [
@@ -240,6 +244,19 @@ final class DocumentRequestPresenter
                 'lampiran' => $this->formatAttachments($request),
                 'created_at' => $request->created_at?->setTimezone('Asia/Makassar')->toIso8601String() ?? '',
                 'timeline' => $this->formatTimeline($request, $viewer, forPengurus: true),
+                'whatsapp_terakhir' => $latestWa !== null ? [
+                    'public_id' => $latestWa->public_id,
+                    'to_number' => $latestWa->to_number,
+                    'template_key' => $latestWa->template_key,
+                    'status' => $latestWa->status->value,
+                    'attempts' => $latestWa->attempts,
+                    'last_error' => $latestWa->last_error,
+                    'sent_at' => $latestWa->sent_at?->setTimezone('Asia/Makassar')->toIso8601String(),
+                    'created_at' => $latestWa->created_at?->setTimezone('Asia/Makassar')->toIso8601String() ?? '',
+                    'can' => [
+                        'resend' => $viewer->can('resend', $latestWa),
+                    ],
+                ] : null,
             ],
             'can' => [
                 'verify' => $isSekretaris && $status === DocumentRequestStatus::Diajukan,

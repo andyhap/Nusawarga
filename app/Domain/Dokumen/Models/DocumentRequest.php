@@ -4,6 +4,7 @@ namespace App\Domain\Dokumen\Models;
 
 use App\Domain\Dokumen\Enums\DocumentRequestKind;
 use App\Domain\Dokumen\Enums\DocumentRequestStatus;
+use App\Domain\Notifikasi\Models\WhatsAppMessage;
 use App\Domain\Shared\Audit\AuditLogger;
 use App\Domain\Shared\Audit\HasSensitiveAuditFields;
 use App\Domain\Shared\Authorization\Concerns\BelongsToHouseholdScope;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Str;
 
 /**
@@ -50,6 +52,7 @@ use Illuminate\Support\Str;
  * @property-read User|null $approver
  * @property-read Collection<int, DocumentRequestLog> $logs
  * @property-read Collection<int, DocumentAttachment> $attachments
+ * @property-read Collection<int, WhatsAppMessage> $whatsappMessages
  */
 class DocumentRequest extends Model implements HasSensitiveAuditFields, HouseholdOwned
 {
@@ -199,6 +202,16 @@ class DocumentRequest extends Model implements HasSensitiveAuditFields, Househol
     {
         return $this->hasMany(DocumentAttachment::class, 'request_id')
             ->orderBy('id');
+    }
+
+    /**
+     * @return MorphMany<WhatsAppMessage, $this>
+     */
+    public function whatsappMessages(): MorphMany
+    {
+        return $this->morphMany(WhatsAppMessage::class, 'related')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
     }
 
     /**

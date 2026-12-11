@@ -3,9 +3,14 @@
 namespace App\Providers;
 
 use App\Domain\Akun\Enums\Role;
+use App\Domain\Dokumen\Events\DocumentRequestStatusChanged;
 use App\Domain\Dokumen\Models\DocumentRequest;
 use App\Domain\Dokumen\Models\DocumentType;
 use App\Domain\Dokumen\Services\DocumentAttachmentResolver;
+use App\Domain\Notifikasi\Contracts\WhatsAppSender;
+use App\Domain\Notifikasi\Listeners\HandleDocumentRequestStatusChanged;
+use App\Domain\Notifikasi\Models\WhatsAppMessage;
+use App\Domain\Notifikasi\Services\WhatsAppSenderFactory;
 use App\Domain\Shared\Audit\AuditLog;
 use App\Domain\Shared\Crypto\BlindIndex;
 use App\Domain\Shared\Crypto\FieldEncrypter;
@@ -22,11 +27,13 @@ use App\Policies\DocumentTypePolicy;
 use App\Policies\HouseholdPolicy;
 use App\Policies\ResidentPolicy;
 use App\Policies\UserPolicy;
+use App\Policies\WhatsAppMessagePolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -47,6 +54,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(BlindIndex::class, fn (): BlindIndex => BlindIndex::fromConfig());
         $this->app->singleton(PrivateFileRegistry::class);
         $this->app->singleton(HtmlSanitizer::class);
+        $this->app->bind(WhatsAppSender::class, fn (): WhatsAppSender => WhatsAppSenderFactory::fromConfig());
     }
 
     /**
@@ -58,6 +66,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configurePolicies();
         $this->configureGates();
         $this->configurePrivateFiles();
+        $this->configureEvents();
         $this->configureRateLimiting();
     }
 
@@ -79,6 +88,15 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(DataChangeRequest::class, DataChangeRequestPolicy::class);
         Gate::policy(DocumentType::class, DocumentTypePolicy::class);
         Gate::policy(DocumentRequest::class, DocumentRequestPolicy::class);
+        Gate::policy(WhatsAppMessage::class, WhatsAppMessagePolicy::class);
+    }
+
+    protected function configureEvents(): void
+    {
+        Event::listen(
+            DocumentRequestStatusChanged::class,
+            HandleDocumentRequestStatusChanged::class,
+        );
     }
 
     protected function configurePrivateFiles(): void

@@ -135,6 +135,44 @@ Form `PUT /akun/kata-sandi`:
 
 Hasil: sukses → mencabut sesi lain, redirect ke `/` (bila sebelumnya `must_change_password`) atau kembali ke `/akun/kata-sandi` + `flash.success`.
 
+### 4.1aa `Akun/Notifikasi` — `GET /notifikasi` (FE-AUTH-03)
+
+Dapat diakses semua akun yang sudah login dan melewati ganti sandi awal. Hanya menampilkan notifikasi milik akun sendiri.
+
+```ts
+export interface NotificationItem {
+  id: string;                      // UUID
+  kind: string;                    // mis. 'document_status_changed', 'document_awaiting_action'
+  title: string;
+  body: string;                    // tanpa NIK/No. KK
+  url: string | null;              // tautan relatif ke objek terkait
+  related_type: string | null;     // mis. 'document_request'
+  related_public_id: string | null;
+  status: string | null;
+  is_read: boolean;
+  read_at: string | null;          // ISO 8601 Asia/Makassar
+  created_at: string;              // ISO 8601 Asia/Makassar
+}
+
+export interface AkunNotifikasiProps {
+  notifications: Paginated<NotificationItem>;
+  filters: {
+    status: 'semua' | 'belum_dibaca';
+  };
+  unread_count: number;
+  can: {
+    mark_all_read: boolean;        // POST /notifikasi/dibaca-semua
+  };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Tandai dibaca | `POST /notifikasi/{notification}/dibaca` | — | Hanya milik sendiri (milik akun lain → HTTP 404). Redirect kembali + `flash.success`, menurunkan `counts.notifikasi_belum_dibaca` |
+| Tandai semua dibaca | `POST /notifikasi/dibaca-semua` | — | Menandai semua notifikasi belum dibaca milik sendiri. Redirect kembali + `flash.success` |
+
 ### 4.1b `Pengurus/Akun/Index` — `GET /pengurus/akun` (FE-AUTH-04, FE-AUTH-05)
 
 ```ts
@@ -643,6 +681,7 @@ export interface DokumenShowProps {
     pickup_instructions: string | null; // terisi saat status siap_diambil
     created_at: string;
     timeline: TimelineItem[];
+    whatsapp_terakhir: LatestWhatsAppSummary | null;
   };
   // Hanya diisi saat status perlu_perbaikan, untuk form perbaikan
   form_schema: {
@@ -747,6 +786,7 @@ export interface PengurusDokumenShowProps {
     lampiran: DocumentAttachmentItem[];
     created_at: string;
     timeline: TimelineItem[];
+    whatsapp_terakhir: LatestWhatsAppSummary | null;
   };
   can: {
     verify: boolean;               // POST /pengurus/surat/{pengajuan}/verifikasi (S, status diajukan)
@@ -921,6 +961,68 @@ Aksi:
 | Simpan daftar field tambahan | `PUT /pengurus/jenis-surat/{jenis}/field` | `fields: [{ key, label, input_type, options?, is_required, max_length?, sort_order? }]` | Menolak penghapusan field yang masih direferensikan templat aktif (422), audit `document_type.fields_updated`, redirect ke halaman ini + `flash.success` |
 | Simpan versi baru templat | `POST /pengurus/jenis-surat/{jenis}/templat` | `body_html` | Sanitasi HTMLPurifier (allowlist `security.md` §4), tolak placeholder tak dikenal (422), buat baris `document_templates` baru (`version + 1`, immutable, `field_snapshot`), perbarui `current_template_id`, audit `document_template.created`, redirect ke halaman ini + `flash.success` |
 
+### 4.2g `Pengurus/WhatsApp/Index` — `GET /pengurus/whatsapp` (FE-DOK-09)
+
+Hanya dapat diakses oleh Sekretaris dan Ketua RT (W/B ditolak HTTP 403). Menampilkan log antrian, pengiriman, dan kegagalan WhatsApp beserta tombol kirim ulang untuk pesan berstatus `failed`.
+
+```ts
+export type WhatsAppMessageStatus = 'queued' | 'sent' | 'failed';
+
+export interface LatestWhatsAppSummary {
+  public_id: string;
+  to_number: string | null;
+  template_key: string;
+  status: WhatsAppMessageStatus;
+  attempts: number;
+  last_error: string | null;
+  sent_at: string | null;          // ISO 8601 Asia/Makassar
+  created_at: string;              // ISO 8601 Asia/Makassar
+  can: {
+    resend: boolean;               // POST /pengurus/whatsapp/{pesan}/kirim-ulang (S/K, status failed)
+  };
+}
+
+export interface WhatsAppMessageRow {
+  public_id: string;
+  household_public_id: string;
+  household_label: string;         // nama kepala keluarga atau alamat KK
+  to_number: string | null;
+  template_key: string;            // mis. 'dokumen.siap_diambil', 'dokumen.perlu_perbaikan', 'dokumen.ditolak'
+  body: string;                    // tanpa NIK/No. KK
+  status: WhatsAppMessageStatus;
+  attempts: number;
+  provider: string;
+  provider_message_id: string | null;
+  last_error: string | null;       // maks. 500 karakter, tanpa kredensial
+  sent_at: string | null;          // ISO 8601 Asia/Makassar
+  created_at: string;              // ISO 8601 Asia/Makassar
+  resent_from_public_id: string | null;
+  related_public_id: string | null;
+  related_url: string | null;      // tautan relatif ke detail pengajuan surat pengurus
+  can: {
+    resend: boolean;               // POST /pengurus/whatsapp/{pesan}/kirim-ulang
+  };
+}
+
+export interface PengurusWhatsAppIndexProps {
+  messages: Paginated<WhatsAppMessageRow>;
+  filters: {
+    status: 'semua' | WhatsAppMessageStatus;
+  };
+  status_counts: {
+    queued: number;
+    sent: number;
+    failed: number;
+  };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Kirim ulang | `POST /pengurus/whatsapp/{whatsappMessage}/kirim-ulang` | — | S/K, hanya untuk status `failed` (selain `failed` → 403). Membuat baris baru dengan `resent_from_id`, menjadwalkan job di queue `notifications` (atau gagal langsung jika nomor WA kosong/tidak valid), mencatat audit `whatsapp.resent`, redirect kembali + `flash.success` / `flash.error` |
+
 ### 4.3 `Error` — semua route (FE-ERR-01)
 
 Props: `{ status: 403 | 404 | 500 | 503 }`. Hanya dirender saat `APP_DEBUG=false`; saat debug, Laravel menampilkan halaman error bawaan. Status 419 (halaman kedaluwarsa) tidak memakai halaman ini, tetapi redirect kembali dengan `flash.toast = { type: 'error', message }`. Permintaan JSON tidak terpengaruh. Dijaga oleh `tests/Feature/ErrorPageTest.php`.
@@ -933,7 +1035,7 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 |---|---|---|---|---|
 | `Auth/Login` | `/login` | FE-AUTH-01 | BE-10 | final |
 | `Akun/KataSandi` | `/akun/kata-sandi` | FE-AUTH-02 | BE-10 | final |
-| `Akun/Notifikasi` | `/notifikasi` | FE-AUTH-03 | BE-23 | belum |
+| `Akun/Notifikasi` | `/notifikasi` | FE-AUTH-03 | BE-23 | final |
 | `Pengurus/Akun/Index` | `/pengurus/akun` | FE-AUTH-04, 05 | BE-10, BE-11 | final |
 | `Pengurus/Audit/Index` | `/pengurus/audit` | FE-AUTH-06 | BE-12 | final |
 | `Error` | — | FE-ERR-01 | BE-01 | final |
@@ -950,7 +1052,7 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Pengurus/Dokumen/Show` | `/pengurus/surat/{pengajuan}` | FE-DOK-05 | BE-21, BE-22, BE-23 | final |
 | `Pengurus/JenisSurat/Index` | `/pengurus/jenis-surat` | FE-DOK-06, 08 | BE-20 | final |
 | `Pengurus/JenisSurat/Edit` | `/pengurus/jenis-surat/{jenis}` | FE-DOK-07 | BE-20 | final |
-| `Pengurus/WhatsApp/Index` | `/pengurus/whatsapp` | FE-DOK-09 | BE-23 | belum |
+| `Pengurus/WhatsApp/Index` | `/pengurus/whatsapp` | FE-DOK-09 | BE-23 | final |
 | `Iuran/Index` | `/iuran` | FE-IUR-01 | BE-32 | belum |
 | `Pengurus/Iuran/Pembayaran` | `/pengurus/iuran/pembayaran` | FE-IUR-02 | BE-31 | belum |
 | `Pengurus/Iuran/Tunggakan` | `/pengurus/iuran/tunggakan` | FE-IUR-03 | BE-32 | belum |
