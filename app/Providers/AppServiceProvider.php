@@ -5,11 +5,19 @@ namespace App\Providers;
 use App\Domain\Shared\Crypto\BlindIndex;
 use App\Domain\Shared\Crypto\FieldEncrypter;
 use App\Domain\Shared\Files\PrivateFileRegistry;
+use App\Models\User;
+use App\Policies\UserPolicy;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Validation\Rules\Password;
+use Illuminate\Support\Str;
+use Laravel\Fortify\Fortify;
+use Symfony\Component\HttpFoundation\Response;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -18,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        Fortify::ignoreRoutes();
+
         $this->app->singleton(FieldEncrypter::class, fn (): FieldEncrypter => FieldEncrypter::fromConfig());
         $this->app->singleton(BlindIndex::class, fn (): BlindIndex => BlindIndex::fromConfig());
         $this->app->singleton(PrivateFileRegistry::class);
@@ -29,11 +39,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configurePolicies();
+        $this->configureRateLimiting();
     }
 
-    /**
-     * Configure default behaviors for production-ready applications.
-     */
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
@@ -41,15 +50,32 @@ class AppServiceProvider extends ServiceProvider
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
         );
+    }
 
-        Password::defaults(fn (): ?Password => app()->isProduction()
-            ? Password::min(12)
-                ->mixedCase()
-                ->letters()
-                ->numbers()
-                ->symbols()
-                ->uncompromised()
-            : null,
-        );
+    protected function configurePolicies(): void
+    {
+        Gate::policy(User::class, UserPolicy::class);
+    }
+
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('login', function (Request $request): array {
+            $username = Str::lower(trim((string) $request->input('username', '')));
+            $ip = (string) $request->ip();
+
+            $tooManyAttempts = static function (Request $req, array $headers): Response {
+                $retryAfter = isset($headers['Retry-After']) && is_numeric($headers['Retry-After'])
+                    ? (int) $headers['Retry-After']
+                    : 900;
+                $minutes = max(1, (int) ceil($retryAfter / 60));
+
+                return response("Terlalu banyak percobaan. Coba lagi dalam {$minutes} menit.", 429, $headers);
+            };
+
+            return [
+                Limit::perMinutes(15, 5)->by($username.'|'.$ip)->response($tooManyAttempts),
+                Limit::perMinutes(15, 20)->by($ip)->response($tooManyAttempts),
+            ];
+        });
     }
 }

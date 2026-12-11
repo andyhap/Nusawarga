@@ -30,7 +30,8 @@ class ErrorPageTest extends TestCase
         $this->get('/login')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('auth/Login')
+                ->component('Auth/Login')
+                ->where('status', null)
                 ->missing('canResetPassword'));
     }
 

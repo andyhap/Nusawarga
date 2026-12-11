@@ -2,46 +2,69 @@
 
 namespace App\Http\Middleware;
 
+use App\Domain\Akun\Services\NavigationBuilder;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
-    /**
-     * The root template that's loaded on the first page visit.
-     *
-     * @see https://inertiajs.com/server-side-setup#root-template
-     *
-     * @var string
-     */
     protected $rootView = 'app';
 
-    /**
-     * Determines the current asset version.
-     *
-     * @see https://inertiajs.com/asset-versioning
-     */
+    public function __construct(
+        private readonly NavigationBuilder $navigationBuilder,
+    ) {}
+
     public function version(Request $request): ?string
     {
         return parent::version($request);
     }
 
     /**
-     * Define the props that are shared by default.
-     *
-     * @see https://inertiajs.com/shared-data
-     *
      * @return array<string, mixed>
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
+        if ($user instanceof User) {
+            $user->loadMissing('userRoles');
+        } else {
+            $user = null;
+        }
+
         return [
             ...parent::share($request),
-            'name' => config('app.name'),
+            'app' => [
+                'name' => (string) config('app.name', 'Nusawarga'),
+                'rt_label' => (string) config('nusawarga.rt_label', 'RT 66 Sangatta Utara'),
+            ],
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user !== null ? [
+                    'public_id' => $user->public_id,
+                    'username' => $user->username,
+                    'display_name' => $user->displayName(),
+                    'roles' => $user->roleValues(),
+                    'must_change_password' => $user->must_change_password,
+                ] : null,
+            ],
+            'nav' => $this->navigationBuilder->forUser($user),
+            'counts' => [
+                'notifikasi_belum_dibaca' => 0,
+            ],
+            'flash' => [
+                'success' => $this->flashString($request, 'success'),
+                'error' => $this->flashString($request, 'error'),
+                'secret' => $this->flashString($request, 'secret'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    private function flashString(Request $request, string $key): ?string
+    {
+        $value = $request->session()->get($key);
+
+        return is_string($value) && $value !== '' ? $value : null;
     }
 }
