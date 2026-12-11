@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 0 — Fondasi |
 | Bergantung pada | [BE-01](BE-01-scaffold-laravel.md) |
 | Mencakup | NFR-09 |

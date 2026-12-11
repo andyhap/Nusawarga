@@ -2,13 +2,13 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-11 — BE-03 menunggu review; berikutnya BE-04.
+Terakhir diperbarui: 2026-12-11 — BE-03 dan BE-04 selesai; berikutnya BE-05 dan BE-10.
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 24 | 0 | 1 | 2 | 2 |
+| 23 | 0 | 0 | 4 | 2 |
 
 ## Sedang dikerjakan
 
@@ -20,14 +20,13 @@ Terakhir diperbarui: 2026-12-11 — BE-03 menunggu review; berikutnya BE-04.
 
 Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 
-1. [BE-04](BE-04-security-foundation.md) — Enkripsi field, blind index, audit log, header keamanan
-2. [BE-05](BE-05-private-file-store.md) dan [BE-10](BE-10-auth-accounts.md)
+1. [BE-05](BE-05-private-file-store.md) dan [BE-10](BE-10-auth-accounts.md)
 
 ## Menunggu review
 
 | Tiket | Selesai dikerjakan | Yang perlu dicek |
 |---|---|---|
-| [BE-03](BE-03-quality-ci.md) | 2026-12-11 | CI di PR #3 sudah hijau; helper per peran ditunda ke BE-10; PHPUnit turun ke 12.5.33 karena Pest |
+| — | | |
 
 ## Selesai
 
@@ -35,6 +34,8 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 |---|---|---|
 | [BE-01](BE-01-scaffold-laravel.md) | 2026-12-09 | Scaffold Laravel 13 + Inertia 3 + Vue TS, PostgreSQL 3 role, halaman Error; disetujui pengguna |
 | [BE-02](BE-02-docker-compose-local.md) | 2026-12-11 | Dockerfile multi-stage, `compose.yaml` lokal, init DB 3 role, `.env.example`; disetujui pengguna dengan verifikasi Docker ditunda (P-01) |
+| [BE-03](BE-03-quality-ci.md) | 2026-12-11 | Pest, Larastan, Pint, dan CI GitHub Actions (PR #3 di-merge ke `main`) |
+| [BE-04](BE-04-security-foundation.md) | 2026-12-11 | Enkripsi AES-256-GCM + blind index + cast, `audit_logs` append-only + `AuditLogger`, `SecurityHeaders`, redaksi log |
 
 ## Blocked
 
@@ -60,8 +61,8 @@ Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang
 |---|---|---|---|---|
 | [BE-01](BE-01-scaffold-laravel.md) | Scaffold Laravel 13 + Inertia 3 + Vue TS | 0 | — | `done` |
 | [BE-02](BE-02-docker-compose-local.md) | Docker Compose lokal + .env.example | 0 | BE-01 | `done` |
-| [BE-03](BE-03-quality-ci.md) | Pest, Larastan, Pint, dan GitHub Actions | 0 | BE-01 | `review` |
-| [BE-04](BE-04-security-foundation.md) | Enkripsi field, blind index, audit log, header keamanan | 0 | BE-03 | `todo` |
+| [BE-03](BE-03-quality-ci.md) | Pest, Larastan, Pint, dan GitHub Actions | 0 | BE-01 | `done` |
+| [BE-04](BE-04-security-foundation.md) | Enkripsi field, blind index, audit log, header keamanan | 0 | BE-03 | `done` |
 | [BE-05](BE-05-private-file-store.md) | Penyimpanan file privat dan unduhan berotorisasi | 0 | BE-04 | `todo` |
 | [BE-10](BE-10-auth-accounts.md) | Akun KK, login username, sandi, dan sesi | 1 | BE-04 | `todo` |
 | [BE-11](BE-11-roles-ketua.md) | Kelola peran dan serah terima Ketua | 1 | BE-10 | `todo` |
