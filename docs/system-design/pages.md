@@ -90,7 +90,67 @@ Form `POST /login`:
 | `username` | string | wajib |
 | `password` | string | wajib |
 
-Hasil: sukses → redirect ke `/` (atau `/akun/kata-sandi` bila `must_change_password`). Gagal → `errors.username = "Username atau kata sandi salah."`. Dibatasi → `errors.username = "Terlalu banyak percobaan. Coba lagi dalam N menit."`.
+Hasil: sukses → redirect ke `/` (atau `/akun/kata-sandi` bila `must_change_password`). Gagal (termasuk akun nonaktif) → `errors.username = "Username atau kata sandi salah."`. Dibatasi → HTTP 429 `"Terlalu banyak percobaan. Coba lagi dalam N menit."`.
+
+### 4.1a `Akun/KataSandi` — `GET /akun/kata-sandi` (FE-AUTH-02)
+
+```ts
+export interface AkunKataSandiProps {
+  must_change_password: boolean;
+  min_password_length: number;   // 6 (warga) atau 8 (pengurus)
+  max_password_bytes: number;    // 72
+}
+```
+
+Form `PUT /akun/kata-sandi`:
+
+| Field | Tipe | Aturan |
+|---|---|---|
+| `current_password` | string | wajib, cocok dengan sandi saat ini |
+| `password` | string | wajib, minimal `min_password_length` karakter, maks 72 byte, terkonfirmasi |
+| `password_confirmation` | string | wajib, sama dengan `password` |
+
+Hasil: sukses → mencabut sesi lain, redirect ke `/` (bila sebelumnya `must_change_password`) atau kembali ke `/akun/kata-sandi` + `flash.success`.
+
+### 4.1b `Pengurus/Akun/Index` — `GET /pengurus/akun` (FE-AUTH-04, bagian akun)
+
+```ts
+export interface AccountRow {
+  public_id: string;
+  username: string;
+  display_name: string;
+  roles: Role[];
+  is_active: boolean;
+  must_change_password: boolean;
+  last_login_at: string | null;
+  can: {
+    update: boolean;         // PATCH /pengurus/akun/{user}
+    reset_password: boolean; // POST /pengurus/akun/{user}/reset-sandi
+    deactivate: boolean;     // PATCH /pengurus/akun/{user} { is_active: false }
+  };
+}
+
+export interface PengurusAkunIndexProps {
+  accounts: Paginated<AccountRow>;
+  filters: {
+    q: string;
+    status: 'semua' | 'aktif' | 'nonaktif';
+  };
+  can: {
+    create: boolean;         // POST /pengurus/akun
+  };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Buat akun | `POST /pengurus/akun` | `username` | Redirect ke `/pengurus/akun`, `flash.success`, `flash.secret` (sandi sementara 10 karakter, tampil sekali) |
+| Ubah akun / aktif-nonaktif | `PATCH /pengurus/akun/{user}` | `username?`, `is_active?` | Redirect ke `/pengurus/akun`, `flash.success` (menonaktifkan mencabut semua sesi; Ketua aktif ditolak 422) |
+| Reset sandi | `POST /pengurus/akun/{user}/reset-sandi` | — | Redirect ke `/pengurus/akun`, `flash.success`, `flash.secret` (sandi sementara 10 karakter; semua sesi target dicabut; Sekretaris tidak bisa mereset Ketua) |
+
+*(Bagian peran & serah terima Ketua pada halaman ini akan ditambahkan di BE-11.)*
 
 ### 4.2 `Dokumen/Show` — `GET /surat/{pengajuan}` (FE-DOK-03)
 
@@ -148,10 +208,10 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 
 | Komponen | Route | Layar FE | Ditulis oleh | Status |
 |---|---|---|---|---|
-| `Auth/Login` | `/login` | FE-AUTH-01 | BE-10 | draf |
-| `Akun/KataSandi` | `/akun/kata-sandi` | FE-AUTH-02 | BE-10 | belum |
+| `Auth/Login` | `/login` | FE-AUTH-01 | BE-10 | final |
+| `Akun/KataSandi` | `/akun/kata-sandi` | FE-AUTH-02 | BE-10 | final |
 | `Akun/Notifikasi` | `/notifikasi` | FE-AUTH-03 | BE-23 | belum |
-| `Pengurus/Akun/Index` | `/pengurus/akun` | FE-AUTH-04, 05 | BE-10, BE-11 | belum |
+| `Pengurus/Akun/Index` | `/pengurus/akun` | FE-AUTH-04, 05 | BE-10, BE-11 | draf (akun final di BE-10; peran di BE-11) |
 | `Pengurus/Audit/Index` | `/pengurus/audit` | FE-AUTH-06 | BE-12 | belum |
 | `Error` | — | FE-ERR-01 | BE-01 | final |
 | `Keluarga/Show` | `/keluarga` | FE-WRG-01, 02 | BE-13, BE-15 | belum |

@@ -2,44 +2,186 @@
 
 namespace App\Models;
 
+use App\Domain\Akun\Enums\Role;
+use App\Domain\Akun\Models\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
- * @property string $name
- * @property string $email
- * @property Carbon|null $email_verified_at
+ * @property string $public_id
+ * @property int|null $household_id
+ * @property string $username
  * @property string $password
- * @property string|null $two_factor_secret
- * @property string|null $two_factor_recovery_codes
- * @property Carbon|null $two_factor_confirmed_at
- * @property string|null $remember_token
+ * @property bool $must_change_password
+ * @property bool $is_active
+ * @property Carbon|null $last_login_at
+ * @property Carbon|null $password_changed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Collection<int, UserRole> $userRoles
  */
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Fillable([
+    'public_id',
+    'household_id',
+    'username',
+    'password',
+    'must_change_password',
+    'is_active',
+    'last_login_at',
+    'password_changed_at',
+])]
+#[Hidden(['password'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    protected static function booted(): void
+    {
+        static::creating(function (self $user): void {
+            $publicId = $user->getAttribute('public_id');
+
+            if (! is_string($publicId) || $publicId === '') {
+                $user->public_id = (string) Str::ulid();
+            }
+        });
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'public_id';
+    }
+
+    public function getRememberTokenName(): string
+    {
+        return '';
+    }
+
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
+            'household_id' => 'integer',
             'password' => 'hashed',
+            'must_change_password' => 'boolean',
+            'is_active' => 'boolean',
+            'last_login_at' => 'datetime',
+            'password_changed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * @return Attribute<string, string>
+     */
+    protected function username(): Attribute
+    {
+        return Attribute::make(
+            set: static fn (string $value): string => Str::lower(trim($value)),
+        );
+    }
+
+    /**
+     * @return HasMany<UserRole, $this>
+     */
+    public function userRoles(): HasMany
+    {
+        return $this->hasMany(UserRole::class, 'user_id');
+    }
+
+    /**
+     * @return list<Role>
+     */
+    public function roles(): array
+    {
+        $roles = $this->relationLoaded('userRoles')
+            ? $this->userRoles
+            : $this->userRoles()->get();
+
+        $values = [];
+
+        foreach ($roles as $userRole) {
+            $values[] = $userRole->role;
+        }
+
+        return $values;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function roleValues(): array
+    {
+        $order = array_flip(Role::values());
+        $values = array_map(static fn (Role $role): string => $role->value, $this->roles());
+
+        usort($values, static fn (string $a, string $b): int => ($order[$a] ?? 99) <=> ($order[$b] ?? 99));
+
+        return array_values(array_unique($values));
+    }
+
+    public function hasRole(Role|string $role): bool
+    {
+        $target = $role instanceof Role ? $role->value : $role;
+
+        return in_array($target, $this->roleValues(), true);
+    }
+
+    /**
+     * @param  list<Role|string>  $roles
+     */
+    public function hasAnyRole(array $roles): bool
+    {
+        foreach ($roles as $role) {
+            if ($this->hasRole($role)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function isPengurus(): bool
+    {
+        return $this->hasAnyRole(Role::pengurusRoles());
+    }
+
+    public function isKetua(): bool
+    {
+        return $this->hasRole(Role::Ketua);
+    }
+
+    public function isSekretaris(): bool
+    {
+        return $this->hasRole(Role::Sekretaris);
+    }
+
+    public function isBendahara(): bool
+    {
+        return $this->hasRole(Role::Bendahara);
+    }
+
+    public function minimumPasswordLength(): int
+    {
+        return $this->isPengurus() ? 8 : 6;
+    }
+
+    /**
+     * Nama kepala keluarga jika sudah terhubung KK (BE-13), atau username bila belum.
+     */
+    public function displayName(): string
+    {
+        return $this->username;
     }
 }

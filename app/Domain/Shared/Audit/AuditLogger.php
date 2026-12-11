@@ -170,13 +170,7 @@ final class AuditLogger
     private function resolveActorLabel(?User $actor): ?string
     {
         if ($actor !== null) {
-            $username = $actor->getAttribute('username');
-
-            if (is_string($username) && $username !== '') {
-                return $username;
-            }
-
-            return $actor->email;
+            return $actor->username;
         }
 
         if (app()->runningInConsole() && ! app()->runningUnitTests()) {
