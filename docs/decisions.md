@@ -6,6 +6,19 @@ Format entri: tanggal, keputusan, alasan singkat, dokumen yang terdampak.
 
 ---
 
+## 2026-12-12 — Arah visual UI, penyelarasan PRD FE, dan tiket frontend
+
+- **Palet dan gaya visual (light-only, tanpa Figma):** memakai gaya bersih dan lega (kartu putih membulat lembut di atas kanvas terang, ruang napas lega). Latar halaman `#F1F5F9`, kartu dan panel `#FFFFFF`, aksen utama serta warna brand hijau `#047857` (dengan aksen lembut `#ECFDF5`/`#D1FAE5`), teks utama `#0F172A`, teks sekunder `#64748B`. Mode gelap tidak dipakai di v1; sisa mekanisme dark mode starter kit dihapus di `FE-01`. Belum ada file logo khusus: header menampilkan ikon Lucide sederhana bersama teks brand `Nusawarga` (`#047857`) dan sublabel `RT 66 Sangatta Utara`.
+- **Komponen kompleks tanpa paket tambahan:** editor teks berformat (templat surat dan pengumuman), grafik batang statistik penduduk, serta kalender bulan kegiatan dibangun ringan dengan HTML/Tailwind/SVG tanpa menambah dependency pihak ketiga.
+- **Pengaturan surat dan RT digabung:** format nomor surat, nama RT/RW serta alamat kop surat, dan `pickup_instructions` (instruksi pengambilan surat) dikelola dalam satu bagian Pengaturan Surat di `/pengurus/jenis-surat` (`FE-DOK-08`), selaras dengan lingkup `BE-20`.
+- **Penyelarasan kontrak dan dokumen FE/BE:**
+  - Format tampilan masking NIK dan No. KK diseragamkan ke `•••• •••• •••• 1234` (mengikuti kolom `*_last4` dan `MaskedIdentifier`).
+  - Nama layout halaman tamu diseragamkan ke `AuthLayout` (sesuai `resources/js/layouts/AuthLayout.vue`).
+  - `FlashToast` dipasang di `AppLayout` dan `AuthLayout`, membaca `flash.success` dan `flash.error` dari shared props sekaligus tetap mendukung event `Inertia::flash('toast')` untuk status 419.
+  - Daftar baku key `nav.items` ditambahkan di `system-design/pages.md` §3; daftar status di `prd-frontend.md` §7 dilengkapi dengan status KK, WhatsApp, dan kondisi inventaris; route buka NIK/No. KK untuk warga (`own`) dan buka No. KK untuk pengurus dilengkapi di `system-design/routes.md` dan `BE-13`.
+- **Tiket frontend (`docs/tickets/fe/`):** `backlog-frontend.md` dipindahkan menjadi 32 tiket kecil di `docs/tickets/fe/FE-xx-*.md` dengan papan progres `docs/tickets/fe/PROGRESS.md`.
+- Terdampak: `prd-frontend.md`, `backlog-frontend.md`, `system-design/pages.md`, `system-design/routes.md`, `system-design/security.md`, `prd-backend.md`, `tickets/README.md`, `tickets/_template.md`, `tickets/fe/*`, `AGENTS.md` §7.
+
 ## 2026-12-09 — Target PostgreSQL 17
 
 - Target database menjadi **PostgreSQL 17** di semua lingkungan (dev di server infra, CI, Docker Compose, VPS), menggantikan 16, agar sama dengan server infra.

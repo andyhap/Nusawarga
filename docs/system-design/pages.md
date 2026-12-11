@@ -77,6 +77,29 @@ export interface SharedProps {
 }
 ```
 
+Key baku `nav.items` untuk grup menu Pengurus (dikirim oleh `NavigationBuilder` sesuai Policy/Gate pengguna yang login; menu warga selalu tampil untuk akun yang sudah melewati ganti sandi):
+
+| Key `nav.items` | Menu Pengurus | Route tujuan | Ditambahkan di |
+|---|---|---|---|
+| `'dashboard'` | Dashboard | `/pengurus/dashboard` | BE-53 |
+| `'surat.antrian'` | Pengajuan Surat | `/pengurus/surat` | BE-21 |
+| `'surat.jenis'` | Jenis & Pengaturan Surat | `/pengurus/jenis-surat` | BE-20 |
+| `'whatsapp.log'` | Log WhatsApp | `/pengurus/whatsapp` | BE-23 |
+| `'warga.kk'` | Data KK | `/pengurus/kk` | BE-13 |
+| `'warga.perubahan'` | Pengajuan Perubahan | `/pengurus/perubahan` | BE-15 |
+| `'warga.impor'` | Impor Data | `/pengurus/impor` | BE-16 |
+| `'iuran.pembayaran'` | Catat Pembayaran | `/pengurus/iuran/pembayaran` | BE-31 |
+| `'iuran.tunggakan'` | Rekap Tunggakan | `/pengurus/iuran/tunggakan` | BE-32 |
+| `'iuran.jenis'` | Jenis Iuran & Tarif | `/pengurus/iuran/jenis` | BE-30 |
+| `'kas.buku'` | Buku Kas | `/pengurus/kas` | BE-33 |
+| `'kas.laporan'` | Laporan Kas Bulanan | `/pengurus/laporan-kas` | BE-33 |
+| `'bansos'` | Bansos | `/pengurus/bansos/program` | BE-40 |
+| `'informasi.kelola'` | Pengumuman, Kegiatan, & Kontak | `/pengurus/pengumuman` | BE-41 |
+| `'pengaduan.antrian'` | Pengaduan Masuk | `/pengurus/pengaduan` | BE-50 |
+| `'inventaris.kelola'` | Inventaris & Peminjaman | `/pengurus/inventaris` | BE-51 |
+| `'akun.kelola'` | Akun Warga (& tab Peran bila Ketua) | `/pengurus/akun` | BE-10 |
+| `'audit'` | Audit Log | `/pengurus/audit` | BE-12 |
+
 ## 4. Contoh kontrak lengkap
 
 ### 4.1 `Auth/Login` — `GET /login` (FE-AUTH-01)

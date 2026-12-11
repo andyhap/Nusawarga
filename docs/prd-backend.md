@@ -91,7 +91,7 @@ Satu akun dapat memiliki beberapa peran, misalnya Warga + Bendahara. Matriks izi
 | FR-WRG-05 | Sekretaris menambah dan mengubah data KK dan anggota | Setiap perubahan tercatat di audit log (nilai sebelum dan sesudah, field sensitif dimasking). | 1.4.1.3 | 1 |
 | FR-WRG-06 | Mutasi penduduk: kelahiran, kematian, pindah keluar, pindah masuk, pindah KK (pecah KK) | Mutasi dicatat sebagai peristiwa bertanggal. Anggota tidak pernah dihapus, statusnya menjadi Aktif, Pindah, atau Meninggal. | 1.4.1.3 | 1 |
 | FR-WRG-07 | Warga mengajukan perubahan data KK sendiri | Pengajuan disimpan terpisah (status Menunggu, Disetujui, atau Ditolak). Data resmi baru berubah setelah Sekretaris menyetujui. Alasan penolakan wajib diisi. | 1.4.1.3 | 1 |
-| FR-WRG-08 | Warga melihat data KK-nya sendiri | NIK dan No. KK ditampilkan termasking (mis. `6408********0001`). Data KK lain tidak dapat diakses. | 1.4.1.4 | 1 |
+| FR-WRG-08 | Warga melihat data KK-nya sendiri | NIK dan No. KK ditampilkan termasking (mis. `•••• •••• •••• 0001`). Data KK lain tidak dapat diakses. | 1.4.1.4 | 1 |
 | FR-WRG-09 | Impor data awal dari Excel/CSV | Ada templat kolom baku. Proses impor dijalankan dua tahap: **validasi dulu** (laporan kesalahan per baris: NIK/KK ganda, format salah, kepala keluarga ganda), lalu commit dalam satu transaksi. Akun KK dibuat sekaligus dengan username dan sandi sementara. Hasilnya bisa diunduh satu kali oleh Sekretaris. | 1.4.1.2 | 1 |
 | FR-WRG-10 | Tidak menyimpan scan KTP/KK | Tidak ada endpoint unggah scan identitas. | 1.4.10.3 | 1 |
 
