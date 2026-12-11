@@ -2,13 +2,13 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-11 — BE-03 dan BE-04 selesai; berikutnya BE-05 dan BE-10.
+Terakhir diperbarui: 2026-12-11 — BE-05 selesai (Iterasi 0 tuntas); berikutnya BE-10.
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 23 | 0 | 0 | 4 | 2 |
+| 22 | 0 | 0 | 5 | 2 |
 
 ## Sedang dikerjakan
 
@@ -20,7 +20,7 @@ Terakhir diperbarui: 2026-12-11 — BE-03 dan BE-04 selesai; berikutnya BE-05 da
 
 Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 
-1. [BE-05](BE-05-private-file-store.md) dan [BE-10](BE-10-auth-accounts.md)
+1. [BE-10](BE-10-auth-accounts.md)
 
 ## Menunggu review
 
@@ -36,6 +36,7 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 | [BE-02](BE-02-docker-compose-local.md) | 2026-12-11 | Dockerfile multi-stage, `compose.yaml` lokal, init DB 3 role, `.env.example`; disetujui pengguna dengan verifikasi Docker ditunda (P-01) |
 | [BE-03](BE-03-quality-ci.md) | 2026-12-11 | Pest, Larastan, Pint, dan CI GitHub Actions (PR #3 di-merge ke `main`) |
 | [BE-04](BE-04-security-foundation.md) | 2026-12-11 | Enkripsi AES-256-GCM + blind index + cast, `audit_logs` append-only + `AuditLogger`, `SecurityHeaders`, redaksi log |
+| [BE-05](BE-05-private-file-store.md) | 2026-12-11 | `PrivateFileStore`, `ImageProcessor` (`intervention/image` v4 + `exif`, maks. 1600 px, strip EXIF), `PrivateFileDownloadController` (`GET /files/{module}/{publicId}`) |
 
 ## Blocked
 
@@ -63,7 +64,7 @@ Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang
 | [BE-02](BE-02-docker-compose-local.md) | Docker Compose lokal + .env.example | 0 | BE-01 | `done` |
 | [BE-03](BE-03-quality-ci.md) | Pest, Larastan, Pint, dan GitHub Actions | 0 | BE-01 | `done` |
 | [BE-04](BE-04-security-foundation.md) | Enkripsi field, blind index, audit log, header keamanan | 0 | BE-03 | `done` |
-| [BE-05](BE-05-private-file-store.md) | Penyimpanan file privat dan unduhan berotorisasi | 0 | BE-04 | `todo` |
+| [BE-05](BE-05-private-file-store.md) | Penyimpanan file privat dan unduhan berotorisasi | 0 | BE-04 | `done` |
 | [BE-10](BE-10-auth-accounts.md) | Akun KK, login username, sandi, dan sesi | 1 | BE-04 | `todo` |
 | [BE-11](BE-11-roles-ketua.md) | Kelola peran dan serah terima Ketua | 1 | BE-10 | `todo` |
 | [BE-12](BE-12-authorization-base.md) | Gate, Policy dasar, dan audit log viewer | 1 | BE-10 | `todo` |
