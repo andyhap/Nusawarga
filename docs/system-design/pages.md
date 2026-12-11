@@ -160,6 +160,40 @@ Aksi:
 | Atur peran Sekretaris/Bendahara | `PUT /pengurus/peran/{user}` | `roles: ('sekretaris' \| 'bendahara')[]` | Hanya Ketua. Redirect ke `/pengurus/akun`, `flash.success`. Menambah peran pengurus mengaktifkan `must_change_password`; semua sesi target dicabut |
 | Serah terima Ketua RT | `POST /pengurus/peran/serah-ketua` | `target_user_public_id` | Hanya Ketua. Transaksi tunggal: mencabut peran Ketua lama, menetapkan Ketua baru (`must_change_password = true`), mencabut sesi keduanya, redirect ke `/login` + `status` |
 
+### 4.1c `Pengurus/Audit/Index` — `GET /pengurus/audit` (FE-AUTH-06)
+
+Hanya dapat diakses oleh Ketua RT (hanya baca). S/B/W ditolak dengan HTTP 403.
+
+```ts
+export interface AuditLogRow {
+  id: number;
+  occurred_at: string;            // ISO 8601 dengan offset Asia/Makassar (+08:00)
+  actor_label: string | null;     // username, 'artisan', 'scheduler', atau null
+  actor_public_id: string | null; // public_id akun pelaku bila ada
+  action: string;                 // mis. 'auth.login', 'role.assigned'
+  module: string;                 // segmen pertama sebelum '.', mis. 'auth', 'role'
+  subject_type: string | null;
+  subject_id: string | null;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  ip: string | null;
+  user_agent: string | null;
+}
+
+export interface PengurusAuditIndexProps {
+  logs: Paginated<AuditLogRow>;
+  filters: {
+    date_from: string;            // YYYY-MM-DD (Asia/Makassar) atau ''
+    date_to: string;              // YYYY-MM-DD (Asia/Makassar) atau ''
+    module: string;               // prefix modul sebelum '.' atau ''
+    actor: string;                // pencarian actor_label / username pelaku
+  };
+  available_modules: string[];
+}
+```
+
+Query parameter: `date_from`, `date_to`, `module`, `actor`, `page`, `per_page` (default 20, maks. 100). Tidak ada aksi tulis.
+
 ### 4.2 `Dokumen/Show` — `GET /surat/{pengajuan}` (FE-DOK-03)
 
 ```ts
@@ -220,7 +254,7 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Akun/KataSandi` | `/akun/kata-sandi` | FE-AUTH-02 | BE-10 | final |
 | `Akun/Notifikasi` | `/notifikasi` | FE-AUTH-03 | BE-23 | belum |
 | `Pengurus/Akun/Index` | `/pengurus/akun` | FE-AUTH-04, 05 | BE-10, BE-11 | final |
-| `Pengurus/Audit/Index` | `/pengurus/audit` | FE-AUTH-06 | BE-12 | belum |
+| `Pengurus/Audit/Index` | `/pengurus/audit` | FE-AUTH-06 | BE-12 | final |
 | `Error` | — | FE-ERR-01 | BE-01 | final |
 | `Keluarga/Show` | `/keluarga` | FE-WRG-01, 02 | BE-13, BE-15 | belum |
 | `Pengurus/Kk/Index` | `/pengurus/kk` | FE-WRG-03 | BE-13 | belum |

@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Domain\Akun\Enums\Role;
 use App\Domain\Akun\Models\UserRole;
+use App\Domain\Shared\Authorization\Concerns\BelongsToHouseholdScope;
+use App\Domain\Shared\Authorization\HouseholdOwned;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -41,8 +43,11 @@ use Illuminate\Support\Str;
     'password_changed_at',
 ])]
 #[Hidden(['password'])]
-class User extends Authenticatable
+class User extends Authenticatable implements HouseholdOwned
 {
+    /** @use BelongsToHouseholdScope<self> */
+    use BelongsToHouseholdScope;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
@@ -170,6 +175,13 @@ class User extends Authenticatable
     public function isBendahara(): bool
     {
         return $this->hasRole(Role::Bendahara);
+    }
+
+    public function belongsToHousehold(?int $householdId): bool
+    {
+        return $this->household_id !== null
+            && $householdId !== null
+            && $this->household_id === $householdId;
     }
 
     public function minimumPasswordLength(): int

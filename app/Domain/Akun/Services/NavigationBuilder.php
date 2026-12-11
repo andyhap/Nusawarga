@@ -2,6 +2,7 @@
 
 namespace App\Domain\Akun\Services;
 
+use App\Domain\Shared\Audit\AuditLog;
 use App\Models\User;
 
 final class NavigationBuilder
@@ -22,6 +23,10 @@ final class NavigationBuilder
 
         if ($user->can('viewAny', User::class)) {
             $items[] = 'akun.kelola';
+        }
+
+        if ($user->can('viewAny', AuditLog::class)) {
+            $items[] = 'audit';
         }
 
         return [
