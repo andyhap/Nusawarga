@@ -1,4 +1,9 @@
-import type { Paginated, UploadRules } from '../shared';
+import type {
+    MaskedIdentifier,
+    Paginated,
+    TimelineItem,
+    UploadRules,
+} from '../shared';
 
 export type AttachmentPolicy = 'none' | 'optional' | 'required';
 
@@ -130,5 +135,221 @@ export interface PengurusJenisSuratEditProps {
         update: boolean;
         manage_fields: boolean;
         save_template: boolean;
+    };
+}
+
+export type DocumentRequestStatus =
+    | 'diajukan'
+    | 'perlu_perbaikan'
+    | 'diverifikasi'
+    | 'disetujui'
+    | 'ditolak'
+    | 'dibatalkan'
+    | 'dicetak'
+    | 'siap_diambil'
+    | 'diambil';
+
+export type DocumentRequestKind = 'baru' | 'salinan';
+
+export interface ActiveDocumentTypeOption {
+    public_id: string;
+    code: string;
+    name: string;
+    description: string | null;
+    attachment_policy: AttachmentPolicy;
+}
+
+export interface ResidentDocumentRequestListItem {
+    public_id: string;
+    jenis: {
+        public_id: string;
+        code: string;
+        name: string;
+    };
+    kind: DocumentRequestKind;
+    status: DocumentRequestStatus;
+    status_note: string | null;
+    letter_number: string | null;
+    applicant_name: string;
+    purpose: string;
+    forwarded_to_rw_at: string | null;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface DokumenIndexProps {
+    requests: Paginated<ResidentDocumentRequestListItem>;
+    document_types: ActiveDocumentTypeOption[];
+    filters: {
+        status: 'semua' | DocumentRequestStatus;
+    };
+    can: {
+        create: boolean;
+    };
+}
+
+export interface DocumentApplicantOption {
+    public_id: string;
+    full_name: string;
+    family_relationship: string;
+    nik: MaskedIdentifier;
+}
+
+export interface DocumentFormField {
+    key: string;
+    label: string;
+    input_type: DocumentFieldInputType;
+    options: string[] | null;
+    is_required: boolean;
+    max_length: number | null;
+}
+
+export interface DokumenCreateProps {
+    document_type: ActiveDocumentTypeOption;
+    fields: DocumentFormField[];
+    applicants: DocumentApplicantOption[];
+    upload_rules: UploadRules;
+    can: {
+        submit: boolean;
+    };
+}
+
+export interface DocumentAttachmentItem {
+    id: string;
+    original_name: string;
+    mime: string;
+    size_kb: number;
+    url: string;
+}
+
+export interface DokumenShowProps {
+    pengajuan: {
+        public_id: string;
+        jenis: {
+            code: string;
+            name: string;
+        };
+        kind: DocumentRequestKind;
+        status: DocumentRequestStatus;
+        status_note: string | null;
+        letter_number: string | null;
+        pemohon: {
+            nama: string;
+            hubungan: string;
+            nik: MaskedIdentifier;
+        };
+        purpose: string;
+        fields: {
+            key: string;
+            label: string;
+            value: string | null;
+        }[];
+        lampiran: DocumentAttachmentItem[];
+        forwarded_to_rw_at: string | null;
+        forwarded_note: string | null;
+        pickup_instructions: string | null;
+        created_at: string;
+        timeline: TimelineItem[];
+    };
+    form_schema: {
+        fields: DocumentFormField[];
+        attachment_policy: AttachmentPolicy;
+        upload_rules: UploadRules;
+    } | null;
+    can: {
+        resubmit: boolean;
+        cancel: boolean;
+        preview: boolean;
+        request_copy: boolean;
+    };
+}
+
+export interface PengurusDocumentRequestListItem {
+    public_id: string;
+    jenis: {
+        public_id: string;
+        code: string;
+        name: string;
+    };
+    kind: DocumentRequestKind;
+    status: DocumentRequestStatus;
+    status_note: string | null;
+    letter_number: string | null;
+    applicant_name: string;
+    household_public_id: string;
+    household_address: string;
+    purpose: string;
+    printed_count: number;
+    forwarded_to_rw_at: string | null;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface PengurusDokumenIndexProps {
+    requests: Paginated<PengurusDocumentRequestListItem>;
+    filters: {
+        q: string;
+        status: 'perlu_tindakan' | 'semua' | DocumentRequestStatus;
+    };
+    status_counts: Record<string, number>;
+}
+
+export interface PengurusDocumentApplicantInfo {
+    from_snapshot: boolean;
+    nama: string;
+    nik: MaskedIdentifier;
+    no_kk: MaskedIdentifier;
+    hubungan: string;
+    tempat_lahir: string;
+    tanggal_lahir: string;
+    jenis_kelamin: string;
+    agama: string;
+    status_perkawinan: string;
+    pekerjaan: string;
+    kewarganegaraan: string;
+    alamat: string;
+    whatsapp_number: string | null;
+}
+
+export interface PengurusDokumenShowProps {
+    pengajuan: {
+        public_id: string;
+        household_public_id: string;
+        is_own_household: boolean;
+        jenis: {
+            public_id: string;
+            code: string;
+            name: string;
+        };
+        kind: DocumentRequestKind;
+        status: DocumentRequestStatus;
+        status_note: string | null;
+        letter_number: string | null;
+        approved_by_label: string | null;
+        approved_at: string | null;
+        printed_count: number;
+        forwarded_to_rw_at: string | null;
+        forwarded_note: string | null;
+        pemohon: PengurusDocumentApplicantInfo;
+        purpose: string;
+        fields: {
+            key: string;
+            label: string;
+            value: string | null;
+        }[];
+        lampiran: DocumentAttachmentItem[];
+        created_at: string;
+        timeline: TimelineItem[];
+    };
+    can: {
+        verify: boolean;
+        request_revision: boolean;
+        reject: boolean;
+        approve: boolean;
+        print: boolean;
+        preview: boolean;
+        mark_ready: boolean;
+        mark_picked_up: boolean;
+        mark_forwarded_to_rw: boolean;
     };
 }

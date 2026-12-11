@@ -2,6 +2,7 @@
 
 namespace App\Domain\Akun\Services;
 
+use App\Domain\Dokumen\Models\DocumentRequest;
 use App\Domain\Dokumen\Models\DocumentType;
 use App\Domain\Shared\Audit\AuditLog;
 use App\Domain\Warga\Models\DataChangeRequest;
@@ -34,6 +35,10 @@ final class NavigationBuilder
 
         if ($user->can('import-residents')) {
             $items[] = 'warga.impor';
+        }
+
+        if ($user->can('viewAnyPengurus', DocumentRequest::class)) {
+            $items[] = 'surat.antrian';
         }
 
         if ($user->can('viewAny', DocumentType::class)) {

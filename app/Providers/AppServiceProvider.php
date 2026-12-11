@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Domain\Akun\Enums\Role;
+use App\Domain\Dokumen\Models\DocumentRequest;
 use App\Domain\Dokumen\Models\DocumentType;
+use App\Domain\Dokumen\Services\DocumentAttachmentResolver;
 use App\Domain\Shared\Audit\AuditLog;
 use App\Domain\Shared\Crypto\BlindIndex;
 use App\Domain\Shared\Crypto\FieldEncrypter;
@@ -15,6 +17,7 @@ use App\Domain\Warga\Models\Resident;
 use App\Models\User;
 use App\Policies\AuditLogPolicy;
 use App\Policies\DataChangeRequestPolicy;
+use App\Policies\DocumentRequestPolicy;
 use App\Policies\DocumentTypePolicy;
 use App\Policies\HouseholdPolicy;
 use App\Policies\ResidentPolicy;
@@ -54,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configurePolicies();
         $this->configureGates();
+        $this->configurePrivateFiles();
         $this->configureRateLimiting();
     }
 
@@ -74,6 +78,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Resident::class, ResidentPolicy::class);
         Gate::policy(DataChangeRequest::class, DataChangeRequestPolicy::class);
         Gate::policy(DocumentType::class, DocumentTypePolicy::class);
+        Gate::policy(DocumentRequest::class, DocumentRequestPolicy::class);
+    }
+
+    protected function configurePrivateFiles(): void
+    {
+        $registry = $this->app->make(PrivateFileRegistry::class);
+        $registry->register('lampiran', DocumentAttachmentResolver::class);
     }
 
     protected function configureGates(): void
