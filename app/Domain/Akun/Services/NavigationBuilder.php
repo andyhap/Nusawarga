@@ -3,6 +3,7 @@
 namespace App\Domain\Akun\Services;
 
 use App\Domain\Shared\Audit\AuditLog;
+use App\Domain\Warga\Models\DataChangeRequest;
 use App\Domain\Warga\Models\Household;
 use App\Models\User;
 
@@ -24,6 +25,10 @@ final class NavigationBuilder
 
         if ($user->can('viewAny', Household::class)) {
             $items[] = 'warga.kk';
+        }
+
+        if ($user->can('viewAny', DataChangeRequest::class)) {
+            $items[] = 'warga.perubahan';
         }
 
         if ($user->can('viewAny', User::class)) {

@@ -3,6 +3,8 @@
 namespace App\Http\Middleware;
 
 use App\Domain\Akun\Services\NavigationBuilder;
+use App\Domain\Warga\Enums\DataChangeRequestStatus;
+use App\Domain\Warga\Models\DataChangeRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -49,9 +51,7 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             'nav' => $this->navigationBuilder->forUser($user),
-            'counts' => [
-                'notifikasi_belum_dibaca' => 0,
-            ],
+            'counts' => $this->countsFor($user),
             'flash' => [
                 'success' => $this->flashString($request, 'success'),
                 'error' => $this->flashString($request, 'error'),
@@ -59,6 +59,24 @@ class HandleInertiaRequests extends Middleware
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function countsFor(?User $user): array
+    {
+        $counts = [
+            'notifikasi_belum_dibaca' => 0,
+        ];
+
+        if ($user !== null && $user->can('viewAny', DataChangeRequest::class)) {
+            $counts['perubahan_menunggu'] = DataChangeRequest::query()
+                ->where('status', DataChangeRequestStatus::Menunggu->value)
+                ->count();
+        }
+
+        return $counts;
     }
 
     private function flashString(Request $request, string $key): ?string

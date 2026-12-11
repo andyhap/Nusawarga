@@ -30,6 +30,13 @@ export type FamilyRelationship =
     | 'famili_lain'
     | 'lainnya';
 export type ResidentStatus = 'aktif' | 'pindah' | 'meninggal';
+export type DataChangeRequestStatus = 'menunggu' | 'disetujui' | 'ditolak';
+export type HouseholdAllowlistField = 'address' | 'whatsapp_number';
+export type ResidentAllowlistField =
+    | 'education'
+    | 'occupation'
+    | 'marital_status'
+    | 'blood_type';
 export type PopulationEventType =
     | 'lahir'
     | 'meninggal'
@@ -101,11 +108,65 @@ export interface HouseholdDetail {
     } | null;
 }
 
+export interface DataChangeRequestItem {
+    public_id: string;
+    scope: 'household' | 'resident';
+    resident_public_id: string | null;
+    resident_name: string | null;
+    changes: Record<string, string | null>;
+    current_values: Record<string, string | null>;
+    note: string | null;
+    status: DataChangeRequestStatus;
+    review_note: string | null;
+    reviewed_at: string | null;
+    created_at: string;
+}
+
 export interface KeluargaShowProps {
     household: HouseholdDetail | null;
     residents: ResidentItem[];
+    change_requests: DataChangeRequestItem[];
+    allowlist: {
+        household: HouseholdAllowlistField[];
+        resident: ResidentAllowlistField[];
+    };
+    pending_targets: {
+        household: boolean;
+        resident_public_ids: string[];
+    };
     can: {
         reveal_kk: boolean;
+        submit_change_request: boolean;
+    };
+}
+
+export interface PengurusDataChangeRequestRow {
+    public_id: string;
+    scope: 'household' | 'resident';
+    household_public_id: string;
+    household_head_name: string | null;
+    household_address: string;
+    resident_public_id: string | null;
+    resident_name: string | null;
+    requested_by_username: string;
+    changes: Record<string, string | null>;
+    current_values: Record<string, string | null>;
+    note: string | null;
+    status: DataChangeRequestStatus;
+    reviewed_by_username: string | null;
+    reviewed_at: string | null;
+    review_note: string | null;
+    created_at: string;
+    is_own_household: boolean;
+    can: {
+        decide: boolean;
+    };
+}
+
+export interface PengurusPerubahanIndexProps {
+    requests: Paginated<PengurusDataChangeRequestRow>;
+    filters: {
+        status: 'semua' | DataChangeRequestStatus;
     };
 }
 

@@ -7,10 +7,12 @@ use App\Domain\Shared\Audit\AuditLog;
 use App\Domain\Shared\Crypto\BlindIndex;
 use App\Domain\Shared\Crypto\FieldEncrypter;
 use App\Domain\Shared\Files\PrivateFileRegistry;
+use App\Domain\Warga\Models\DataChangeRequest;
 use App\Domain\Warga\Models\Household;
 use App\Domain\Warga\Models\Resident;
 use App\Models\User;
 use App\Policies\AuditLogPolicy;
+use App\Policies\DataChangeRequestPolicy;
 use App\Policies\HouseholdPolicy;
 use App\Policies\ResidentPolicy;
 use App\Policies\UserPolicy;
@@ -66,6 +68,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(AuditLog::class, AuditLogPolicy::class);
         Gate::policy(Household::class, HouseholdPolicy::class);
         Gate::policy(Resident::class, ResidentPolicy::class);
+        Gate::policy(DataChangeRequest::class, DataChangeRequestPolicy::class);
     }
 
     protected function configureGates(): void
