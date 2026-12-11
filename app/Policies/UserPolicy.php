@@ -51,4 +51,14 @@ class UserPolicy
 
         return ! $target->isKetua();
     }
+
+    public function manageRoles(User $actor, User $target): bool
+    {
+        return $actor->isKetua() && ! $target->isKetua();
+    }
+
+    public function handOverKetua(User $actor): bool
+    {
+        return $actor->isKetua();
+    }
 }

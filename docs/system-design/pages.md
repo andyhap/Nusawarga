@@ -112,7 +112,7 @@ Form `PUT /akun/kata-sandi`:
 
 Hasil: sukses → mencabut sesi lain, redirect ke `/` (bila sebelumnya `must_change_password`) atau kembali ke `/akun/kata-sandi` + `flash.success`.
 
-### 4.1b `Pengurus/Akun/Index` — `GET /pengurus/akun` (FE-AUTH-04, bagian akun)
+### 4.1b `Pengurus/Akun/Index` — `GET /pengurus/akun` (FE-AUTH-04, FE-AUTH-05)
 
 ```ts
 export interface AccountRow {
@@ -127,6 +127,7 @@ export interface AccountRow {
     update: boolean;         // PATCH /pengurus/akun/{user}
     reset_password: boolean; // POST /pengurus/akun/{user}/reset-sandi
     deactivate: boolean;     // PATCH /pengurus/akun/{user} { is_active: false }
+    manage_roles: boolean;   // PUT /pengurus/peran/{user}
   };
 }
 
@@ -136,8 +137,15 @@ export interface PengurusAkunIndexProps {
     q: string;
     status: 'semua' | 'aktif' | 'nonaktif';
   };
+  assignable_roles: ('sekretaris' | 'bendahara')[];
+  current_ketua: {
+    public_id: string;
+    username: string;
+    display_name: string;
+  } | null;
   can: {
     create: boolean;         // POST /pengurus/akun
+    handover_ketua: boolean; // POST /pengurus/peran/serah-ketua
   };
 }
 ```
@@ -149,8 +157,8 @@ Aksi:
 | Buat akun | `POST /pengurus/akun` | `username` | Redirect ke `/pengurus/akun`, `flash.success`, `flash.secret` (sandi sementara 10 karakter, tampil sekali) |
 | Ubah akun / aktif-nonaktif | `PATCH /pengurus/akun/{user}` | `username?`, `is_active?` | Redirect ke `/pengurus/akun`, `flash.success` (menonaktifkan mencabut semua sesi; Ketua aktif ditolak 422) |
 | Reset sandi | `POST /pengurus/akun/{user}/reset-sandi` | — | Redirect ke `/pengurus/akun`, `flash.success`, `flash.secret` (sandi sementara 10 karakter; semua sesi target dicabut; Sekretaris tidak bisa mereset Ketua) |
-
-*(Bagian peran & serah terima Ketua pada halaman ini akan ditambahkan di BE-11.)*
+| Atur peran Sekretaris/Bendahara | `PUT /pengurus/peran/{user}` | `roles: ('sekretaris' \| 'bendahara')[]` | Hanya Ketua. Redirect ke `/pengurus/akun`, `flash.success`. Menambah peran pengurus mengaktifkan `must_change_password`; semua sesi target dicabut |
+| Serah terima Ketua RT | `POST /pengurus/peran/serah-ketua` | `target_user_public_id` | Hanya Ketua. Transaksi tunggal: mencabut peran Ketua lama, menetapkan Ketua baru (`must_change_password = true`), mencabut sesi keduanya, redirect ke `/login` + `status` |
 
 ### 4.2 `Dokumen/Show` — `GET /surat/{pengajuan}` (FE-DOK-03)
 
@@ -211,7 +219,7 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Auth/Login` | `/login` | FE-AUTH-01 | BE-10 | final |
 | `Akun/KataSandi` | `/akun/kata-sandi` | FE-AUTH-02 | BE-10 | final |
 | `Akun/Notifikasi` | `/notifikasi` | FE-AUTH-03 | BE-23 | belum |
-| `Pengurus/Akun/Index` | `/pengurus/akun` | FE-AUTH-04, 05 | BE-10, BE-11 | draf (akun final di BE-10; peran di BE-11) |
+| `Pengurus/Akun/Index` | `/pengurus/akun` | FE-AUTH-04, 05 | BE-10, BE-11 | final |
 | `Pengurus/Audit/Index` | `/pengurus/audit` | FE-AUTH-06 | BE-12 | belum |
 | `Error` | — | FE-ERR-01 | BE-01 | final |
 | `Keluarga/Show` | `/keluarga` | FE-WRG-01, 02 | BE-13, BE-15 | belum |

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pengurus;
 use App\Domain\Akun\Actions\CreateAccount;
 use App\Domain\Akun\Actions\ResetAccountPassword;
 use App\Domain\Akun\Actions\UpdateAccount;
+use App\Domain\Akun\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pengurus\ResetAccountPasswordRequest;
 use App\Http\Requests\Pengurus\StoreAccountRequest;
@@ -44,6 +45,10 @@ class AccountController extends Controller
             ->paginate(20)
             ->withQueryString();
 
+        $currentKetua = User::query()
+            ->whereHas('userRoles', fn ($query) => $query->where('role', Role::Ketua->value))
+            ->first();
+
         $data = $paginator->getCollection()
             ->map(static fn (User $account): array => [
                 'public_id' => $account->public_id,
@@ -57,6 +62,7 @@ class AccountController extends Controller
                     'update' => $actor->can('update', $account),
                     'reset_password' => $actor->can('resetPassword', $account),
                     'deactivate' => $actor->can('deactivate', $account),
+                    'manage_roles' => $actor->can('manageRoles', $account),
                 ],
             ])
             ->values()
@@ -80,8 +86,15 @@ class AccountController extends Controller
                 'q' => $search,
                 'status' => $status,
             ],
+            'assignable_roles' => [Role::Sekretaris->value, Role::Bendahara->value],
+            'current_ketua' => $currentKetua !== null ? [
+                'public_id' => $currentKetua->public_id,
+                'username' => $currentKetua->username,
+                'display_name' => $currentKetua->displayName(),
+            ] : null,
             'can' => [
                 'create' => $actor->can('create', User::class),
+                'handover_ketua' => $actor->can('handOverKetua', User::class),
             ],
         ]);
     }

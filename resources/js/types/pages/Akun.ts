@@ -22,6 +22,7 @@ export interface AccountRow {
         update: boolean;
         reset_password: boolean;
         deactivate: boolean;
+        manage_roles: boolean;
     };
 }
 
@@ -31,7 +32,14 @@ export interface PengurusAkunIndexProps {
         q: string;
         status: 'semua' | 'aktif' | 'nonaktif';
     };
+    assignable_roles: ('sekretaris' | 'bendahara')[];
+    current_ketua: {
+        public_id: string;
+        username: string;
+        display_name: string;
+    } | null;
     can: {
         create: boolean;
+        handover_ketua: boolean;
     };
 }
