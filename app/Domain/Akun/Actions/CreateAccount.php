@@ -18,12 +18,16 @@ final class CreateAccount
         private readonly AuditLogger $auditLogger,
     ) {}
 
-    public function handle(string $username, ?int $householdId = null, ?User $actor = null): CreatedAccount
-    {
+    public function handle(
+        string $username,
+        ?int $householdId = null,
+        ?User $actor = null,
+        ?string $actorLabel = null,
+    ): CreatedAccount {
         $normalizedUsername = Str::lower(trim($username));
         $temporaryPassword = $this->passwordGenerator->generate();
 
-        $user = DB::transaction(function () use ($normalizedUsername, $householdId, $temporaryPassword, $actor): User {
+        $user = DB::transaction(function () use ($normalizedUsername, $householdId, $temporaryPassword, $actor, $actorLabel): User {
             $user = User::query()->create([
                 'username' => $normalizedUsername,
                 'household_id' => $householdId,
@@ -53,6 +57,7 @@ final class CreateAccount
                     'roles' => $user->roleValues(),
                 ],
                 actor: $actor,
+                actorLabel: $actorLabel,
             );
 
             return $user;

@@ -6,9 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { resetPassword, store, update } from '@/routes/pengurus/akun';
+import { handoverKetua, update as updateRoles } from '@/routes/pengurus/peran';
 import type { AccountRow, PengurusAkunIndexProps } from '@/types/pages/Akun';
 
-defineProps<PengurusAkunIndexProps>();
+const props = defineProps<PengurusAkunIndexProps>();
 
 const page = usePage();
 const secret = computed(() => page.props.flash.secret ?? null);
@@ -16,6 +17,18 @@ const secret = computed(() => page.props.flash.secret ?? null);
 const createForm = useForm({
     username: '',
 });
+
+const handoverForm = useForm({
+    target_user_public_id: '',
+});
+
+const handoverCandidates = computed(() =>
+    props.accounts.data.filter(
+        (account) =>
+            account.is_active &&
+            account.public_id !== props.current_ketua?.public_id,
+    ),
+);
 
 const submitCreate = () => {
     createForm.post(store().url, {
@@ -39,16 +52,41 @@ const handleToggleActive = (account: AccountRow) => {
         { preserveScroll: true },
     );
 };
+
+const handleToggleRole = (
+    account: AccountRow,
+    role: 'sekretaris' | 'bendahara',
+) => {
+    const currentManageable = account.roles.filter(
+        (r): r is 'sekretaris' | 'bendahara' =>
+            r === 'sekretaris' || r === 'bendahara',
+    );
+
+    const nextRoles = currentManageable.includes(role)
+        ? currentManageable.filter((r) => r !== role)
+        : [...currentManageable, role];
+
+    router.put(
+        updateRoles(account.public_id).url,
+        { roles: nextRoles },
+        { preserveScroll: true },
+    );
+};
+
+const submitHandover = () => {
+    handoverForm.post(handoverKetua().url);
+};
 </script>
 
 <template>
-    <Head title="Kelola Akun" />
+    <Head title="Kelola Akun & Peran" />
 
     <div class="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 md:p-6">
         <div>
-            <h1 class="text-xl font-semibold">Kelola Akun</h1>
+            <h1 class="text-xl font-semibold">Kelola Akun & Peran</h1>
             <p class="mt-1 text-sm text-muted-foreground">
-                Daftar akun KK, reset kata sandi, dan status aktif.
+                Daftar akun KK, reset kata sandi, status aktif, dan peran
+                pengurus.
             </p>
         </div>
 
@@ -111,6 +149,26 @@ const handleToggleActive = (account: AccountRow) => {
                             <div
                                 class="inline-flex flex-wrap justify-end gap-2"
                             >
+                                <template v-if="account.can.manage_roles">
+                                    <Button
+                                        v-for="role in assignable_roles"
+                                        :key="role"
+                                        type="button"
+                                        :variant="
+                                            account.roles.includes(role)
+                                                ? 'default'
+                                                : 'outline'
+                                        "
+                                        size="sm"
+                                        @click="handleToggleRole(account, role)"
+                                    >
+                                        {{
+                                            account.roles.includes(role)
+                                                ? `Cabut ${role}`
+                                                : `Jadikan ${role}`
+                                        }}
+                                    </Button>
+                                </template>
                                 <Button
                                     v-if="account.can.reset_password"
                                     type="button"
@@ -143,5 +201,51 @@ const handleToggleActive = (account: AccountRow) => {
                 </tbody>
             </table>
         </div>
+
+        <form
+            v-if="can.handover_ketua"
+            @submit.prevent="submitHandover"
+            class="flex flex-col gap-3 rounded-lg border border-amber-300 p-4 dark:border-amber-800"
+        >
+            <div>
+                <h2 class="font-medium">Serah Terima Peran Ketua RT</h2>
+                <p class="mt-1 text-sm text-muted-foreground">
+                    Peran Ketua RT Anda akan otomatis dicabut dan sesi Anda
+                    diakhiri setelah diserahkan.
+                </p>
+            </div>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <div class="grid flex-1 gap-2">
+                    <Label for="target-ketua">Pilih Ketua RT Baru</Label>
+                    <select
+                        id="target-ketua"
+                        v-model="handoverForm.target_user_public_id"
+                        required
+                        class="h-9 rounded-md border bg-background px-3 text-sm"
+                    >
+                        <option value="" disabled>Pilih akun aktif…</option>
+                        <option
+                            v-for="candidate in handoverCandidates"
+                            :key="candidate.public_id"
+                            :value="candidate.public_id"
+                        >
+                            {{ candidate.display_name }} ({{
+                                candidate.username
+                            }})
+                        </option>
+                    </select>
+                    <InputError
+                        :message="handoverForm.errors.target_user_public_id"
+                    />
+                </div>
+                <Button
+                    type="submit"
+                    variant="destructive"
+                    :disabled="handoverForm.processing"
+                >
+                    Serahkan Peran Ketua
+                </Button>
+            </div>
+        </form>
     </div>
 </template>
