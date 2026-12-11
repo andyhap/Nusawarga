@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [BE-13](BE-13-households-residents.md) |
 | Mencakup | FR-INF-01, FR-INF-02, FR-INF-03, FR-INF-04, FR-INF-05 |

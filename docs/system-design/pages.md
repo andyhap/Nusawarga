@@ -1457,6 +1457,74 @@ Aksi:
 | Ubah kontak | `PUT /pengurus/kontak-darurat/{emergencyContact}` | `{ category, name, phone, address?, sort_order? }` | S/K. Audit `emergency_contact.updated`, redirect kembali + `flash.success` |
 | Hapus kontak | `DELETE /pengurus/kontak-darurat/{emergencyContact}` | — | S/K. Audit `emergency_contact.deleted`, redirect kembali + `flash.success` |
 
+### 4.2z `Pengurus/Iuran/Jenis` — `GET /pengurus/iuran/jenis` (FE-IUR-04, BE-30)
+
+Akses: hanya **Bendahara dan Ketua** (`DuesTypePolicy::viewAny`). Warga dan Sekretaris ditolak `403`. Bendahara mengelola jenis iuran dan draf tarif; Ketua menyetujui atau menolak draf tarif. Badge `counts.tarif_menunggu` dikirim di shared props untuk Ketua.
+
+```ts
+// resources/js/types/pages/Keuangan.ts
+export type DuesRateStatus = 'draf' | 'disetujui' | 'ditolak';
+
+export interface DuesRateItem {
+  public_id: string;
+  amount: number;                  // integer rupiah (> 0)
+  effective_from: string;          // 'YYYY-MM'
+  status: DuesRateStatus;
+  proposed_by_name: string;
+  approved_by_name: string | null;
+  approved_at: string | null;      // ISO 8601 Asia/Makassar
+  decision_note: string | null;
+  created_at: string | null;       // ISO 8601 Asia/Makassar
+  can: {
+    update: boolean;               // true hanya untuk Bendahara pada status 'draf'
+    delete: boolean;               // true hanya untuk Bendahara pada status 'draf'
+    approve: boolean;              // true hanya untuk Ketua pada status 'draf'
+    reject: boolean;               // true hanya untuk Ketua pada status 'draf'
+  };
+}
+
+export interface DuesTypeCurrentRate {
+  public_id: string;
+  amount: number;
+  effective_from: string;          // 'YYYY-MM'
+}
+
+export interface DuesTypeRow {
+  public_id: string;
+  name: string;
+  description: string | null;
+  is_active: boolean;
+  current_rate: DuesTypeCurrentRate | null; // tarif disetujui terakhir dengan effective_from <= current_month
+  pending_rates_count: number;
+  rates: DuesRateItem[];
+  can: {
+    update: boolean;               // PUT /pengurus/iuran/jenis/{duesType}
+  };
+}
+
+export interface PengurusIuranJenisProps {
+  dues_types: DuesTypeRow[];
+  current_month: string;           // 'YYYY-MM' (Asia/Makassar)
+  pending_rates_total: number;
+  can: {
+    create_type: boolean;          // POST /pengurus/iuran/jenis
+    propose_rate: boolean;         // POST /pengurus/iuran/tarif
+  };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Tambah jenis iuran | `POST /pengurus/iuran/jenis` | `{ name, description?, is_active? }` | Khusus Bendahara (`403` untuk peran lain). Nama unik. Audit `dues_type.created`, redirect ke `/pengurus/iuran/jenis` + `flash.success` |
+| Ubah jenis iuran | `PUT /pengurus/iuran/jenis/{duesType}` | `{ name, description?, is_active? }` | Khusus Bendahara. Tidak ada hard-delete; nonaktifkan lewat `is_active: false`. Audit `dues_type.updated`, redirect ke `/pengurus/iuran/jenis` + `flash.success` |
+| Ajukan draf tarif | `POST /pengurus/iuran/tarif` | `{ dues_type_public_id, amount, effective_from }` | Khusus Bendahara. `amount` integer `>= 1`, `effective_from` format `YYYY-MM` (disimpan tanggal 1). Status awal `draf`, audit `dues_rate.proposed`, kirim notifikasi in-app `DuesRatePending` ke Ketua setelah commit, redirect + `flash.success` |
+| Ubah draf tarif | `PUT /pengurus/iuran/tarif/{duesRate}` | `{ amount, effective_from }` | Khusus Bendahara. Hanya status `draf` (tarif `disetujui`/`ditolak` ditolak `422` pada `status`). Audit `dues_rate.updated`, redirect + `flash.success` |
+| Hapus draf tarif | `DELETE /pengurus/iuran/tarif/{duesRate}` | — | Khusus Bendahara. Hanya status `draf` (tarif `disetujui`/`ditolak` ditolak `422` pada `status`). Audit `dues_rate.deleted`, redirect + `flash.success` |
+| Setujui tarif | `POST /pengurus/iuran/tarif/{duesRate}/setujui` | `{ decision_note? }` | Khusus Ketua (`403` untuk peran lain). Hanya status `draf`. Ditolak `422` pada `effective_from` bila sudah ada tarif `disetujui` dengan bulan berlaku sama pada jenis iuran yang sama (dijaga juga oleh partial unique index). Audit `dues_rate.approved`, redirect + `flash.success` |
+| Tolak tarif | `POST /pengurus/iuran/tarif/{duesRate}/tolak` | `{ decision_note }` | Khusus Ketua. Hanya status `draf`, `decision_note` wajib. Audit `dues_rate.rejected`, redirect + `flash.success` |
+
 ### 4.3 `Error` — semua route (FE-ERR-01)
 
 Props: `{ status: 403 | 404 | 500 | 503 }`. Hanya dirender saat `APP_DEBUG=false`; saat debug, Laravel menampilkan halaman error bawaan. Status 419 (halaman kedaluwarsa) tidak memakai halaman ini, tetapi redirect kembali dengan `flash.toast = { type: 'error', message }`. Permintaan JSON tidak terpengaruh. Dijaga oleh `tests/Feature/ErrorPageTest.php`.
@@ -1490,7 +1558,7 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Iuran/Index` | `/iuran` | FE-IUR-01 | BE-32 | belum |
 | `Pengurus/Iuran/Pembayaran` | `/pengurus/iuran/pembayaran` | FE-IUR-02 | BE-31 | belum |
 | `Pengurus/Iuran/Tunggakan` | `/pengurus/iuran/tunggakan` | FE-IUR-03 | BE-32 | belum |
-| `Pengurus/Iuran/Jenis` | `/pengurus/iuran/jenis` | FE-IUR-04 | BE-30 | belum |
+| `Pengurus/Iuran/Jenis` | `/pengurus/iuran/jenis` | FE-IUR-04 | BE-30 | final |
 | `Pengurus/Kas/Index` | `/pengurus/kas` | FE-KAS-01 | BE-33 | belum |
 | `Pengurus/LaporanKas/Index` | `/pengurus/laporan-kas` | FE-KAS-02 | BE-33 | belum |
 | `LaporanKas/Index`, `LaporanKas/Show` | `/laporan-kas`, `/laporan-kas/{bulan}` | FE-KAS-03 | BE-33 | belum |

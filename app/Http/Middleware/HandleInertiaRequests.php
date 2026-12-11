@@ -4,6 +4,8 @@ namespace App\Http\Middleware;
 
 use App\Domain\Akun\Services\NavigationBuilder;
 use App\Domain\Dokumen\Models\DocumentRequest;
+use App\Domain\Keuangan\Enums\DuesRateStatus;
+use App\Domain\Keuangan\Models\DuesRate;
 use App\Domain\Warga\Enums\DataChangeRequestStatus;
 use App\Domain\Warga\Models\DataChangeRequest;
 use App\Http\Controllers\Pengurus\DocumentRequestController as PengurusDocumentRequestController;
@@ -82,6 +84,12 @@ class HandleInertiaRequests extends Middleware
         if ($user !== null && $user->can('viewAny', DataChangeRequest::class)) {
             $counts['perubahan_menunggu'] = DataChangeRequest::query()
                 ->where('status', DataChangeRequestStatus::Menunggu->value)
+                ->count();
+        }
+
+        if ($user !== null && $user->can('approve-dues-rate')) {
+            $counts['tarif_menunggu'] = DuesRate::query()
+                ->where('status', DuesRateStatus::Draf->value)
                 ->count();
         }
 
