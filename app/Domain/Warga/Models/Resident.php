@@ -53,6 +53,7 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $updated_at
  * @property-read Household $household
  * @property-read Collection<int, PopulationEvent> $populationEvents
+ * @property-read Collection<int, DataChangeRequest> $dataChangeRequests
  */
 #[Fillable([
     'public_id',
@@ -155,6 +156,14 @@ class Resident extends Model implements HasSensitiveAuditFields, HouseholdOwned
     public function populationEvents(): HasMany
     {
         return $this->hasMany(PopulationEvent::class, 'resident_id');
+    }
+
+    /**
+     * @return HasMany<DataChangeRequest, $this>
+     */
+    public function dataChangeRequests(): HasMany
+    {
+        return $this->hasMany(DataChangeRequest::class, 'resident_id');
     }
 
     /**

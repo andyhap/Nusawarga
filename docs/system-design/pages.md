@@ -251,18 +251,44 @@ export interface HouseholdDetail {
   } | null;
 }
 
+export interface DataChangeRequestItem {
+  public_id: string;
+  scope: 'household' | 'resident';
+  resident_public_id: string | null;
+  resident_name: string | null;
+  changes: Record<string, string | null>;
+  current_values: Record<string, string | null>;
+  note: string | null;
+  status: 'menunggu' | 'disetujui' | 'ditolak';
+  review_note: string | null;
+  reviewed_at: string | null;      // ISO 8601 Asia/Makassar
+  created_at: string;              // ISO 8601 Asia/Makassar
+}
+
 export interface KeluargaShowProps {
   household: HouseholdDetail | null;
   residents: ResidentItem[];
+  change_requests: DataChangeRequestItem[];
+  allowlist: {
+    household: ('address' | 'whatsapp_number')[];
+    resident: ('education' | 'occupation' | 'marital_status' | 'blood_type')[];
+  };
+  pending_targets: {
+    household: boolean;
+    resident_public_ids: string[];
+  };
   can: {
-    reveal_kk: boolean;         // POST /keluarga/buka-kk
+    reveal_kk: boolean;              // POST /keluarga/buka-kk
+    submit_change_request: boolean;  // POST /keluarga/perubahan
   };
 }
 ```
 
-Aksi buka identitas (respons JSON `{ value: string, expires_in_seconds: 30 }` dengan header `Cache-Control: private, no-store`, tercatat di audit log):
-- `POST /keluarga/buka-kk` — membuka No. KK milik sendiri (`household.kk_number_revealed`).
-- `POST /keluarga/anggota/{resident}/buka-nik` — membuka NIK anggota KK sendiri (`resident.nik_revealed`); anggota KK lain mengembalikan HTTP 404.
+Aksi:
+- `POST /keluarga/perubahan` — mengirim pengajuan perubahan data (body `{ resident_public_id?: string | null, changes: Record<string, string | null>, note?: string | null }`). Hanya field allowlist yang diterima; field di luar allowlist ditolak 422, `resident_public_id` milik KK lain mengembalikan 404. Satu pengajuan `menunggu` per anggota atau per KK. Redirect ke `/keluarga` + `flash.success`.
+- Buka identitas (respons JSON `{ value: string, expires_in_seconds: 30 }` dengan header `Cache-Control: private, no-store`, tercatat di audit log):
+  - `POST /keluarga/buka-kk` — membuka No. KK milik sendiri (`household.kk_number_revealed`).
+  - `POST /keluarga/anggota/{resident}/buka-nik` — membuka NIK anggota KK sendiri (`resident.nik_revealed`); anggota KK lain mengembalikan HTTP 404.
 
 ### 4.1e `Pengurus/Kk/Index` — `GET /pengurus/kk` & `POST /pengurus/kk/cari-identitas` (FE-WRG-03)
 
@@ -353,6 +379,50 @@ Aksi:
 | Buka No. KK lengkap | `POST /pengurus/kk/{household}/buka-kk` | S, K | JSON `{ value, expires_in_seconds: 30 }`, `Cache-Control: private, no-store`, audit `household.kk_number_revealed` |
 | Buka NIK lengkap | `POST /pengurus/anggota/{resident}/buka-nik` | S, K | JSON `{ value, expires_in_seconds: 30 }`, `Cache-Control: private, no-store`, audit `resident.nik_revealed` |
 
+### 4.1g `Pengurus/Perubahan/Index` — `GET /pengurus/perubahan` (FE-WRG-06)
+
+Hanya dapat diakses oleh Sekretaris. Warga, Bendahara, dan Ketua (tanpa peran Sekretaris) ditolak dengan HTTP 403.
+
+```ts
+export interface PengurusDataChangeRequestRow {
+  public_id: string;
+  scope: 'household' | 'resident';
+  household_public_id: string;
+  household_head_name: string | null;
+  household_address: string;
+  resident_public_id: string | null;
+  resident_name: string | null;
+  requested_by_username: string;
+  changes: Record<string, string | null>;
+  current_values: Record<string, string | null>;
+  note: string | null;
+  status: 'menunggu' | 'disetujui' | 'ditolak';
+  reviewed_by_username: string | null;
+  reviewed_at: string | null;      // ISO 8601 Asia/Makassar
+  review_note: string | null;
+  created_at: string;              // ISO 8601 Asia/Makassar
+  is_own_household: boolean;
+  can: {
+    decide: boolean;               // POST /pengurus/perubahan/{changeRequest}/putuskan
+  };
+}
+
+export interface PengurusPerubahanIndexProps {
+  requests: Paginated<PengurusDataChangeRequestRow>;
+  filters: {
+    status: 'menunggu' | 'disetujui' | 'ditolak' | 'semua';
+  };
+}
+```
+
+Query parameter: `status` (default `menunggu`), `page`, `per_page` (default 20, maks. 100).
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Putuskan pengajuan | `POST /pengurus/perubahan/{changeRequest}/putuskan` | `decision: 'disetujui' \| 'ditolak'`, `review_note?` (wajib bila `ditolak`) | Hanya Sekretaris untuk KK selain milik sendiri (KK sendiri ditolak 403). `disetujui` menerapkan perubahan ke `households`/`residents` dalam transaksi yang sama + audit `data_change_request.approved`; `ditolak` mencatat audit `data_change_request.rejected`. Redirect ke `/pengurus/perubahan` + `flash.success` |
+
 ### 4.2 `Dokumen/Show` — `GET /surat/{pengajuan}` (FE-DOK-03)
 
 ```ts
@@ -418,7 +488,7 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Keluarga/Show` | `/keluarga` | FE-WRG-01, 02 | BE-13, BE-15 | final |
 | `Pengurus/Kk/Index` | `/pengurus/kk` | FE-WRG-03 | BE-13 | final |
 | `Pengurus/Kk/Show` | `/pengurus/kk/{kk}` | FE-WRG-04, 05, FE-IUR-05 | BE-13, BE-14, BE-32 | final |
-| `Pengurus/Perubahan/Index` | `/pengurus/perubahan` | FE-WRG-06 | BE-15 | belum |
+| `Pengurus/Perubahan/Index` | `/pengurus/perubahan` | FE-WRG-06 | BE-15 | final |
 | `Pengurus/Impor/Index` | `/pengurus/impor` | FE-WRG-07 | BE-16 | belum |
 | `Statistik/Index` | `/statistik` | FE-WRG-08 | BE-41 | belum |
 | `Dokumen/Index` | `/surat` | FE-DOK-01 | BE-21 | belum |

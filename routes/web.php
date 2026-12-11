@@ -3,9 +3,11 @@
 use App\Http\Controllers\Akun\PasswordController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Files\PrivateFileDownloadController;
+use App\Http\Controllers\Keluarga\DataChangeRequestController as KeluargaDataChangeRequestController;
 use App\Http\Controllers\Keluarga\HouseholdController as KeluargaHouseholdController;
 use App\Http\Controllers\Pengurus\AccountController;
 use App\Http\Controllers\Pengurus\AuditLogController;
+use App\Http\Controllers\Pengurus\DataChangeRequestController as PengurusDataChangeRequestController;
 use App\Http\Controllers\Pengurus\HouseholdController as PengurusHouseholdController;
 use App\Http\Controllers\Pengurus\PopulationEventController as PengurusPopulationEventController;
 use App\Http\Controllers\Pengurus\ResidentController as PengurusResidentController;
@@ -39,6 +41,7 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
 
     Route::prefix('/keluarga')->name('keluarga.')->group(function (): void {
         Route::get('/', [KeluargaHouseholdController::class, 'show'])->name('show');
+        Route::post('/perubahan', [KeluargaDataChangeRequestController::class, 'store'])->name('change-requests.store');
         Route::post('/buka-kk', [KeluargaHouseholdController::class, 'revealKkNumber'])->name('reveal-kk');
         Route::post('/anggota/{resident}/buka-nik', [KeluargaHouseholdController::class, 'revealNik'])
             ->whereUlid('resident')
@@ -79,6 +82,13 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::post('/{resident}/buka-nik', [PengurusResidentController::class, 'revealNik'])
             ->whereUlid('resident')
             ->name('reveal-nik');
+    });
+
+    Route::prefix('/pengurus/perubahan')->name('pengurus.perubahan.')->group(function (): void {
+        Route::get('/', [PengurusDataChangeRequestController::class, 'index'])->name('index');
+        Route::post('/{changeRequest}/putuskan', [PengurusDataChangeRequestController::class, 'decide'])
+            ->whereUlid('changeRequest')
+            ->name('decide');
     });
 
     Route::prefix('/pengurus/akun')->name('pengurus.akun.')->group(function (): void {
