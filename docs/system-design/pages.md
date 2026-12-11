@@ -1023,6 +1023,128 @@ Aksi:
 |---|---|---|---|
 | Kirim ulang | `POST /pengurus/whatsapp/{whatsappMessage}/kirim-ulang` | — | S/K, hanya untuk status `failed` (selain `failed` → 403). Membuat baris baru dengan `resent_from_id`, menjadwalkan job di queue `notifications` (atau gagal langsung jika nomor WA kosong/tidak valid), mencatat audit `whatsapp.resent`, redirect kembali + `flash.success` / `flash.error` |
 
+### 4.2o `Pengurus/Bansos/Program` — `GET /pengurus/bansos/program` (FE-BNS-01, BE-40)
+
+Akses: hanya **Sekretaris dan Ketua** (`BansosProgramPolicy::viewAny`). Warga dan Bendahara ditolak `403`. Tidak ada penentuan penerima atau skor otomatis (`FR-BNS-05`).
+
+```ts
+export type BansosStatus = 'diusulkan' | 'layak' | 'tidak_layak' | 'penerima';
+
+export interface BansosCriterionItem {
+  public_id: string;
+  label: string;
+  sort_order: number;
+  is_active: boolean;
+}
+
+export interface BansosStatusCounts {
+  diusulkan: number;
+  layak: number;
+  tidak_layak: number;
+  penerima: number;
+  total: number;
+}
+
+export interface BansosProgramRow {
+  public_id: string;
+  name: string;
+  description: string | null;
+  is_active: boolean;
+  active_criteria_count: number;
+  criteria: BansosCriterionItem[];
+  status_counts: BansosStatusCounts;
+  updated_at: string;              // ISO 8601 Asia/Makassar
+  can: {
+    update: boolean;               // PUT /pengurus/bansos/program/{program}
+    view_eligibility: boolean;     // GET /pengurus/bansos/program/{program}
+  };
+}
+
+export interface PengurusBansosProgramProps {
+  programs: BansosProgramRow[];
+  report_url: string;              // /pengurus/bansos/laporan
+  can: {
+    create: boolean;               // POST /pengurus/bansos/program
+    download_report: boolean;      // GET /pengurus/bansos/laporan
+  };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Buat program + kriteria | `POST /pengurus/bansos/program` | `{ name, description?, is_active?, criteria?: [{ label, sort_order?, is_active? }] }` | S/K. Mencatat audit `bansos.program.created`, redirect ke `/pengurus/bansos/program` + `flash.success` |
+| Ubah program + kriteria | `PUT /pengurus/bansos/program/{bansosProgram}` | `{ name, description?, is_active, criteria?: [{ public_id?, label, sort_order?, is_active? }] }` | S/K. Kriteria lama yang tidak dikirim dinonaktifkan (bukan dihapus), mencatat audit `bansos.program.updated`, redirect kembali + `flash.success` |
+| Unduh laporan PDF | `GET /pengurus/bansos/laporan?program={public_id}&status={status}` | Query opsional `program` (ULID) dan `status` (`diusulkan\|layak\|tidak_layak\|penerima`) | S/K. Mengembalikan `application/pdf` A4 landscape (`Cache-Control: private, no-store`), No. KK selalu dimasking, tanpa skor otomatis |
+
+### 4.2p `Pengurus/Bansos/Kelayakan` — `GET /pengurus/bansos/program/{bansosProgram}` (FE-BNS-02, BE-40)
+
+Akses: hanya **Sekretaris dan Ketua** (`BansosProgramPolicy::view`). Warga dan Bendahara ditolak `403`. Query: `?status=semua|diusulkan|layak|tidak_layak|penerima&q=...&page=1&per_page=20`.
+
+```ts
+export interface BansosCriterionCheckItem {
+  criterion_public_id: string;
+  label: string;
+  is_active: boolean;
+  is_met: boolean;
+}
+
+export interface HouseholdBansosRow {
+  public_id: string;
+  household_public_id: string;
+  head_name: string;
+  kk_number_masked: string;        // •••• •••• •••• 1234 (tidak pernah mentah)
+  address: string;
+  status: BansosStatus;
+  note: string | null;
+  met_criteria_count: number;      // jumlah kriteria aktif terpenuhi (bukan skor kelayakan)
+  total_active_criteria: number;
+  criteria_checks: BansosCriterionCheckItem[];
+  decided_by_name: string;
+  decided_at: string;              // ISO 8601 Asia/Makassar
+  can: {
+    update: boolean;               // PUT /pengurus/bansos/kk/{household}
+  };
+}
+
+export interface BansosHouseholdOption {
+  public_id: string;
+  head_name: string;
+  kk_number_masked: string;
+  address: string;
+  has_record: boolean;
+}
+
+export interface PengurusBansosKelayakanProps {
+  program: {
+    public_id: string;
+    name: string;
+    description: string | null;
+    is_active: boolean;
+    criteria: BansosCriterionItem[];
+  };
+  entries: Paginated<HouseholdBansosRow>;
+  household_options: BansosHouseholdOption[];
+  filters: {
+    status: 'semua' | BansosStatus;
+    q: string;
+  };
+  status_counts: BansosStatusCounts;
+  report_url: string;              // /pengurus/bansos/laporan?program=...(&status=...)
+  can: {
+    manage_eligibility: boolean;   // PUT /pengurus/bansos/kk/{household}
+    download_report: boolean;      // GET /pengurus/bansos/laporan
+  };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Catat / ubah kelayakan KK | `PUT /pengurus/bansos/kk/{household}` | `{ program_public_id, status, note?, criteria?: [{ criterion_public_id, is_met }] }` | S/K. Upsert unik `(household_id, program_id)`, memvalidasi kepemilikan kriteria pada program, menetapkan `decided_by` & `decided_at`, mencatat audit `bansos.eligibility.created` / `bansos.eligibility.updated`, redirect kembali + `flash.success` |
+
 ### 4.3 `Error` — semua route (FE-ERR-01)
 
 Props: `{ status: 403 | 404 | 500 | 503 }`. Hanya dirender saat `APP_DEBUG=false`; saat debug, Laravel menampilkan halaman error bawaan. Status 419 (halaman kedaluwarsa) tidak memakai halaman ini, tetapi redirect kembali dengan `flash.toast = { type: 'error', message }`. Permintaan JSON tidak terpengaruh. Dijaga oleh `tests/Feature/ErrorPageTest.php`.
@@ -1060,8 +1182,8 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Pengurus/Kas/Index` | `/pengurus/kas` | FE-KAS-01 | BE-33 | belum |
 | `Pengurus/LaporanKas/Index` | `/pengurus/laporan-kas` | FE-KAS-02 | BE-33 | belum |
 | `LaporanKas/Index`, `LaporanKas/Show` | `/laporan-kas`, `/laporan-kas/{bulan}` | FE-KAS-03 | BE-33 | belum |
-| `Pengurus/Bansos/Program` | `/pengurus/bansos/program` | FE-BNS-01 | BE-40 | belum |
-| `Pengurus/Bansos/Kelayakan` | `/pengurus/bansos/program/{program}` | FE-BNS-02 | BE-40 | belum |
+| `Pengurus/Bansos/Program` | `/pengurus/bansos/program` | FE-BNS-01 | BE-40 | final |
+| `Pengurus/Bansos/Kelayakan` | `/pengurus/bansos/program/{program}` | FE-BNS-02 | BE-40 | final |
 | `Beranda` | `/` | FE-INF-01 | BE-41 | belum |
 | `Pengumuman/Show` | `/pengumuman/{id}` | FE-INF-02 | BE-41 | belum |
 | `Kegiatan/Index`, `Kegiatan/Show` | `/kegiatan`, `/kegiatan/{kegiatan}` | FE-INF-03, 06 | BE-41, BE-52 | belum |

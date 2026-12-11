@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Domain\Akun\Enums\Role;
+use App\Domain\Bansos\Models\BansosProgram;
 use App\Domain\Dokumen\Events\DocumentRequestStatusChanged;
 use App\Domain\Dokumen\Models\DocumentRequest;
 use App\Domain\Dokumen\Models\DocumentType;
@@ -21,6 +22,7 @@ use App\Domain\Warga\Models\Household;
 use App\Domain\Warga\Models\Resident;
 use App\Models\User;
 use App\Policies\AuditLogPolicy;
+use App\Policies\BansosProgramPolicy;
 use App\Policies\DataChangeRequestPolicy;
 use App\Policies\DocumentRequestPolicy;
 use App\Policies\DocumentTypePolicy;
@@ -89,6 +91,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(DocumentType::class, DocumentTypePolicy::class);
         Gate::policy(DocumentRequest::class, DocumentRequestPolicy::class);
         Gate::policy(WhatsAppMessage::class, WhatsAppMessagePolicy::class);
+        Gate::policy(BansosProgram::class, BansosProgramPolicy::class);
     }
 
     protected function configureEvents(): void
