@@ -83,7 +83,8 @@ The source charter (`docs/Project Charter & WBS ... .pdf`) is background. Where 
 ### 7.2 How to take a task
 
 - Follow the ticket workflow in `docs/tickets/README.md`: take the top ticket under "Berikutnya" in `docs/tickets/be/PROGRESS.md` whose dependencies are `done` (or the ticket the user names), set it to `doing`, and keep the ticket file and `PROGRESS.md` in sync in the same change.
-- Work on one ticket at a time and name its ID (for example `BE-04`) and the `FR-*` IDs it covers in the commit message or PR description.
+- Work on one ticket at a time (one ticket per thread, unless tickets are continuous or explicitly worked on together such as `BE-02` and `BE-03`) and name its ID (for example `BE-04`) and the `FR-*` IDs it covers in the commit message or PR description.
+- Whenever a task needs an action that explicitly requires user permission under these rules (such as installing/changing Composer or Bun dependencies, running destructive commands, or moving a ticket to `done`), ask the user first whether they permit it instead of silently bypassing or working around it.
 - Keep the ticket's "Log kerja" current. If you stop before finishing, write where you stopped and the next step so another session can continue.
 - When you finish, fill in "Hasil", tick only verified criteria, and set the status to `review`. Only the user moves a ticket to `done`.
 - Problems found in a `done` ticket go to "Perbaikan dari tiket yang sudah selesai" in `PROGRESS.md` (or a `FIX-xx` ticket when large), not into an unrelated ticket.

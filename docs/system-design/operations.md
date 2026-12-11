@@ -20,7 +20,7 @@ Spesifikasi VPS minimum: 2 vCPU, 2–4 GB RAM, 40 GB SSD, Ubuntu 24.04 LTS.
 
 | Service | Image / isi | Catatan |
 |---|---|---|
-| `app` | PHP 8.4-FPM + ekstensi `pdo_pgsql`, `intl`, `gd`, `zip`, `bcmath`, `opcache` + kode aplikasi + aset hasil build Vite | Non-root user |
+| `app` | PHP 8.4-FPM + ekstensi `pdo_pgsql`, `intl`, `gd`, `exif`, `zip`, `bcmath`, `opcache` + kode aplikasi + aset hasil build Vite | Non-root user |
 | `web` | Nginx | TLS (Let's Encrypt via certbot/host), header keamanan, `client_max_body_size 12m` |
 | `queue` | Image `app`, perintah `php artisan queue:work --queue=notifications,default --tries=3 --max-time=3600` | Restart `unless-stopped` |
 | `scheduler` | Image `app`, perintah `php artisan schedule:work` | |

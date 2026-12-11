@@ -4,7 +4,7 @@
 FROM php:8.4-fpm-trixie AS php-base
 
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
-RUN install-php-extensions pdo_pgsql intl gd zip bcmath opcache
+RUN install-php-extensions pdo_pgsql intl gd exif zip bcmath opcache
 
 COPY docker/php/php.ini "$PHP_INI_DIR/conf.d/zz-nusawarga.ini"
 

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Domain\Shared\Crypto\BlindIndex;
 use App\Domain\Shared\Crypto\FieldEncrypter;
+use App\Domain\Shared\Files\PrivateFileRegistry;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(FieldEncrypter::class, fn (): FieldEncrypter => FieldEncrypter::fromConfig());
         $this->app->singleton(BlindIndex::class, fn (): BlindIndex => BlindIndex::fromConfig());
+        $this->app->singleton(PrivateFileRegistry::class);
     }
 
     /**
