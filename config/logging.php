@@ -1,5 +1,6 @@
 <?php
 
+use App\Logging\CustomizeLogRedaction;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -62,6 +63,7 @@ return [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
+            'tap' => [CustomizeLogRedaction::class],
             'replace_placeholders' => true,
         ],
 
@@ -70,6 +72,7 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => env('LOG_DAILY_DAYS', 14),
+            'tap' => [CustomizeLogRedaction::class],
             'replace_placeholders' => true,
         ],
 
@@ -78,6 +81,7 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => 3,
+            'tap' => [CustomizeLogRedaction::class],
             'replace_placeholders' => true,
         ],
 
@@ -110,6 +114,7 @@ return [
                 'stream' => 'php://stderr',
             ],
             'formatter' => env('LOG_STDERR_FORMATTER'),
+            'tap' => [CustomizeLogRedaction::class],
             'processors' => [PsrLogMessageProcessor::class],
         ],
 
@@ -117,12 +122,14 @@ return [
             'driver' => 'syslog',
             'level' => env('LOG_LEVEL', 'debug'),
             'facility' => env('LOG_SYSLOG_FACILITY', LOG_USER),
+            'tap' => [CustomizeLogRedaction::class],
             'replace_placeholders' => true,
         ],
 
         'errorlog' => [
             'driver' => 'errorlog',
             'level' => env('LOG_LEVEL', 'debug'),
+            'tap' => [CustomizeLogRedaction::class],
             'replace_placeholders' => true,
         ],
 

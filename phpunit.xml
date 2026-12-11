@@ -26,6 +26,9 @@
         <env name="DB_CONNECTION" value="pgsql_migrate"/>
         <env name="DB_DATABASE" value="nusawarga_test"/>
         <env name="DB_URL" value=""/>
+        <env name="DATA_ENCRYPTION_KEY" value="base64:dGVzdC1kYXRhLWVuY3J5cHRpb24ta2V5LTMyYnl0ZXM="/>
+        <env name="DATA_ENCRYPTION_KEY_PREVIOUS" value=""/>
+        <env name="BLIND_INDEX_KEY" value="base64:dGVzdC1ibGluZC1pbmRleC1obWFjLWtleS0zMmJ5dGU="/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
