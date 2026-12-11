@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [BE-20](BE-20-document-types-templates.md), [BE-05](BE-05-private-file-store.md) |
 | Mencakup | FR-DOK-06, FR-DOK-07, FR-DOK-08, FR-DOK-09, FR-DOK-10, FR-DOK-11, FR-DOK-15, FR-DOK-16 |

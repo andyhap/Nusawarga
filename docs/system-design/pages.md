@@ -653,8 +653,8 @@ export interface DokumenShowProps {
   can: {
     resubmit: boolean;     // PUT /surat/{pengajuan}
     cancel: boolean;       // POST /surat/{pengajuan}/batal
-    preview: boolean;      // GET /surat/{pengajuan}/pratinjau (BE-22)
-    request_copy: boolean; // POST /surat/{pengajuan}/salinan (BE-22)
+    preview: boolean;      // GET /surat/{pengajuan}/pratinjau (mulai status disetujui)
+    request_copy: boolean; // POST /surat/{pengajuan}/salinan (mulai status dicetak, KK aktif)
   };
 }
 ```
@@ -665,7 +665,8 @@ Aksi:
 |---|---|---|---|
 | Kirim ulang | `PUT /surat/{pengajuan}` | `purpose`, `field_values{}`, `attachments[]`, `remove_attachment_ids[]` | Hanya saat status `perlu_perbaikan`. Redirect ke halaman ini, status `diajukan` + `flash.success` |
 | Batalkan | `POST /surat/{pengajuan}/batal` | — | Hanya saat status `diajukan`, `perlu_perbaikan`, atau `diverifikasi`. Redirect, status `dibatalkan` + `flash.success` |
-| Minta salinan | `POST /surat/{pengajuan}/salinan` | `purpose` | Diimplementasikan pada BE-22 (`can.request_copy` bernilai `false` sampai BE-22) |
+| Pratinjau PDF | `GET /surat/{pengajuan}/pratinjau` | — | PDF A4 ber-watermark `BUKAN DOKUMEN RESMI` tanpa blok TTD, mulai status `disetujui`, tercatat di audit `document_request.previewed` |
+| Minta salinan | `POST /surat/{pengajuan}/salinan` | `purpose` | Hanya dari status `dicetak`/`siap_diambil`/`diambil` milik KK sendiri. Membuat pengajuan `kind = salinan` berstatus `diajukan`, redirect ke detail salinan + `flash.success` |
 
 Pengajuan milik KK lain → 404.
 
@@ -752,8 +753,8 @@ export interface PengurusDokumenShowProps {
     request_revision: boolean;     // POST /pengurus/surat/{pengajuan}/perlu-perbaikan (S, status diajukan)
     reject: boolean;               // POST /pengurus/surat/{pengajuan}/tolak (S saat diajukan, K saat diverifikasi)
     approve: boolean;              // POST /pengurus/surat/{pengajuan}/setujui (K, status diverifikasi)
-    print: boolean;                // GET /pengurus/surat/{pengajuan}/cetak (BE-22)
-    preview: boolean;              // GET /surat/{pengajuan}/pratinjau (BE-22)
+    print: boolean;                // GET /pengurus/surat/{pengajuan}/cetak (S, mulai status disetujui)
+    preview: boolean;              // GET /surat/{pengajuan}/pratinjau (S/K, mulai status disetujui)
     mark_ready: boolean;           // POST /pengurus/surat/{pengajuan}/siap-diambil (S, status dicetak)
     mark_picked_up: boolean;       // POST /pengurus/surat/{pengajuan}/diambil (S, status siap_diambil)
     mark_forwarded_to_rw: boolean; // POST /pengurus/surat/{pengajuan}/diteruskan-rw (S, status dicetak/siap_diambil/diambil)
@@ -769,6 +770,7 @@ Aksi pengurus:
 | Minta perbaikan | `POST /pengurus/surat/{pengajuan}/perlu-perbaikan` | `note` (wajib) | Sekretaris, dari `diajukan` → `perlu_perbaikan` |
 | Tolak | `POST /pengurus/surat/{pengajuan}/tolak` | `note` (wajib) | Sekretaris (dari `diajukan`) atau Ketua (dari `diverifikasi`) → `ditolak` |
 | Setujui | `POST /pengurus/surat/{pengajuan}/setujui` | `note?` | Ketua, dari `diverifikasi` → `disetujui`, menghasilkan nomor surat (`FOR UPDATE`) dan membekukan `applicant_snapshot` |
+| Cetak PDF resmi | `GET /pengurus/surat/{pengajuan}/cetak` | — | Sekretaris, dari `disetujui` → `dicetak` (simpan `template_id`, `printed_count++`, log `cetak`), atau cetak ulang dari `dicetak`/`siap_diambil`/`diambil` (log `cetak_ulang`, status tetap) |
 | Tandai siap diambil | `POST /pengurus/surat/{pengajuan}/siap-diambil` | `note?` | Sekretaris, dari `dicetak` → `siap_diambil` |
 | Tandai diambil | `POST /pengurus/surat/{pengajuan}/diambil` | `note?` | Sekretaris, dari `siap_diambil` → `diambil` |
 | Tandai diteruskan RW/Desa | `POST /pengurus/surat/{pengajuan}/diteruskan-rw` | `note?` | Sekretaris, dari `dicetak`/`siap_diambil`/`diambil`, tidak mengubah status |

@@ -40,6 +40,25 @@ enum DocumentRequestStatus: string
         ], true);
     }
 
+    public function canBePrintedOrPreviewed(): bool
+    {
+        return in_array($this, [
+            self::Disetujui,
+            self::Dicetak,
+            self::SiapDiambil,
+            self::Diambil,
+        ], true);
+    }
+
+    public function canRequestCopy(): bool
+    {
+        return in_array($this, [
+            self::Dicetak,
+            self::SiapDiambil,
+            self::Diambil,
+        ], true);
+    }
+
     public function isTerminal(): bool
     {
         return in_array($this, [
