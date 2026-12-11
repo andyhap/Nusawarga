@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [BE-12](BE-12-authorization-base.md) |
 | Mencakup | FR-WRG-01, FR-WRG-02, FR-WRG-03, FR-WRG-04, FR-WRG-05, FR-WRG-08, FR-WRG-10 |

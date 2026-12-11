@@ -19,9 +19,11 @@ use Carbon\CarbonImmutable;
 use Database\Factories\ResidentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /**
@@ -50,6 +52,7 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Household $household
+ * @property-read Collection<int, PopulationEvent> $populationEvents
  */
 #[Fillable([
     'public_id',
@@ -144,6 +147,14 @@ class Resident extends Model implements HasSensitiveAuditFields, HouseholdOwned
     public function household(): BelongsTo
     {
         return $this->belongsTo(Household::class, 'household_id');
+    }
+
+    /**
+     * @return HasMany<PopulationEvent, $this>
+     */
+    public function populationEvents(): HasMany
+    {
+        return $this->hasMany(PopulationEvent::class, 'resident_id');
     }
 
     /**

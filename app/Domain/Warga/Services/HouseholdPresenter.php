@@ -2,12 +2,16 @@
 
 namespace App\Domain\Warga\Services;
 
+use App\Domain\Warga\Enums\ResidentStatus;
 use App\Domain\Warga\Models\Household;
+use App\Domain\Warga\Models\PopulationEvent;
 use App\Domain\Warga\Models\Resident;
 use App\Models\User;
 
 final class HouseholdPresenter
 {
+    private const DISPLAY_TIMEZONE = 'Asia/Makassar';
+
     /**
      * @return array<string, mixed>
      */
@@ -33,6 +37,8 @@ final class HouseholdPresenter
                 'public_id' => $household->account->public_id,
                 'username' => $household->account->username,
                 'is_active' => $household->account->is_active,
+                'has_pengurus_role' => $household->account->isPengurus(),
+                'is_ketua' => $household->account->isKetua(),
             ] : null,
         ];
     }
@@ -62,10 +68,30 @@ final class HouseholdPresenter
             'status_changed_on' => $resident->status_changed_on?->toDateString(),
             'can' => [
                 'update' => $forPengurus && $actor->can('update', $resident),
+                'mutate' => $forPengurus && $resident->status === ResidentStatus::Aktif && $actor->can('mutate', $resident),
                 'reveal_nik' => $forPengurus
                     ? $actor->can('revealNikAsPengurus', $resident)
                     : $actor->can('revealOwnNik', $resident),
             ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function presentPopulationEvent(PopulationEvent $event): array
+    {
+        return [
+            'id' => $event->id,
+            'type' => $event->type->value,
+            'occurred_on' => $event->occurred_on->toDateString(),
+            'resident_public_id' => $event->resident->public_id,
+            'resident_name' => $event->resident->full_name,
+            'from_household_public_id' => $event->fromHousehold?->public_id,
+            'to_household_public_id' => $event->toHousehold?->public_id,
+            'note' => $event->note,
+            'recorded_by_username' => $event->recordedBy->username,
+            'created_at' => $event->created_at?->setTimezone(self::DISPLAY_TIMEZONE)->toIso8601String() ?? '',
         ];
     }
 

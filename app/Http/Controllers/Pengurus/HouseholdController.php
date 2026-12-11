@@ -6,9 +6,11 @@ use App\Domain\Shared\Crypto\BlindIndex;
 use App\Domain\Warga\Actions\CreateHouseholdAccount;
 use App\Domain\Warga\Actions\RevealHouseholdKkNumber;
 use App\Domain\Warga\Actions\UpdateHousehold;
+use App\Domain\Warga\Enums\FamilyRelationship;
 use App\Domain\Warga\Enums\HouseholdStatus;
 use App\Domain\Warga\Enums\ResidentStatus;
 use App\Domain\Warga\Models\Household;
+use App\Domain\Warga\Models\PopulationEvent;
 use App\Domain\Warga\Models\Resident;
 use App\Domain\Warga\Services\HouseholdPresenter;
 use App\Http\Controllers\Controller;
@@ -240,6 +242,7 @@ class HouseholdController extends Controller
 
         $household->load([
             'account:id,public_id,household_id,username,is_active',
+            'account.userRoles',
             'residents' => static function ($query): void {
                 $query
                     ->orderByRaw("CASE WHEN family_relationship = 'kepala_keluarga' AND status = 'aktif' THEN 0 ELSE 1 END")
@@ -248,17 +251,54 @@ class HouseholdController extends Controller
             },
         ]);
 
+        $events = PopulationEvent::query()
+            ->where(static function ($query) use ($household): void {
+                $query
+                    ->where('household_id', $household->getKey())
+                    ->orWhere('from_household_id', $household->getKey())
+                    ->orWhere('to_household_id', $household->getKey());
+            })
+            ->with([
+                'resident:id,public_id,full_name',
+                'fromHousehold:id,public_id',
+                'toHousehold:id,public_id',
+                'recordedBy:id,username',
+            ])
+            ->orderByDesc('occurred_on')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (PopulationEvent $event): array => $this->presenter->presentPopulationEvent($event))
+            ->values()
+            ->all();
+
         $residents = $household->residents
             ->map(fn (Resident $resident): array => $this->presenter->presentResident($resident, $actor, forPengurus: true))
             ->values()
             ->all();
 
+        $activeResidentsCount = $household->residents
+            ->where('status', ResidentStatus::Aktif)
+            ->count();
+        $hasActiveHead = $household->residents
+            ->contains(static fn (Resident $resident): bool => $resident->status === ResidentStatus::Aktif
+                && $resident->family_relationship === FamilyRelationship::KepalaKeluarga);
+
+        $canTransferAccount = $actor->can('transferAccount', $household)
+            && $household->status === HouseholdStatus::Aktif
+            && $household->account !== null
+            && ! $household->account->isKetua()
+            && $hasActiveHead
+            && $activeResidentsCount >= 2;
+
         return Inertia::render('Pengurus/Kk/Show', [
             'household' => $this->presenter->presentDetail($household),
             'residents' => $residents,
+            'population_events' => $events,
             'can' => [
                 'update_household' => $actor->can('update', $household),
                 'create_resident' => $actor->can('create', [Resident::class, $household]),
+                'record_mutation' => $actor->can('mutate', $household),
+                'transfer_account' => $canTransferAccount,
                 'reveal_kk' => $actor->can('revealKkNumberAsPengurus', $household),
             ],
         ]);
