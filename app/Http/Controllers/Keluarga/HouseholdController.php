@@ -39,6 +39,7 @@ class HouseholdController extends Controller
         $household = Household::query()
             ->with([
                 'account:id,public_id,household_id,username,is_active',
+                'account.userRoles',
                 'residents' => static function ($query): void {
                     $query
                         ->orderByRaw("CASE WHEN family_relationship = 'kepala_keluarga' AND status = 'aktif' THEN 0 ELSE 1 END")

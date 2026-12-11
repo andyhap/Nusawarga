@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import {
     index as kkIndex,
     revealKk,
+    transferAccount,
     update as kkUpdate,
 } from '@/routes/pengurus/kk';
 import { store as residentStore } from '@/routes/pengurus/kk/residents';
@@ -20,7 +21,17 @@ const revealedNikMap = ref<Record<string, string>>({});
 const revealError = ref<string | null>(null);
 const showEditHousehold = ref(false);
 const showAddResident = ref(false);
+const showTransferAccount = ref(false);
 const timers: number[] = [];
+
+const transferForm = useForm({
+    old_head_reason: 'meninggal',
+    occurred_on: new Date().toISOString().slice(0, 10),
+    new_head_public_id: '',
+    whatsapp_number: props.household.whatsapp_number ?? '',
+    username: '',
+    note: '',
+});
 
 const householdForm = useForm({
     kk_number: '',
@@ -147,6 +158,19 @@ const submitCreateResident = () => {
     );
 };
 
+const submitTransferAccount = () => {
+    transferForm.post(
+        transferAccount({ household: props.household.public_id }).url,
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                showTransferAccount.value = false;
+                transferForm.reset('new_head_public_id', 'username', 'note');
+            },
+        },
+    );
+};
+
 onBeforeUnmount(() => {
     for (const timer of timers) {
         window.clearTimeout(timer);
@@ -188,6 +212,18 @@ onBeforeUnmount(() => {
                         showAddResident
                             ? 'Tutup Form Anggota'
                             : 'Tambah Anggota'
+                    }}
+                </Button>
+                <Button
+                    v-if="props.can.transfer_account"
+                    type="button"
+                    variant="outline"
+                    @click="showTransferAccount = !showTransferAccount"
+                >
+                    {{
+                        showTransferAccount
+                            ? 'Batal Alihkan Akun'
+                            : 'Alihkan Akun KK'
                     }}
                 </Button>
             </div>
@@ -326,6 +362,99 @@ onBeforeUnmount(() => {
             </div>
         </form>
 
+        <form
+            v-if="props.can.transfer_account && showTransferAccount"
+            class="flex flex-col gap-3 rounded-lg border p-4"
+            @submit.prevent="submitTransferAccount"
+        >
+            <h2 class="text-base font-semibold">Pengalihan Akun KK</h2>
+            <p
+                v-if="props.household.account?.has_pengurus_role"
+                class="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-800"
+            >
+                Perhatian: akun KK ini memegang peran pengurus. Peran pengurus
+                akan otomatis dicabut saat pengalihan akun.
+            </p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div class="flex flex-col gap-1">
+                    <Label for="transfer-reason">Alasan Kepala Lama</Label>
+                    <select
+                        id="transfer-reason"
+                        v-model="transferForm.old_head_reason"
+                        class="h-10 rounded-md border bg-background px-3 text-sm"
+                    >
+                        <option value="meninggal">Meninggal</option>
+                        <option value="pindah">Pindah</option>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <Label for="transfer-date">Tanggal Peristiwa</Label>
+                    <Input
+                        id="transfer-date"
+                        v-model="transferForm.occurred_on"
+                        type="date"
+                        required
+                    />
+                </div>
+                <div class="flex flex-col gap-1">
+                    <Label for="transfer-new-head">Kepala Keluarga Baru</Label>
+                    <select
+                        id="transfer-new-head"
+                        v-model="transferForm.new_head_public_id"
+                        class="h-10 rounded-md border bg-background px-3 text-sm"
+                        required
+                    >
+                        <option value="" disabled>Pilih anggota aktif</option>
+                        <option
+                            v-for="member in props.residents.filter(
+                                (r) =>
+                                    r.status === 'aktif' &&
+                                    r.family_relationship !== 'kepala_keluarga',
+                            )"
+                            :key="member.public_id"
+                            :value="member.public_id"
+                        >
+                            {{ member.full_name }} ({{
+                                member.family_relationship
+                            }})
+                        </option>
+                    </select>
+                    <p
+                        v-if="transferForm.errors.new_head_public_id"
+                        class="text-xs text-destructive"
+                    >
+                        {{ transferForm.errors.new_head_public_id }}
+                    </p>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <Label for="transfer-wa">Nomor WhatsApp Baru</Label>
+                    <Input
+                        id="transfer-wa"
+                        v-model="transferForm.whatsapp_number"
+                    />
+                </div>
+                <div class="flex flex-col gap-1">
+                    <Label for="transfer-username"
+                        >Username Baru (opsional)</Label
+                    >
+                    <Input
+                        id="transfer-username"
+                        v-model="transferForm.username"
+                        placeholder="Kosongkan bila tetap"
+                    />
+                </div>
+                <div class="flex flex-col gap-1">
+                    <Label for="transfer-note">Catatan</Label>
+                    <Input id="transfer-note" v-model="transferForm.note" />
+                </div>
+            </div>
+            <div>
+                <Button type="submit" :disabled="transferForm.processing"
+                    >Konfirmasi Alihkan Akun</Button
+                >
+            </div>
+        </form>
+
         <section class="flex flex-col gap-3">
             <h2 class="text-base font-semibold">
                 Anggota Keluarga ({{ props.residents.length }})
@@ -389,6 +518,42 @@ onBeforeUnmount(() => {
                             {{ resident.occupation }}
                         </p>
                     </div>
+                </article>
+            </div>
+        </section>
+        <section class="flex flex-col gap-3">
+            <h2 class="text-base font-semibold">
+                Riwayat Mutasi ({{ props.population_events.length }})
+            </h2>
+
+            <div
+                v-if="props.population_events.length === 0"
+                class="rounded-lg border p-4 text-sm text-muted-foreground"
+            >
+                Belum ada riwayat mutasi tercatat.
+            </div>
+
+            <div v-else class="flex flex-col gap-2">
+                <article
+                    v-for="event in props.population_events"
+                    :key="event.id"
+                    class="flex flex-col gap-1 rounded-lg border p-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+                >
+                    <div>
+                        <p class="font-medium">
+                            {{ event.type }} · {{ event.resident_name }}
+                        </p>
+                        <p
+                            v-if="event.note"
+                            class="text-xs text-muted-foreground"
+                        >
+                            {{ event.note }}
+                        </p>
+                    </div>
+                    <p class="text-xs text-muted-foreground">
+                        {{ event.occurred_on }} · oleh
+                        {{ event.recorded_by_username ?? '—' }}
+                    </p>
                 </article>
             </div>
         </section>

@@ -56,6 +56,16 @@ final class HouseholdPolicy extends HouseholdOwnedPolicy
         return $actor->isSekretaris();
     }
 
+    public function mutate(User $actor, Household $household): bool
+    {
+        return $actor->isSekretaris();
+    }
+
+    public function transferAccount(User $actor, Household $household): bool
+    {
+        return $actor->isSekretaris();
+    }
+
     public function revealKkNumber(User $actor, Household $household): Response
     {
         if ($actor->hasAnyRole([Role::Sekretaris, Role::Ketua])) {

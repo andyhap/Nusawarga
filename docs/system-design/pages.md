@@ -221,6 +221,7 @@ export interface ResidentItem {
   status_changed_on: string | null;
   can: {
     update: boolean;
+    mutate: boolean;
     reveal_nik: boolean;
   };
 }
@@ -245,6 +246,8 @@ export interface HouseholdDetail {
     public_id: string;
     username: string;
     is_active: boolean;
+    has_pengurus_role: boolean;
+    is_ketua: boolean;
   } | null;
 }
 
@@ -310,12 +313,28 @@ Aturan pencarian:
 Dapat diakses oleh Sekretaris (lihat & ubah) dan Ketua (lihat). Bendahara ditolak 403; warga ditolak 404.
 
 ```ts
+export interface PopulationEventItem {
+  id: number;
+  type: 'lahir' | 'meninggal' | 'pindah_masuk' | 'pindah_keluar' | 'pindah_kk' | 'ganti_kepala';
+  occurred_on: string;          // YYYY-MM-DD
+  resident_public_id: string;
+  resident_name: string;
+  from_household_public_id: string | null;
+  to_household_public_id: string | null;
+  note: string | null;
+  recorded_by_username: string | null;
+  created_at: string;           // ISO 8601 Asia/Makassar
+}
+
 export interface PengurusKkShowProps {
   household: HouseholdDetail;
   residents: ResidentItem[];
+  population_events: PopulationEventItem[];
   can: {
     update_household: boolean;  // PUT /pengurus/kk/{household}
     create_resident: boolean;   // POST /pengurus/kk/{household}/anggota
+    record_mutation: boolean;   // POST /pengurus/kk/{household}/mutasi & /pengurus/anggota/{resident}/mutasi
+    transfer_account: boolean;  // POST /pengurus/kk/{household}/alihkan-akun
     reveal_kk: boolean;         // POST /pengurus/kk/{household}/buka-kk
   };
 }
@@ -328,6 +347,9 @@ Aksi:
 | Ubah KK | `PUT /pengurus/kk/{household}` | S | Redirect ke `/pengurus/kk/{household}` + `flash.success` |
 | Tambah anggota | `POST /pengurus/kk/{household}/anggota` | S | Redirect ke `/pengurus/kk/{household}` + `flash.success` |
 | Ubah anggota | `PUT /pengurus/anggota/{resident}` | S | Redirect ke `/pengurus/kk/{household}` + `flash.success` |
+| Mutasi kelahiran / pindah masuk | `POST /pengurus/kk/{household}/mutasi` | S | Redirect ke `/pengurus/kk/{household}` + `flash.success`, tambah anggota aktif + catat `population_events` |
+| Mutasi kematian / pindah keluar / pindah KK / ganti kepala | `POST /pengurus/anggota/{resident}/mutasi` | S | Redirect ke KK terkait + `flash.success`, perbarui status/KK anggota tanpa hapus + catat `population_events` |
+| Pengalihan akun KK | `POST /pengurus/kk/{household}/alihkan-akun` | S | Transaksi tunggal: tandai kepala lama `meninggal`/`pindah`, angkat kepala baru, perbarui WA/username opsional, cabut peran pengurus selain Ketua (Ketua diblokir 422), reset sandi sementara + cabut semua sesi, audit `account.transferred`, redirect + `flash.secret` |
 | Buka No. KK lengkap | `POST /pengurus/kk/{household}/buka-kk` | S, K | JSON `{ value, expires_in_seconds: 30 }`, `Cache-Control: private, no-store`, audit `household.kk_number_revealed` |
 | Buka NIK lengkap | `POST /pengurus/anggota/{resident}/buka-nik` | S, K | JSON `{ value, expires_in_seconds: 30 }`, `Cache-Control: private, no-store`, audit `resident.nik_revealed` |
 

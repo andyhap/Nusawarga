@@ -20,6 +20,11 @@ final class ResidentPolicy extends HouseholdOwnedPolicy
         return $actor->isSekretaris();
     }
 
+    public function mutate(User $actor, Resident $resident): bool
+    {
+        return $actor->isSekretaris();
+    }
+
     public function revealOwnNik(User $actor, Resident $resident): Response
     {
         return $this->allowOwnOnlyOrNotFound($actor, $resident);

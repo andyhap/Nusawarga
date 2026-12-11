@@ -46,6 +46,7 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Collection<int, Resident> $residents
+ * @property-read Collection<int, PopulationEvent> $populationEvents
  * @property-read Resident|null $headOfFamily
  * @property-read User|null $account
  */
@@ -135,6 +136,14 @@ class Household extends Model implements HasSensitiveAuditFields, HouseholdOwned
     public function residents(): HasMany
     {
         return $this->hasMany(Resident::class, 'household_id');
+    }
+
+    /**
+     * @return HasMany<PopulationEvent, $this>
+     */
+    public function populationEvents(): HasMany
+    {
+        return $this->hasMany(PopulationEvent::class, 'household_id');
     }
 
     /**

@@ -30,6 +30,26 @@ export type FamilyRelationship =
     | 'famili_lain'
     | 'lainnya';
 export type ResidentStatus = 'aktif' | 'pindah' | 'meninggal';
+export type PopulationEventType =
+    | 'lahir'
+    | 'meninggal'
+    | 'pindah_masuk'
+    | 'pindah_keluar'
+    | 'pindah_kk'
+    | 'ganti_kepala';
+
+export interface PopulationEventItem {
+    id: number;
+    type: PopulationEventType;
+    occurred_on: string;
+    resident_public_id: string;
+    resident_name: string;
+    from_household_public_id: string | null;
+    to_household_public_id: string | null;
+    note: string | null;
+    recorded_by_username: string | null;
+    created_at: string;
+}
 
 export interface ResidentItem {
     public_id: string;
@@ -51,6 +71,7 @@ export interface ResidentItem {
     status_changed_on: string | null;
     can: {
         update: boolean;
+        mutate: boolean;
         reveal_nik: boolean;
     };
 }
@@ -75,6 +96,8 @@ export interface HouseholdDetail {
         public_id: string;
         username: string;
         is_active: boolean;
+        has_pengurus_role: boolean;
+        is_ketua: boolean;
     } | null;
 }
 
@@ -121,9 +144,12 @@ export interface PengurusKkIndexProps {
 export interface PengurusKkShowProps {
     household: HouseholdDetail;
     residents: ResidentItem[];
+    population_events: PopulationEventItem[];
     can: {
         update_household: boolean;
         create_resident: boolean;
+        record_mutation: boolean;
+        transfer_account: boolean;
         reveal_kk: boolean;
     };
 }

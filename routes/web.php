@@ -7,6 +7,7 @@ use App\Http\Controllers\Keluarga\HouseholdController as KeluargaHouseholdContro
 use App\Http\Controllers\Pengurus\AccountController;
 use App\Http\Controllers\Pengurus\AuditLogController;
 use App\Http\Controllers\Pengurus\HouseholdController as PengurusHouseholdController;
+use App\Http\Controllers\Pengurus\PopulationEventController as PengurusPopulationEventController;
 use App\Http\Controllers\Pengurus\ResidentController as PengurusResidentController;
 use App\Http\Controllers\Pengurus\RoleController;
 use Illuminate\Support\Facades\Route;
@@ -60,12 +61,21 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::post('/{household}/anggota', [PengurusResidentController::class, 'store'])
             ->whereUlid('household')
             ->name('residents.store');
+        Route::post('/{household}/mutasi', [PengurusPopulationEventController::class, 'storeForHousehold'])
+            ->whereUlid('household')
+            ->name('mutations.store');
+        Route::post('/{household}/alihkan-akun', [PengurusPopulationEventController::class, 'transferAccount'])
+            ->whereUlid('household')
+            ->name('transfer-account');
     });
 
     Route::prefix('/pengurus/anggota')->name('pengurus.residents.')->group(function (): void {
         Route::put('/{resident}', [PengurusResidentController::class, 'update'])
             ->whereUlid('resident')
             ->name('update');
+        Route::post('/{resident}/mutasi', [PengurusPopulationEventController::class, 'storeForResident'])
+            ->whereUlid('resident')
+            ->name('mutations.store');
         Route::post('/{resident}/buka-nik', [PengurusResidentController::class, 'revealNik'])
             ->whereUlid('resident')
             ->name('reveal-nik');
