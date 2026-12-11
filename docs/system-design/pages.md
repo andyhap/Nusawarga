@@ -563,6 +563,152 @@ Aksi:
 
 Pengajuan milik KK lain → 404.
 
+### 4.2b `Pengurus/JenisSurat/Index` — `GET /pengurus/jenis-surat` (FE-DOK-06, FE-DOK-08)
+
+Hanya dapat diakses oleh Sekretaris dan Ketua RT (W/B ditolak HTTP 403). Menggabungkan daftar jenis surat dengan pengaturan format nomor surat, identitas kop RT, dan `pickup_instructions` (`app_settings`).
+
+```ts
+export type AttachmentPolicy = 'none' | 'optional' | 'required';
+
+export interface DocumentTypeListItem {
+  public_id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  attachment_policy: AttachmentPolicy;
+  is_active: boolean;
+  fields_count: number;
+  current_template_version: number | null;
+  updated_at: string | null; // ISO 8601 Asia/Makassar
+  can: {
+    update: boolean;         // PUT /pengurus/jenis-surat/{jenis}
+    toggle_status: boolean;  // PATCH /pengurus/jenis-surat/{jenis}/status
+  };
+}
+
+export interface DocumentSettings {
+  letter_number_format: string;
+  rt_name: string;
+  rw_name: string;
+  kelurahan_name: string;
+  kecamatan_name: string;
+  kabupaten_name: string;
+  letterhead_address: string;
+  pickup_instructions: string;
+}
+
+export interface PengurusJenisSuratIndexProps {
+  document_types: Paginated<DocumentTypeListItem>;
+  filters: {
+    q: string;
+    status: 'semua' | 'aktif' | 'nonaktif';
+  };
+  settings: DocumentSettings;
+  letter_number_preview: string;
+  letter_number_tokens: { token: string; description: string; example: string }[];
+  attachment_policies: AttachmentPolicy[];
+  can: {
+    create: boolean;          // POST /pengurus/jenis-surat
+    update_settings: boolean; // PUT /pengurus/jenis-surat/pengaturan
+  };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Tambah jenis surat | `POST /pengurus/jenis-surat` | `code`, `name`, `description?`, `attachment_policy`, `is_active?` | Membuat jenis surat + templat awal versi 1, audit `document_type.created`, redirect ke `/pengurus/jenis-surat/{jenis}` + `flash.success` |
+| Aktif/nonaktif jenis surat | `PATCH /pengurus/jenis-surat/{jenis}/status` | `is_active: boolean` | Audit `document_type.status_updated`, redirect kembali + `flash.success` |
+| Simpan pengaturan surat & kop RT | `PUT /pengurus/jenis-surat/pengaturan` | `letter_number_format`, `rt_name`, `rw_name`, `kelurahan_name`, `kecamatan_name`, `kabupaten_name`, `letterhead_address`, `pickup_instructions` | Validasi token `{seq}`/`{seq:N}`/`{kode}`/`{bulan_romawi}`/`{tahun}` (tolak token tak dikenal), simpan ke `app_settings`, audit `settings.document_updated`, redirect ke `/pengurus/jenis-surat` + `flash.success` |
+
+Query parameter `GET /pengurus/jenis-surat`: `q`, `status` (`semua` | `aktif` | `nonaktif`), `page`, `per_page` (default 20, maks. 100).
+
+### 4.2c `Pengurus/JenisSurat/Edit` — `GET /pengurus/jenis-surat/{jenis}` (FE-DOK-07)
+
+Hanya dapat diakses oleh Sekretaris dan Ketua RT (W/B ditolak HTTP 403).
+
+```ts
+export type DocumentFieldInputType = 'text' | 'textarea' | 'date' | 'number' | 'select';
+
+export interface DocumentTypeFieldItem {
+  id: number;
+  key: string;             // ^[a-z][a-z0-9_]*$
+  label: string;
+  input_type: DocumentFieldInputType;
+  options: string[] | null;
+  is_required: boolean;
+  max_length: number | null;
+  sort_order: number;
+}
+
+export interface DocumentTemplateItem {
+  id: number;
+  version: number;
+  body_html: string;       // sudah disanitasi HTMLPurifier
+  field_snapshot?: Array<{
+    key: string;
+    label: string;
+    input_type: DocumentFieldInputType;
+    options: string[] | null;
+    is_required: boolean;
+    max_length: number | null;
+    sort_order: number;
+  }>;
+  created_by_label: string;
+  created_at: string;      // ISO 8601 Asia/Makassar
+  is_current?: boolean;
+}
+
+export interface PengurusJenisSuratEditProps {
+  document_type: {
+    public_id: string;
+    code: string;
+    name: string;
+    description: string | null;
+    attachment_policy: AttachmentPolicy;
+    is_active: boolean;
+    current_template_version: number | null;
+    updated_at: string | null;
+  };
+  fields: DocumentTypeFieldItem[];
+  current_template: DocumentTemplateItem | null;
+  template_versions: DocumentTemplateItem[];
+  preview_html: string;        // hasil render contoh (HTMLPurifier + escape nilai placeholder)
+  preview_letter_number: string;
+  letterhead: {
+    rt_name: string;
+    rw_name: string;
+    kelurahan_name: string;
+    kecamatan_name: string;
+    kabupaten_name: string;
+    letterhead_address: string;
+  };
+  placeholders: {
+    group: 'pemohon' | 'kk' | 'pengajuan' | 'meta';
+    key: string;
+    token: string;             // mis. '{{nama}}', '{{field.nama_usaha}}'
+    label: string;
+  }[];
+  input_types: DocumentFieldInputType[];
+  attachment_policies: AttachmentPolicy[];
+  upload_rules: UploadRules;   // { max_files: 3, max_kb: 2048, mimes: ['jpg','jpeg','png','pdf'] }
+  can: {
+    update: boolean;           // PUT /pengurus/jenis-surat/{jenis}
+    manage_fields: boolean;    // PUT /pengurus/jenis-surat/{jenis}/field
+    save_template: boolean;    // POST /pengurus/jenis-surat/{jenis}/templat
+  };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Ubah info & lampiran | `PUT /pengurus/jenis-surat/{jenis}` | `code`, `name`, `description?`, `attachment_policy`, `is_active` | Audit `document_type.updated`, redirect ke halaman ini + `flash.success` |
+| Simpan daftar field tambahan | `PUT /pengurus/jenis-surat/{jenis}/field` | `fields: [{ key, label, input_type, options?, is_required, max_length?, sort_order? }]` | Menolak penghapusan field yang masih direferensikan templat aktif (422), audit `document_type.fields_updated`, redirect ke halaman ini + `flash.success` |
+| Simpan versi baru templat | `POST /pengurus/jenis-surat/{jenis}/templat` | `body_html` | Sanitasi HTMLPurifier (allowlist `security.md` §4), tolak placeholder tak dikenal (422), buat baris `document_templates` baru (`version + 1`, immutable, `field_snapshot`), perbarui `current_template_id`, audit `document_template.created`, redirect ke halaman ini + `flash.success` |
+
 ### 4.3 `Error` — semua route (FE-ERR-01)
 
 Props: `{ status: 403 | 404 | 500 | 503 }`. Hanya dirender saat `APP_DEBUG=false`; saat debug, Laravel menampilkan halaman error bawaan. Status 419 (halaman kedaluwarsa) tidak memakai halaman ini, tetapi redirect kembali dengan `flash.toast = { type: 'error', message }`. Permintaan JSON tidak terpengaruh. Dijaga oleh `tests/Feature/ErrorPageTest.php`.
@@ -590,8 +736,8 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Dokumen/Show` | `/surat/{pengajuan}` | FE-DOK-03 | BE-21, BE-22 | draf |
 | `Pengurus/Dokumen/Index` | `/pengurus/surat` | FE-DOK-04 | BE-21 | belum |
 | `Pengurus/Dokumen/Show` | `/pengurus/surat/{pengajuan}` | FE-DOK-05 | BE-21, BE-22, BE-23 | belum |
-| `Pengurus/JenisSurat/Index` | `/pengurus/jenis-surat` | FE-DOK-06, 08 | BE-20 | belum |
-| `Pengurus/JenisSurat/Edit` | `/pengurus/jenis-surat/{jenis}` | FE-DOK-07 | BE-20 | belum |
+| `Pengurus/JenisSurat/Index` | `/pengurus/jenis-surat` | FE-DOK-06, 08 | BE-20 | final |
+| `Pengurus/JenisSurat/Edit` | `/pengurus/jenis-surat/{jenis}` | FE-DOK-07 | BE-20 | final |
 | `Pengurus/WhatsApp/Index` | `/pengurus/whatsapp` | FE-DOK-09 | BE-23 | belum |
 | `Iuran/Index` | `/iuran` | FE-IUR-01 | BE-32 | belum |
 | `Pengurus/Iuran/Pembayaran` | `/pengurus/iuran/pembayaran` | FE-IUR-02 | BE-31 | belum |

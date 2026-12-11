@@ -2,6 +2,7 @@
 
 namespace App\Domain\Akun\Services;
 
+use App\Domain\Dokumen\Models\DocumentType;
 use App\Domain\Shared\Audit\AuditLog;
 use App\Domain\Warga\Models\DataChangeRequest;
 use App\Domain\Warga\Models\Household;
@@ -33,6 +34,10 @@ final class NavigationBuilder
 
         if ($user->can('import-residents')) {
             $items[] = 'warga.impor';
+        }
+
+        if ($user->can('viewAny', DocumentType::class)) {
+            $items[] = 'surat.jenis';
         }
 
         if ($user->can('viewAny', User::class)) {
