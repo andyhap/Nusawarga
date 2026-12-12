@@ -413,16 +413,32 @@ export interface PopulationEventItem {
   created_at: string;           // ISO 8601 Asia/Makassar
 }
 
+export interface HouseholdDuesArrearsByType {
+  dues_type_public_id: string;
+  dues_type_name: string;
+  unpaid_months: string[];
+  unpaid_count: number;
+  arrears_amount: number;
+}
+
 export interface PengurusKkShowProps {
   household: HouseholdDetail;
   residents: ResidentItem[];
   population_events: PopulationEventItem[];
+  dues_summary: {
+    billing_start_month: string;   // 'YYYY-MM'
+    as_of_month: string;           // 'YYYY-MM'
+    total_arrears_months: number;
+    total_arrears_amount: number;
+    by_type: HouseholdDuesArrearsByType[];
+  };
   can: {
-    update_household: boolean;  // PUT /pengurus/kk/{household}
-    create_resident: boolean;   // POST /pengurus/kk/{household}/anggota
-    record_mutation: boolean;   // POST /pengurus/kk/{household}/mutasi & /pengurus/anggota/{resident}/mutasi
-    transfer_account: boolean;  // POST /pengurus/kk/{household}/alihkan-akun
-    reveal_kk: boolean;         // POST /pengurus/kk/{household}/buka-kk
+    update_household: boolean;     // PUT /pengurus/kk/{household}
+    create_resident: boolean;      // POST /pengurus/kk/{household}/anggota
+    record_mutation: boolean;      // POST /pengurus/kk/{household}/mutasi & /pengurus/anggota/{resident}/mutasi
+    transfer_account: boolean;     // POST /pengurus/kk/{household}/alihkan-akun
+    reveal_kk: boolean;            // POST /pengurus/kk/{household}/buka-kk
+    update_billing_start: boolean; // PUT /pengurus/kk/{household}/mulai-tagihan (khusus Bendahara)
   };
 }
 ```
@@ -439,6 +455,7 @@ Aksi:
 | Pengalihan akun KK | `POST /pengurus/kk/{household}/alihkan-akun` | S | Transaksi tunggal: tandai kepala lama `meninggal`/`pindah`, angkat kepala baru, perbarui WA/username opsional, cabut peran pengurus selain Ketua (Ketua diblokir 422), reset sandi sementara + cabut semua sesi, audit `account.transferred`, redirect + `flash.secret` |
 | Buka No. KK lengkap | `POST /pengurus/kk/{household}/buka-kk` | S, K | JSON `{ value, expires_in_seconds: 30 }`, `Cache-Control: private, no-store`, audit `household.kk_number_revealed` |
 | Buka NIK lengkap | `POST /pengurus/anggota/{resident}/buka-nik` | S, K | JSON `{ value, expires_in_seconds: 30 }`, `Cache-Control: private, no-store`, audit `resident.nik_revealed` |
+| Atur bulan mulai tagihan | `PUT /pengurus/kk/{household}/mulai-tagihan` | B | Body `{ billing_start_month: 'YYYY-MM' }`. Ditolak `422` bila memajukan melewati pembayaran aktif yang sudah tercatat. Audit `household.billing_start_updated`, redirect kembali + `flash.success` |
 
 ### 4.1g `Pengurus/Perubahan/Index` — `GET /pengurus/perubahan` (FE-WRG-06)
 
@@ -1608,6 +1625,103 @@ Aksi:
 | Catat pembayaran / keringanan | `POST /pengurus/iuran/pembayaran` | `{ household_public_id, paid_on, method, kind, note?, items: [{ dues_type_public_id, period_month }] }` | Khusus Bendahara (`403` untuk peran lain). Satu transaksi membuat `dues_payment_batches`, satu baris `dues_payments` per `(jenis, bulan)` dengan snapshot tarif berlaku (atau `amount = 0` + `note` wajib untuk `keringanan`), dan satu `cash_entries` (`source = iuran`) per jenis dalam batch (tanpa entri kas untuk `keringanan`). Menolak pembayaran ganda (menyebut bulan, seluruh transaksi batal), KK nonaktif, bulan `< billing_start_month`, bulan tanpa tarif disetujui, atau `paid_on` pada bulan terkunci (`errors.paid_on`). Audit `dues_payment.recorded` / `dues_payment.relief_recorded` (menandai `is_self_household`). |
 | Batalkan (void) pembayaran | `POST /pengurus/iuran/pembayaran/{duesPayment}/batal` | `{ void_reason, replacement?: { paid_on, method, kind, note?, dues_type_public_id?, period_month? } }` | Khusus Bendahara. Hanya status `aktif` (`422` bila sudah dibatalkan). Mengubah status ke `dibatalkan` tanpa menghapus entri asli; bila `kind = bayar`, otomatis membuat `cash_entries` `source = pembalik`, arah `keluar`, nominal sama, bertanggal hari ini (`Asia/Makassar`). Bila `replacement` diisi, langsung mencatat entri pengganti dalam transaksi sama dengan `replaces_payment_id` menunjuk ke entri yang di-void. Audit `dues_payment.voided`. |
 
+### 4.2zb `Iuran/Index` — `GET /iuran` (FE-IUR-01, BE-32)
+
+Akses: semua akun login yang sudah melewati ganti sandi. Hanya menampilkan status iuran dan tunggakan untuk **KK milik akun yang sedang login** (tanpa data KK lain). Query: `?year=YYYY`.
+
+```ts
+// resources/js/types/pages/Keuangan.ts
+export type ResidentDuesMonthStatus = 'belum' | 'lunas' | 'keringanan' | 'tidak_ditagih';
+
+export interface ResidentDuesMonthItem {
+  period_month: string;            // 'YYYY-MM'
+  status: ResidentDuesMonthStatus; // 'tidak_ditagih' untuk bulan sebelum billing_start_month
+  amount: number | null;           // snapshot bayar/0 keringanan/tarif berlaku bulan tsb
+  paid_on: string | null;          // 'YYYY-MM-DD' bila lunas/keringanan
+}
+
+export interface ResidentDuesTypeCard {
+  public_id: string;
+  name: string;
+  description: string | null;
+  current_rate_amount: number | null;
+  arrears_months_count: number;
+  arrears_amount: number;
+  months: ResidentDuesMonthItem[]; // selalu 12 bulan untuk tahun terpilih
+}
+
+export interface IuranIndexProps {
+  household: {
+    public_id: string;
+    head_name: string;
+    address: string;
+    billing_start_month: string;   // 'YYYY-MM'
+  } | null;
+  year: number;
+  available_years: number[];
+  current_month: string;           // 'YYYY-MM' (Asia/Makassar)
+  summary: {
+    total_arrears_months: number;
+    total_arrears_amount: number;
+    is_up_to_date: boolean;
+  };
+  dues_types: ResidentDuesTypeCard[];
+}
+```
+
+### 4.2zc `Pengurus/Iuran/Tunggakan` — `GET /pengurus/iuran/tunggakan` (FE-IUR-03, FE-IUR-05, BE-32)
+
+Akses: hanya **Bendahara dan Ketua** (`DuesPaymentPolicy::viewAny`). Warga dan Sekretaris ditolak `403`. Seluruh angka tunggakan dihitung di server oleh `ArrearsCalculator` memakai `generate_series` dan tarif yang berlaku pada masing-masing bulan. Query: `?dues_type=<public_id>&status=semua|menunggak|lunas&q=<nama/alamat>`.
+
+```ts
+// resources/js/types/pages/Keuangan.ts
+export interface ArrearsByTypeItem {
+  dues_type_public_id: string;
+  dues_type_name: string;
+  unpaid_months: string[];         // daftar 'YYYY-MM'
+  unpaid_count: number;
+  arrears_amount: number;
+}
+
+export interface HouseholdArrearsRow {
+  household_public_id: string;
+  head_name: string;
+  address: string;
+  billing_start_month: string;     // 'YYYY-MM'
+  total_arrears_months: number;
+  total_arrears_amount: number;
+  has_self_recorded_payment: boolean;
+  by_type: ArrearsByTypeItem[];
+  can: {
+    record_payment: boolean;       // tautan ke /pengurus/iuran/pembayaran?household=...
+    update_billing_start: boolean; // PUT /pengurus/kk/{household}/mulai-tagihan (khusus Bendahara)
+  };
+}
+
+export interface PengurusIuranTunggakanProps {
+  summary: {
+    total_households: number;
+    households_with_arrears: number;
+    households_up_to_date: number;
+    total_arrears_amount: number;
+    total_arrears_months: number;
+    as_of_month: string;           // 'YYYY-MM' (Asia/Makassar)
+  };
+  rows: Paginated<HouseholdArrearsRow>;
+  dues_types: DuesTypeOption[];
+  filters: {
+    dues_type: string;
+    status: 'semua' | 'menunggak' | 'lunas';
+    q: string;
+  };
+  can: {
+    record_payment: boolean;
+  };
+}
+```
+
+Aksi terkait: `PUT /pengurus/kk/{household}/mulai-tagihan` (khusus Bendahara) dengan body `{ billing_start_month: 'YYYY-MM' }` untuk memundurkan atau menyesuaikan awal penagihan KK (juga tersedia pada `Pengurus/Kk/Show` bila `can.update_billing_start === true`).
+
 ### 4.3 `Error` — semua route (FE-ERR-01)
 
 Props: `{ status: 403 | 404 | 500 | 503 }`. Hanya dirender saat `APP_DEBUG=false`; saat debug, Laravel menampilkan halaman error bawaan. Status 419 (halaman kedaluwarsa) tidak memakai halaman ini, tetapi redirect kembali dengan `flash.toast = { type: 'error', message }`. Permintaan JSON tidak terpengaruh. Dijaga oleh `tests/Feature/ErrorPageTest.php`.
@@ -1638,9 +1752,9 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Pengurus/JenisSurat/Index` | `/pengurus/jenis-surat` | FE-DOK-06, 08 | BE-20 | final |
 | `Pengurus/JenisSurat/Edit` | `/pengurus/jenis-surat/{jenis}` | FE-DOK-07 | BE-20 | final |
 | `Pengurus/WhatsApp/Index` | `/pengurus/whatsapp` | FE-DOK-09 | BE-23 | final |
-| `Iuran/Index` | `/iuran` | FE-IUR-01 | BE-32 | belum |
+| `Iuran/Index` | `/iuran` | FE-IUR-01 | BE-32 | final |
 | `Pengurus/Iuran/Pembayaran` | `/pengurus/iuran/pembayaran` | FE-IUR-02 | BE-31 | final |
-| `Pengurus/Iuran/Tunggakan` | `/pengurus/iuran/tunggakan` | FE-IUR-03 | BE-32 | belum |
+| `Pengurus/Iuran/Tunggakan` | `/pengurus/iuran/tunggakan` | FE-IUR-03 | BE-32 | final |
 | `Pengurus/Iuran/Jenis` | `/pengurus/iuran/jenis` | FE-IUR-04 | BE-30 | final |
 | `Pengurus/Kas/Index` | `/pengurus/kas` | FE-KAS-01 | BE-33 | belum |
 | `Pengurus/LaporanKas/Index` | `/pengurus/laporan-kas` | FE-KAS-02 | BE-33 | belum |

@@ -11,10 +11,12 @@ use App\Http\Controllers\Informasi\EventController as ResidentEventController;
 use App\Http\Controllers\Informasi\EventRsvpController;
 use App\Http\Controllers\Informasi\HomeController;
 use App\Http\Controllers\Informasi\StatisticsController;
+use App\Http\Controllers\Iuran\ResidentDuesController;
 use App\Http\Controllers\Keluarga\DataChangeRequestController as KeluargaDataChangeRequestController;
 use App\Http\Controllers\Keluarga\HouseholdController as KeluargaHouseholdController;
 use App\Http\Controllers\Pengurus\AccountController;
 use App\Http\Controllers\Pengurus\AnnouncementController as PengurusAnnouncementController;
+use App\Http\Controllers\Pengurus\ArrearsController;
 use App\Http\Controllers\Pengurus\AuditLogController;
 use App\Http\Controllers\Pengurus\BansosEligibilityController;
 use App\Http\Controllers\Pengurus\BansosProgramController;
@@ -28,6 +30,7 @@ use App\Http\Controllers\Pengurus\DuesRateController;
 use App\Http\Controllers\Pengurus\DuesTypeController;
 use App\Http\Controllers\Pengurus\EmergencyContactController as PengurusEmergencyContactController;
 use App\Http\Controllers\Pengurus\EventController as PengurusEventController;
+use App\Http\Controllers\Pengurus\HouseholdBillingStartController;
 use App\Http\Controllers\Pengurus\HouseholdController as PengurusHouseholdController;
 use App\Http\Controllers\Pengurus\PopulationEventController as PengurusPopulationEventController;
 use App\Http\Controllers\Pengurus\ResidentController as PengurusResidentController;
@@ -72,6 +75,7 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
 
     Route::get('/kontak-darurat', [ResidentEmergencyContactController::class, 'index'])->name('kontak-darurat.index');
     Route::get('/statistik', [StatisticsController::class, 'index'])->name('statistik.index');
+    Route::get('/iuran', [ResidentDuesController::class, 'index'])->name('iuran.index');
 
     Route::prefix('/notifikasi')->name('notifications.')->group(function (): void {
         Route::get('/', [NotificationController::class, 'index'])->name('index');
@@ -117,6 +121,9 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::post('/{household}/alihkan-akun', [PengurusPopulationEventController::class, 'transferAccount'])
             ->whereUlid('household')
             ->name('transfer-account');
+        Route::put('/{household}/mulai-tagihan', [HouseholdBillingStartController::class, 'update'])
+            ->whereUlid('household')
+            ->name('billing-start.update');
     });
 
     Route::prefix('/pengurus/anggota')->name('pengurus.residents.')->group(function (): void {
@@ -323,5 +330,7 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::post('/pembayaran/{duesPayment}/batal', [DuesPaymentController::class, 'void'])
             ->whereUlid('duesPayment')
             ->name('pembayaran.void');
+
+        Route::get('/tunggakan', [ArrearsController::class, 'index'])->name('tunggakan.index');
     });
 });
