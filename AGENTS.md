@@ -118,7 +118,7 @@ Valid since `BE-03`. Update this list when they change.
 | Frontend lint/format | `bun run check` (check), `bun run check:fix` (fix). Markdown is excluded from this formatter |
 | Frontend type check and build | `bun run types:check`, `bun run build` |
 | Regenerate route helpers | `php artisan wayfinder:generate --with-form` (also runs during the Vite build) |
-| Local stack | `docker compose up -d` (needs `.env` with `DB_SUPERUSER_PASSWORD`); migrate with `docker compose exec app php artisan migrate --database=pgsql_migrate`; rebuild after code changes with `docker compose up -d --build`. Not usable on this workstation (no Docker) |
+| Local stack | `docker compose up -d` (needs `.env` with `DB_SUPERUSER_PASSWORD`); migrate with `docker compose exec app php artisan migrate --database=pgsql_migrate`; rebuild after code changes with `docker compose up -d --build`. On this workstation Docker is rootless: set `APP_PORT` (and `FORWARD_DB_PORT` if 5432 is taken) to a port ≥ 1024, and run the stack from a separate checkout so the dev-server `.env` is not overwritten |
 
 ### 7.5 Definition of done
 
