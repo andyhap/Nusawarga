@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 2 — Minggu 10–12 |
 | Bergantung pada | [BE-05](BE-05-private-file-store.md) |
 | Mencakup | FR-SEC-02, FR-SEC-03 |
