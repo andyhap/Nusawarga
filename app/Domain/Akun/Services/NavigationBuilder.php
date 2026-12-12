@@ -6,6 +6,7 @@ use App\Domain\Bansos\Models\BansosProgram;
 use App\Domain\Dokumen\Models\DocumentRequest;
 use App\Domain\Dokumen\Models\DocumentType;
 use App\Domain\Informasi\Models\Announcement;
+use App\Domain\Inventaris\Models\InventoryItem;
 use App\Domain\Keuangan\Models\CashEntry;
 use App\Domain\Keuangan\Models\CashReport;
 use App\Domain\Keuangan\Models\DuesPayment;
@@ -84,6 +85,10 @@ final class NavigationBuilder
 
         if ($user->can('viewAnyPengurus', Complaint::class)) {
             $items[] = 'pengaduan.antrian';
+        }
+
+        if ($user->can('manage', InventoryItem::class)) {
+            $items[] = 'inventaris.kelola';
         }
 
         if ($user->can('viewAny', User::class)) {

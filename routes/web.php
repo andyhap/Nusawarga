@@ -11,6 +11,8 @@ use App\Http\Controllers\Informasi\EventController as ResidentEventController;
 use App\Http\Controllers\Informasi\EventRsvpController;
 use App\Http\Controllers\Informasi\HomeController;
 use App\Http\Controllers\Informasi\StatisticsController;
+use App\Http\Controllers\Inventaris\InventoryController as ResidentInventoryController;
+use App\Http\Controllers\Inventaris\InventoryLoanController as ResidentInventoryLoanController;
 use App\Http\Controllers\Iuran\ResidentDuesController;
 use App\Http\Controllers\Keluarga\DataChangeRequestController as KeluargaDataChangeRequestController;
 use App\Http\Controllers\Keluarga\HouseholdController as KeluargaHouseholdController;
@@ -37,6 +39,8 @@ use App\Http\Controllers\Pengurus\EmergencyContactController as PengurusEmergenc
 use App\Http\Controllers\Pengurus\EventController as PengurusEventController;
 use App\Http\Controllers\Pengurus\HouseholdBillingStartController;
 use App\Http\Controllers\Pengurus\HouseholdController as PengurusHouseholdController;
+use App\Http\Controllers\Pengurus\InventoryController as PengurusInventoryController;
+use App\Http\Controllers\Pengurus\InventoryLoanController as PengurusInventoryLoanController;
 use App\Http\Controllers\Pengurus\PopulationEventController as PengurusPopulationEventController;
 use App\Http\Controllers\Pengurus\ResidentController as PengurusResidentController;
 use App\Http\Controllers\Pengurus\ResidentImportController;
@@ -377,5 +381,45 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::post('/{complaint}/publik', [PengurusComplaintController::class, 'togglePublic'])
             ->whereUlid('complaint')
             ->name('public');
+    });
+
+    Route::prefix('/inventaris')->name('inventaris.')->group(function (): void {
+        Route::get('/', [ResidentInventoryController::class, 'index'])->name('index');
+        Route::get('/{inventoryItem}', [ResidentInventoryController::class, 'show'])
+            ->whereUlid('inventoryItem')
+            ->name('show');
+    });
+
+    Route::prefix('/peminjaman')->name('peminjaman.')->group(function (): void {
+        Route::post('/', [ResidentInventoryLoanController::class, 'store'])->name('store');
+        Route::post('/{inventoryLoan}/batal', [ResidentInventoryLoanController::class, 'cancel'])
+            ->whereUlid('inventoryLoan')
+            ->name('cancel');
+    });
+
+    Route::prefix('/pengurus/inventaris')->name('pengurus.inventaris.')->group(function (): void {
+        Route::get('/', [PengurusInventoryController::class, 'index'])->name('index');
+        Route::post('/', [PengurusInventoryController::class, 'store'])->name('store');
+        Route::put('/{inventoryItem}', [PengurusInventoryController::class, 'update'])
+            ->whereUlid('inventoryItem')
+            ->name('update');
+    });
+
+    Route::prefix('/pengurus/peminjaman')->name('pengurus.peminjaman.')->group(function (): void {
+        Route::post('/{inventoryLoan}/setujui', [PengurusInventoryLoanController::class, 'approve'])
+            ->whereUlid('inventoryLoan')
+            ->name('approve');
+        Route::post('/{inventoryLoan}/tolak', [PengurusInventoryLoanController::class, 'reject'])
+            ->whereUlid('inventoryLoan')
+            ->name('reject');
+        Route::post('/{inventoryLoan}/batal', [PengurusInventoryLoanController::class, 'cancel'])
+            ->whereUlid('inventoryLoan')
+            ->name('cancel');
+        Route::post('/{inventoryLoan}/dipinjam', [PengurusInventoryLoanController::class, 'markBorrowed'])
+            ->whereUlid('inventoryLoan')
+            ->name('borrowed');
+        Route::post('/{inventoryLoan}/dikembalikan', [PengurusInventoryLoanController::class, 'markReturned'])
+            ->whereUlid('inventoryLoan')
+            ->name('returned');
     });
 });

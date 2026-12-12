@@ -2,13 +2,13 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-12 — BE-33 selesai (PR #23), BE-50 siap review.
+Terakhir diperbarui: 2026-12-12 — BE-50 selesai (PR #24), BE-51 siap review.
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 4 | 0 | 1 | 22 | 2 |
+| 3 | 0 | 1 | 23 | 2 |
 
 ## Sedang dikerjakan
 
@@ -20,15 +20,15 @@ Terakhir diperbarui: 2026-12-12 — BE-33 selesai (PR #23), BE-50 siap review.
 
 Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 
-1. [BE-51](BE-51-inventory.md)
-2. [BE-52](BE-52-event-documentation.md)
-3. [BE-53](BE-53-dashboard.md)
+1. [BE-52](BE-52-event-documentation.md)
+2. [BE-53](BE-53-dashboard.md)
+3. [BE-54](BE-54-encryption-finalize.md)
 
 ## Menunggu review
 
 | Tiket | Selesai dikerjakan | Yang perlu dicek |
 |---|---|---|
-| [BE-50](BE-50-complaints.md) | 2026-12-12 | Tabel `complaints`, `complaint_photos`, `complaint_updates`, unggah maks 3 foto privat (`/files/pengaduan/{publicId}`), alur status + tanggapan wajib + foto penyelesaian opsional, toggle publik tanpa identitas pelapor di props warga, notifikasi in-app `ComplaintUpdated` tanpa WA, menu `pengaduan.antrian`, kontrak 3 halaman di `pages.md` |
+| [BE-51](BE-51-inventory.md) | 2026-12-12 | Tabel `inventory_items` & `inventory_loans`, cek bentrok `FOR UPDATE` saat pengajuan & persetujuan, alur status lengkap (`diajukan` → `disetujui`/`ditolak` → `dipinjam` → `dikembalikan`, batal oleh warga/pengurus, opsi update kondisi barang saat kembali), notifikasi in-app `LoanDecided` tanpa WA, menu `inventaris.kelola` + badge `counts.peminjaman_menunggu`, kontrak 3 halaman di `pages.md` |
 
 ## Selesai
 
@@ -56,6 +56,7 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 | [BE-31](BE-31-dues-payments.md) | 2026-12-12 | Pencatatan pembayaran multi-bulan/jenis, keringanan Rp 0 tanpa kas, void + entri kas pembalik + pengganti, `cash_entries` append-only & guard bulan terkunci, kontrak `Pengurus/Iuran/Pembayaran` (PR #21 di-merge ke `main`) |
 | [BE-32](BE-32-arrears.md) | 2026-12-12 | `ArrearsCalculator` (`generate_series`), pengaturan `billing_start_month` per KK, kontrak `Iuran/Index`, `Pengurus/Iuran/Tunggakan`, & `dues_summary` di `Pengurus/Kk/Show` (PR #22 di-merge ke `main`) |
 | [BE-33](BE-33-cash-book-reports.md) | 2026-12-12 | Buku kas manual + nota terenkripsi, entri pembalik manual, `CashBalanceService`, laporan kas bulanan berurutan + kunci bulan DB + notifikasi `CashReportPending`/`CashReportPublished`, kontrak 4 halaman (PR #23 di-merge ke `main`) |
+| [BE-50](BE-50-complaints.md) | 2026-12-12 | Pengaduan warga + foto privat maks 3 (`/files/pengaduan/{publicId}`), alur status + tanggapan wajib + foto penyelesaian opsional, toggle publik tanpa identitas pelapor, notifikasi in-app `ComplaintUpdated`, kontrak 3 halaman (PR #24 di-merge ke `main`) |
 
 ## Blocked
 
@@ -101,8 +102,8 @@ Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang
 | [BE-33](BE-33-cash-book-reports.md) | Buku kas dan laporan bulanan | 1 | BE-31, BE-23 | `done` |
 | [BE-40](BE-40-bansos.md) | Program dan kelayakan bansos | 1 | BE-13 | `done` |
 | [BE-41](BE-41-information.md) | Pengumuman, kegiatan, kontak darurat, statistik | 1 | BE-13 | `done` |
-| [BE-50](BE-50-complaints.md) | Pengaduan | 2 | BE-12, BE-05, BE-23 | `review` |
-| [BE-51](BE-51-inventory.md) | Inventaris dan peminjaman | 2 | BE-12, BE-23 | `todo` |
+| [BE-50](BE-50-complaints.md) | Pengaduan | 2 | BE-12, BE-05, BE-23 | `done` |
+| [BE-51](BE-51-inventory.md) | Inventaris dan peminjaman | 2 | BE-12, BE-23 | `review` |
 | [BE-52](BE-52-event-documentation.md) | Arsip dokumentasi kegiatan | 2 | BE-41, BE-05 | `todo` |
 | [BE-53](BE-53-dashboard.md) | Dashboard Ketua | 2 | BE-21, BE-33, BE-13 | `todo` |
 | [BE-54](BE-54-encryption-finalize.md) | Finalisasi enkripsi dan rotasi kunci | 2 | BE-05 | `todo` |
