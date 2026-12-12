@@ -1,0 +1,47 @@
+# Contoh dynamic router Traefik untuk VPS Podman.
+# Simpan di /home/traefik/traefik/dynamic/nusawarga.yml (owner traefik, chmod 640).
+# Tambahkan juga Public Hostname `nusawarga.malp.web.id` -> `http://127.0.0.1:18080`
+# di Cloudflare Zero Trust Tunnel (`malsumo-1-vps`).
+
+http:
+    middlewares:
+        nusawarga-body-limit:
+            buffering:
+                # 12 MiB — selaras dengan client_max_body_size 12m di Nginx container.
+                maxRequestBodyBytes: 12582912
+
+        # Aktifkan HANYA bila environment staging ditambahkan (buat file htpasswd bcrypt 600 owner traefik):
+        # nusawarga-staging-auth:
+        #     basicAuth:
+        #         usersFile: /etc/traefik/dynamic/nusawarga-staging.usersfile
+        #         removeHeader: true
+
+    routers:
+        nusawarga:
+            rule: 'Host(`nusawarga.malp.web.id`)'
+            entryPoints:
+                - web
+            middlewares:
+                - nusawarga-body-limit
+            service: nusawarga
+
+        # Contoh router staging (subdomain satu level agar tercakup Universal SSL *.malp.web.id):
+        # nusawarga-staging:
+        #     rule: 'Host(`staging-nusawarga.malp.web.id`)'
+        #     entryPoints:
+        #         - web
+        #     middlewares:
+        #         - nusawarga-staging-auth
+        #         - nusawarga-body-limit
+        #     service: nusawarga-staging
+
+    services:
+        nusawarga:
+            loadBalancer:
+                servers:
+                    - url: 'http://127.0.0.1:18110'
+
+        # nusawarga-staging:
+        #     loadBalancer:
+        #         servers:
+        #             - url: 'http://127.0.0.1:18120'

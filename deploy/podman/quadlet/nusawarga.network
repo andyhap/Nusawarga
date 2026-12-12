@@ -1,0 +1,5 @@
+[Unit]
+Description=Jaringan internal Podman untuk Nusawarga
+
+[Network]
+NetworkName=nusawarga

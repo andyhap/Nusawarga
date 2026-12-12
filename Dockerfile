@@ -7,6 +7,7 @@ COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /u
 RUN install-php-extensions pdo_pgsql intl gd exif zip bcmath opcache
 
 COPY docker/php/php.ini "$PHP_INI_DIR/conf.d/zz-nusawarga.ini"
+COPY docker/php/zz-fpm-pool.conf /usr/local/etc/php-fpm.d/zz-nusawarga.conf
 
 WORKDIR /var/www/html
 
@@ -34,13 +35,18 @@ RUN bun install --frozen-lockfile
 RUN bun run build
 
 # Image aplikasi: tanpa Bun, tanpa Composer, tanpa dev dependency.
+# Menyertakan postgresql-client (pg_dump 17 pada Debian Trixie) untuk BE-61 backup R2.
 FROM php-base AS app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY --from=vendor --chown=www-data:www-data /var/www/html /var/www/html
 COPY --from=assets --chown=www-data:www-data /var/www/html/public/build /var/www/html/public/build
 
 # Volume bernama yang baru dibuat mewarisi kepemilikan direktori ini.
-RUN mkdir -p storage/app/private storage/logs \
+RUN mkdir -p storage/app/private storage/app/backup-temp storage/fonts storage/logs \
         storage/framework/cache/data storage/framework/sessions storage/framework/views \
         bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache

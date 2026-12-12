@@ -1,0 +1,47 @@
+# Contoh konfigurasi Nginx host untuk mode Docker Compose (compose.prod.yaml).
+# Simpan di /etc/nginx/sites-available/nusawarga.conf lalu aktifkan TLS via Certbot:
+#   sudo certbot --nginx -d nusawarga.example.com
+#
+# Untuk staging: buat salinan terpisah (server_name staging.example.com,
+# proxy_pass ke port staging misalnya 127.0.0.1:8081) dan aktifkan blok Basic Auth di bawah.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name nusawarga.example.com;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name nusawarga.example.com;
+
+    ssl_certificate /etc/letsencrypt/live/nusawarga.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/nusawarga.example.com/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    server_tokens off;
+    client_max_body_size 12m;
+
+    # Aktifkan HANYA pada server block staging:
+    # auth_basic "Nusawarga Staging";
+    # auth_basic_user_file /etc/nginx/.htpasswd-nusawarga-staging;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port $server_port;
+
+        proxy_read_timeout 60s;
+        proxy_connect_timeout 10s;
+    }
+}

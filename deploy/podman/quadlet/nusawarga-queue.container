@@ -1,0 +1,35 @@
+[Unit]
+Description=Nusawarga Queue Worker
+After=network-online.target nusawarga-app.service
+Wants=network-online.target
+
+[Container]
+# Pin ke digest hasil build CI GHCR (sama dengan nusawarga-app).
+# Tag acuan: main / sha-<commit>
+Image=ghcr.io/andyhap/nusawarga-app@sha256:GANTI_DENGAN_DIGEST_APP_GHCR
+ContainerName=nusawarga-queue
+Network=nusawarga.network
+Exec=php artisan queue:work --queue=notifications,default --tries=3 --max-time=3600
+EnvironmentFile=%h/.config/nusawarga/app.env
+
+Volume=%h/data/private:/var/www/html/storage/app/private:rw
+Volume=%h/data/logs:/var/www/html/storage/logs:rw
+
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=ALL
+Tmpfs=/tmp:rw,noexec,nosuid,size=64M
+Tmpfs=/var/www/html/storage/fonts:rw,noexec,nosuid,uid=33,gid=33,size=32M
+Tmpfs=/var/www/html/storage/framework/views:rw,noexec,nosuid,uid=33,gid=33,size=32M
+Tmpfs=/var/www/html/storage/framework/cache:rw,noexec,nosuid,uid=33,gid=33,size=32M
+Tmpfs=/var/www/html/storage/framework/sessions:rw,noexec,nosuid,uid=33,gid=33,size=16M
+
+[Service]
+Restart=always
+RestartSec=5
+CPUQuota=50%
+MemoryHigh=192M
+MemoryMax=320M
+
+[Install]
+WantedBy=default.target
