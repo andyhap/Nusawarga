@@ -14,6 +14,7 @@ use App\Http\Controllers\Informasi\StatisticsController;
 use App\Http\Controllers\Iuran\ResidentDuesController;
 use App\Http\Controllers\Keluarga\DataChangeRequestController as KeluargaDataChangeRequestController;
 use App\Http\Controllers\Keluarga\HouseholdController as KeluargaHouseholdController;
+use App\Http\Controllers\Keuangan\CashReportController as ResidentCashReportController;
 use App\Http\Controllers\Pengurus\AccountController;
 use App\Http\Controllers\Pengurus\AnnouncementController as PengurusAnnouncementController;
 use App\Http\Controllers\Pengurus\ArrearsController;
@@ -21,6 +22,8 @@ use App\Http\Controllers\Pengurus\AuditLogController;
 use App\Http\Controllers\Pengurus\BansosEligibilityController;
 use App\Http\Controllers\Pengurus\BansosProgramController;
 use App\Http\Controllers\Pengurus\BansosReportController;
+use App\Http\Controllers\Pengurus\CashBookController;
+use App\Http\Controllers\Pengurus\CashReportController as PengurusCashReportController;
 use App\Http\Controllers\Pengurus\DataChangeRequestController as PengurusDataChangeRequestController;
 use App\Http\Controllers\Pengurus\DocumentRequestController as PengurusDocumentRequestController;
 use App\Http\Controllers\Pengurus\DocumentSettingController;
@@ -76,6 +79,10 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
     Route::get('/kontak-darurat', [ResidentEmergencyContactController::class, 'index'])->name('kontak-darurat.index');
     Route::get('/statistik', [StatisticsController::class, 'index'])->name('statistik.index');
     Route::get('/iuran', [ResidentDuesController::class, 'index'])->name('iuran.index');
+    Route::get('/laporan-kas', [ResidentCashReportController::class, 'index'])->name('laporan-kas.index');
+    Route::get('/laporan-kas/{bulan}', [ResidentCashReportController::class, 'show'])
+        ->where('bulan', '\d{4}-\d{2}')
+        ->name('laporan-kas.show');
 
     Route::prefix('/notifikasi')->name('notifications.')->group(function (): void {
         Route::get('/', [NotificationController::class, 'index'])->name('index');
@@ -332,5 +339,23 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
             ->name('pembayaran.void');
 
         Route::get('/tunggakan', [ArrearsController::class, 'index'])->name('tunggakan.index');
+    });
+
+    Route::prefix('/pengurus/kas')->name('pengurus.kas.')->group(function (): void {
+        Route::get('/', [CashBookController::class, 'index'])->name('index');
+        Route::post('/', [CashBookController::class, 'store'])->name('store');
+    });
+
+    Route::prefix('/pengurus/laporan-kas')->name('pengurus.laporan-kas.')->group(function (): void {
+        Route::get('/', [PengurusCashReportController::class, 'index'])->name('index');
+        Route::post('/{bulan}/ajukan', [PengurusCashReportController::class, 'submit'])
+            ->where('bulan', '\d{4}-\d{2}')
+            ->name('submit');
+        Route::post('/{bulan}/setujui', [PengurusCashReportController::class, 'approve'])
+            ->where('bulan', '\d{4}-\d{2}')
+            ->name('approve');
+        Route::post('/{bulan}/tolak', [PengurusCashReportController::class, 'reject'])
+            ->where('bulan', '\d{4}-\d{2}')
+            ->name('reject');
     });
 });

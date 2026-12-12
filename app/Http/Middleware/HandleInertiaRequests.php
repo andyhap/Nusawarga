@@ -4,7 +4,9 @@ namespace App\Http\Middleware;
 
 use App\Domain\Akun\Services\NavigationBuilder;
 use App\Domain\Dokumen\Models\DocumentRequest;
+use App\Domain\Keuangan\Enums\CashReportStatus;
 use App\Domain\Keuangan\Enums\DuesRateStatus;
+use App\Domain\Keuangan\Models\CashReport;
 use App\Domain\Keuangan\Models\DuesRate;
 use App\Domain\Warga\Enums\DataChangeRequestStatus;
 use App\Domain\Warga\Models\DataChangeRequest;
@@ -90,6 +92,12 @@ class HandleInertiaRequests extends Middleware
         if ($user !== null && $user->can('approve-dues-rate')) {
             $counts['tarif_menunggu'] = DuesRate::query()
                 ->where('status', DuesRateStatus::Draf->value)
+                ->count();
+        }
+
+        if ($user !== null && $user->can('approve-cash-report')) {
+            $counts['laporan_kas_menunggu'] = CashReport::query()
+                ->where('status', CashReportStatus::Diajukan->value)
                 ->count();
         }
 

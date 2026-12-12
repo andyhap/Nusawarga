@@ -6,6 +6,8 @@ use App\Domain\Bansos\Models\BansosProgram;
 use App\Domain\Dokumen\Models\DocumentRequest;
 use App\Domain\Dokumen\Models\DocumentType;
 use App\Domain\Informasi\Models\Announcement;
+use App\Domain\Keuangan\Models\CashEntry;
+use App\Domain\Keuangan\Models\CashReport;
 use App\Domain\Keuangan\Models\DuesPayment;
 use App\Domain\Keuangan\Models\DuesType;
 use App\Domain\Notifikasi\Models\WhatsAppMessage;
@@ -61,6 +63,14 @@ final class NavigationBuilder
 
         if ($user->can('viewAny', DuesType::class)) {
             $items[] = 'iuran.jenis';
+        }
+
+        if ($user->can('viewAny', CashEntry::class)) {
+            $items[] = 'kas.buku';
+        }
+
+        if ($user->can('viewAnyPengurus', CashReport::class)) {
+            $items[] = 'kas.laporan';
         }
 
         if ($user->can('viewAny', BansosProgram::class)) {

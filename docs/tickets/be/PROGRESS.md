@@ -2,13 +2,13 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-12 — BE-31 selesai (PR #21), BE-32 siap review.
+Terakhir diperbarui: 2026-12-12 — BE-32 selesai (PR #22), BE-33 siap review.
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 6 | 0 | 1 | 20 | 2 |
+| 5 | 0 | 1 | 21 | 2 |
 
 ## Sedang dikerjakan
 
@@ -20,15 +20,15 @@ Terakhir diperbarui: 2026-12-12 — BE-31 selesai (PR #21), BE-32 siap review.
 
 Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 
-1. [BE-33](BE-33-cash-book-reports.md) (bergantung BE-31, BE-23)
-2. [BE-50](BE-50-complaints.md)
-3. [BE-51](BE-51-inventory.md)
+1. [BE-50](BE-50-complaints.md)
+2. [BE-51](BE-51-inventory.md)
+3. [BE-52](BE-52-event-documentation.md)
 
 ## Menunggu review
 
 | Tiket | Selesai dikerjakan | Yang perlu dicek |
 |---|---|---|
-| [BE-32](BE-32-arrears.md) | 2026-12-12 | `ArrearsCalculator` berbasis `generate_series` + tarif disetujui per bulan (`calculateForHousehold`, `calculateForAllActiveHouseholds`, `paidPercentageForMonth`), pengaturan `billing_start_month` khusus Bendahara (`PUT /pengurus/kk/{kk}/mulai-tagihan`), menu `iuran.tunggakan`, kontrak `Iuran/Index`, `Pengurus/Iuran/Tunggakan`, & `dues_summary` di `Pengurus/Kk/Show` |
+| [BE-33](BE-33-cash-book-reports.md) | 2026-12-12 | Buku kas manual + nota terenkripsi (`/files/nota/{publicId}`), entri pembalik manual, `CashBalanceService` (saldo total & per pos otomatis + snapshot bulanan), laporan bulanan berurutan + kunci bulan DB + notifikasi `CashReportPending` & `CashReportPublished` via job, menu `kas.buku` & `kas.laporan` + `counts.laporan_kas_menunggu`, kontrak 4 halaman di `pages.md` |
 
 ## Selesai
 
@@ -54,6 +54,7 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 | [BE-41](BE-41-information.md) | 2026-12-12 | Pengumuman (HTMLPurifier + gambar privat), kalender kegiatan + RSVP per KK, kontak darurat, statistik penduduk real-time dengan suppression `<3`, kontrak 10 halaman (PR #19 di-merge ke `main`) |
 | [BE-30](BE-30-dues-types-rates.md) | 2026-12-12 | Jenis iuran, alur persetujuan tarif (`draf` → `disetujui`/`ditolak`, immutable), `cash_categories` + seeder, notifikasi `DuesRatePending`, kontrak `Pengurus/Iuran/Jenis` (PR #20 di-merge ke `main`) |
 | [BE-31](BE-31-dues-payments.md) | 2026-12-12 | Pencatatan pembayaran multi-bulan/jenis, keringanan Rp 0 tanpa kas, void + entri kas pembalik + pengganti, `cash_entries` append-only & guard bulan terkunci, kontrak `Pengurus/Iuran/Pembayaran` (PR #21 di-merge ke `main`) |
+| [BE-32](BE-32-arrears.md) | 2026-12-12 | `ArrearsCalculator` (`generate_series`), pengaturan `billing_start_month` per KK, kontrak `Iuran/Index`, `Pengurus/Iuran/Tunggakan`, & `dues_summary` di `Pengurus/Kk/Show` (PR #22 di-merge ke `main`) |
 
 ## Blocked
 
@@ -95,8 +96,8 @@ Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang
 | [BE-23](BE-23-whatsapp-notifications.md) | Adapter WhatsApp dan notifikasi in-app | 1 | BE-21 | `done` |
 | [BE-30](BE-30-dues-types-rates.md) | Jenis iuran dan tarif | 1 | BE-12, BE-23 | `done` |
 | [BE-31](BE-31-dues-payments.md) | Pencatatan pembayaran iuran | 1 | BE-30 | `done` |
-| [BE-32](BE-32-arrears.md) | Awal penagihan, tunggakan, dan status iuran warga | 1 | BE-31 | `review` |
-| [BE-33](BE-33-cash-book-reports.md) | Buku kas dan laporan bulanan | 1 | BE-31, BE-23 | `todo` |
+| [BE-32](BE-32-arrears.md) | Awal penagihan, tunggakan, dan status iuran warga | 1 | BE-31 | `done` |
+| [BE-33](BE-33-cash-book-reports.md) | Buku kas dan laporan bulanan | 1 | BE-31, BE-23 | `review` |
 | [BE-40](BE-40-bansos.md) | Program dan kelayakan bansos | 1 | BE-13 | `done` |
 | [BE-41](BE-41-information.md) | Pengumuman, kegiatan, kontak darurat, statistik | 1 | BE-13 | `done` |
 | [BE-50](BE-50-complaints.md) | Pengaduan | 2 | BE-12, BE-05, BE-23 | `todo` |

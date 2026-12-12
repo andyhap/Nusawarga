@@ -1,4 +1,4 @@
-import type { Paginated } from '@/types/shared';
+import type { Paginated, UploadRules } from '@/types/shared';
 
 export type DuesRateStatus = 'draf' | 'disetujui' | 'ditolak';
 export type DuesPaymentMethod = 'tunai' | 'transfer';
@@ -199,5 +199,152 @@ export interface PengurusIuranTunggakanProps {
     };
     can: {
         record_payment: boolean;
+    };
+}
+
+export type CashDirection = 'masuk' | 'keluar';
+export type CashEntrySource = 'iuran' | 'manual' | 'pembalik';
+export type CashReportStatus = 'diajukan' | 'terbit' | 'ditolak';
+
+export interface CashPostBalance {
+    dues_type_public_id: string | null;
+    name: string;
+    balance: number;
+}
+
+export interface CashEntryRow {
+    public_id: string;
+    entry_date: string;
+    direction: CashDirection;
+    amount: number;
+    running_balance: number;
+    post_public_id: string | null;
+    post_name: string;
+    category_public_id: string | null;
+    category_name: string | null;
+    description: string;
+    source: CashEntrySource;
+    receipt_url: string | null;
+    recorded_by_name: string;
+    created_at: string;
+    can: {
+        reverse: boolean;
+    };
+}
+
+export interface CashCategoryOption {
+    public_id: string;
+    name: string;
+    direction: CashDirection;
+}
+
+export interface CashPostOption {
+    public_id: string | null;
+    name: string;
+}
+
+export interface PengurusKasIndexProps {
+    balances: {
+        total_balance: number;
+        by_post: CashPostBalance[];
+    };
+    month_summary: {
+        month: string;
+        opening_balance: number;
+        closing_balance: number;
+        is_locked: boolean;
+    };
+    entries: Paginated<CashEntryRow>;
+    categories: CashCategoryOption[];
+    posts: CashPostOption[];
+    upload_rules: UploadRules;
+    today: string;
+    filters: {
+        month: string;
+        post: string;
+        direction: 'semua' | CashDirection;
+        category: string;
+    };
+    can: {
+        create: boolean;
+    };
+}
+
+export interface CashReportSnapshot {
+    opening_balance: number;
+    total_in: number;
+    total_out: number;
+    closing_balance: number;
+    by_post: {
+        dues_type_public_id: string | null;
+        name: string;
+        total_in: number;
+        total_out: number;
+        net: number;
+    }[];
+    by_category: {
+        category_public_id: string | null;
+        name: string;
+        direction: CashDirection;
+        total: number;
+    }[];
+    dues_compliance: {
+        eligible_households: number;
+        paid_households: number;
+        paid_percentage: number;
+    };
+}
+
+export interface PengurusCashReportRow {
+    public_id: string;
+    period_month: string;
+    status: CashReportStatus;
+    snapshot: CashReportSnapshot;
+    submitted_by_name: string;
+    submitted_at: string;
+    approved_by_name: string | null;
+    approved_at: string | null;
+    rejection_note: string | null;
+    can: {
+        resubmit: boolean;
+        approve: boolean;
+        reject: boolean;
+    };
+}
+
+export interface PengurusLaporanKasIndexProps {
+    reports: PengurusCashReportRow[];
+    next_submittable: {
+        period_month: string;
+        snapshot: CashReportSnapshot;
+        can_submit: boolean;
+    } | null;
+    current_month: string;
+    can: {
+        submit: boolean;
+    };
+}
+
+export interface ResidentCashReportListItem {
+    public_id: string;
+    period_month: string;
+    opening_balance: number;
+    total_in: number;
+    total_out: number;
+    closing_balance: number;
+    paid_percentage: number;
+    published_at: string | null;
+}
+
+export interface LaporanKasIndexProps {
+    reports: Paginated<ResidentCashReportListItem>;
+}
+
+export interface LaporanKasShowProps {
+    report: {
+        public_id: string;
+        period_month: string;
+        published_at: string | null;
+        snapshot: CashReportSnapshot;
     };
 }
