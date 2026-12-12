@@ -3,7 +3,9 @@
 namespace App\Domain\Shared\Files;
 
 use App\Domain\Shared\Crypto\FieldEncrypter;
+use App\Domain\Shared\Crypto\FileRotationStatus;
 use finfo;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Date;
@@ -159,22 +161,40 @@ final class PrivateFileStore
 
     public function reencrypt(string $path): bool
     {
+        return $this->rotateEncryption($path) === FileRotationStatus::Rotated;
+    }
+
+    public function rotateEncryption(string $path, bool $dryRun = false): FileRotationStatus
+    {
         $normalizedPath = $this->normalizeRelativePath($path);
 
         if ($normalizedPath === null || ! $this->storage()->exists($normalizedPath)) {
-            return false;
+            return FileRotationStatus::Missing;
         }
 
         $raw = $this->storage()->get($normalizedPath);
 
-        if ($raw === null || ! $this->encrypter->needsReencryption($raw)) {
-            return false;
+        if ($raw === null || $raw === '') {
+            throw new DecryptException('File terenkripsi kosong atau tidak dapat dibaca.');
+        }
+
+        if (! $this->encrypter->needsReencryption($raw)) {
+            return FileRotationStatus::Skipped;
         }
 
         $plaintext = $this->encrypter->decrypt($raw);
+
+        if ($dryRun) {
+            return FileRotationStatus::Rotated;
+        }
+
         $rotated = $this->encrypter->encrypt($plaintext);
 
-        return $this->storage()->put($normalizedPath, $rotated);
+        if (! $this->storage()->put($normalizedPath, $rotated)) {
+            throw new RuntimeException('Gagal menulis ulang file terenkripsi.');
+        }
+
+        return FileRotationStatus::Rotated;
     }
 
     private function detectMime(string $bytes): string

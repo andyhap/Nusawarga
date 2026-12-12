@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 2 — Minggu 10–12 |
 | Bergantung pada | [BE-21](BE-21-document-requests-flow.md), [BE-33](BE-33-cash-book-reports.md), [BE-13](BE-13-households-residents.md) |
 | Mencakup | FR-DSB-01, FR-DSB-02, FR-DSB-03 |

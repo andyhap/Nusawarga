@@ -3,6 +3,8 @@
 namespace App\Domain\Warga\Services;
 
 use App\Domain\Shared\Crypto\FieldEncrypter;
+use App\Domain\Shared\Crypto\FileRotationStatus;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Storage;
@@ -63,6 +65,39 @@ final class EncryptedImportStorage
         $normalized = $this->normalizeRelativePath($path);
 
         return $normalized !== null && $this->storage()->exists($normalized);
+    }
+
+    public function rotateEncryption(string $path, bool $dryRun = false): FileRotationStatus
+    {
+        $normalized = $this->normalizeRelativePath($path);
+
+        if ($normalized === null || ! $this->storage()->exists($normalized)) {
+            return FileRotationStatus::Missing;
+        }
+
+        $raw = $this->storage()->get($normalized);
+
+        if ($raw === null || $raw === '') {
+            throw new DecryptException('File impor terenkripsi kosong atau tidak dapat dibaca.');
+        }
+
+        if (! $this->encrypter->needsReencryption($raw)) {
+            return FileRotationStatus::Skipped;
+        }
+
+        $plaintext = $this->encrypter->decrypt($raw);
+
+        if ($dryRun) {
+            return FileRotationStatus::Rotated;
+        }
+
+        $rotated = $this->encrypter->encrypt($plaintext);
+
+        if (! $this->storage()->put($normalized, $rotated)) {
+            throw new RuntimeException('Gagal menulis ulang file impor terenkripsi.');
+        }
+
+        return FileRotationStatus::Rotated;
     }
 
     public function delete(?string $path): bool
