@@ -2,13 +2,13 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-12 — BE-52 selesai (PR #26), BE-53 siap review.
+Terakhir diperbarui: 2026-12-12 — BE-53 selesai (PR #27), BE-54 siap review.
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 1 | 0 | 1 | 25 | 2 |
+| 0 | 0 | 1 | 26 | 2 |
 
 ## Sedang dikerjakan
 
@@ -20,13 +20,13 @@ Terakhir diperbarui: 2026-12-12 — BE-52 selesai (PR #26), BE-53 siap review.
 
 Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 
-1. [BE-54](BE-54-encryption-finalize.md)
+— (semua tiket BE non-blocked sudah diambil)
 
 ## Menunggu review
 
 | Tiket | Selesai dikerjakan | Yang perlu dicek |
 |---|---|---|
-| [BE-53](BE-53-dashboard.md) | 2026-12-12 | `DocumentRequestSummaryService` (dipakai bersama `/pengurus/surat` & dashboard), `CashBalanceService::pendingApprovals()`, `DashboardController` (`GET /pengurus/dashboard`, khusus Ketua `can:view-dashboard`), `'dashboard'` di `NavigationBuilder`, kontrak `Pengurus/Dashboard` di `pages.md`, test konsistensi angka & matriks peran |
+| [BE-54](BE-54-encryption-finalize.md) | 2026-12-12 | Audit menyeluruh kolom/file sensitif, `KeyRotationService` (6 target DB & file privat), `PrivateFileStore::rotateEncryption()` & `EncryptedImportStorage::rotateEncryption()`, Artisan `nusawarga:crypto:rotate` (`--dry-run`, `--chunk`), audit `crypto.key_rotated`, test rotasi & baca ulang hanya dengan kunci baru |
 
 ## Selesai
 
@@ -57,6 +57,7 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 | [BE-50](BE-50-complaints.md) | 2026-12-12 | Pengaduan warga + foto privat maks 3 (`/files/pengaduan/{publicId}`), alur status + tanggapan wajib + foto penyelesaian opsional, toggle publik tanpa identitas pelapor, notifikasi in-app `ComplaintUpdated`, kontrak 3 halaman (PR #24 di-merge ke `main`) |
 | [BE-51](BE-51-inventory.md) | 2026-12-12 | Inventaris barang RT, peminjaman anti-bentrok `FOR UPDATE`, alur status lengkap + update kondisi barang, notifikasi in-app `LoanDecided`, kontrak 3 halaman (PR #25 di-merge ke `main`) |
 | [BE-52](BE-52-event-documentation.md) | 2026-12-12 | Arsip dokumentasi kegiatan & galeri foto privat (`/files/dokumentasi/{public_id}`), maks. 10 foto resize 1600 px + strip EXIF, pembersihan foto saat hapus kegiatan, kontrak `Kegiatan/Show` (PR #26 di-merge ke `main`) |
+| [BE-53](BE-53-dashboard.md) | 2026-12-12 | Dashboard Ketua berbasis service modul asal (`DocumentRequestSummaryService`, `CashBalanceService::pendingApprovals()`), `GET /pengurus/dashboard`, kontrak `Pengurus/Dashboard` (PR #27 di-merge ke `main`) |
 
 ## Blocked
 
@@ -105,7 +106,7 @@ Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang
 | [BE-50](BE-50-complaints.md) | Pengaduan | 2 | BE-12, BE-05, BE-23 | `done` |
 | [BE-51](BE-51-inventory.md) | Inventaris dan peminjaman | 2 | BE-12, BE-23 | `done` |
 | [BE-52](BE-52-event-documentation.md) | Arsip dokumentasi kegiatan | 2 | BE-41, BE-05 | `done` |
-| [BE-53](BE-53-dashboard.md) | Dashboard Ketua | 2 | BE-21, BE-33, BE-13 | `review` |
-| [BE-54](BE-54-encryption-finalize.md) | Finalisasi enkripsi dan rotasi kunci | 2 | BE-05 | `todo` |
+| [BE-53](BE-53-dashboard.md) | Dashboard Ketua | 2 | BE-21, BE-33, BE-13 | `done` |
+| [BE-54](BE-54-encryption-finalize.md) | Finalisasi enkripsi dan rotasi kunci | 2 | BE-05 | `review` |
 | [BE-60](BE-60-deploy-vps.md) | Deploy staging dan production di VPS | 2 | BE-02 | `blocked` |
 | [BE-61](BE-61-backup-r2.md) | Backup harian terenkripsi ke Cloudflare R2 | 2 | BE-60 | `blocked` |
