@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 2 — Minggu 10–12 |
 | Bergantung pada | [BE-12](BE-12-authorization-base.md), [BE-23](BE-23-whatsapp-notifications.md) |
 | Mencakup | FR-INV-01, FR-INV-02, FR-INV-03, FR-INV-04 |

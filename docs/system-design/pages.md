@@ -1251,11 +1251,26 @@ export interface KegiatanIndexProps {
 }
 ```
 
-### 4.2t `Kegiatan/Show` — `GET /kegiatan/{event}` (FE-INF-03, BE-41)
+### 4.2t `Kegiatan/Show` — `GET /kegiatan/{event}` (FE-INF-03, FE-INF-06, BE-41, BE-52)
 
 Akses: semua akun login.
 
 ```ts
+export interface EventDocumentationPhotoItem {
+  public_id: string;
+  url: string;                       // GET /files/dokumentasi/{public_id}
+  original_name: string;
+  width: number | null;
+  height: number | null;
+}
+
+export interface EventDocumentationData {
+  public_id: string;
+  notes: string | null;
+  updated_at: string | null;         // ISO 8601 Asia/Makassar
+  photos: EventDocumentationPhotoItem[];
+}
+
 export interface KegiatanShowProps {
   event: {
     public_id: string;
@@ -1273,9 +1288,12 @@ export interface KegiatanShowProps {
     updated_at: string | null;
   } | null;
   max_headcount: number;             // jumlah anggota aktif KK sendiri
+  documentation: EventDocumentationData | null;
+  upload_rules: UploadRules;         // { max_files: 10, max_kb: 5120, mimes: ['image/jpeg', 'image/png', 'image/webp'] }
   can: {
     rsvp: boolean;                   // true bila punya KK aktif dan !has_started
     view_recap: boolean;             // true untuk S/K
+    manage_documentation: boolean;   // true untuk S/K dan event.has_ended === true
   };
 }
 ```
@@ -1285,6 +1303,8 @@ Aksi:
 | Aksi | Route | Body | Hasil |
 |---|---|---|---|
 | Simpan / ubah RSVP KK | `PUT /kegiatan/{event}/kehadiran` | `{ attending: boolean, headcount?: number }` | Semua akun ber-KK sebelum `starts_at`. Bila `attending = true`, `headcount` wajib 1..`max_headcount`; bila `false`, dinormalisasi ke `0`. Ditolak (422) jika kegiatan sudah dimulai. Mencatat audit `event_rsvp.created` / `event_rsvp.updated`, redirect ke `/kegiatan/{event}` + `flash.success` |
+| Unggah / perbarui dokumentasi kegiatan | `POST /pengurus/kegiatan/{event}/dokumentasi` | `multipart/form-data`: `{ notes?: string\|null, photos?: File[], remove_photo_ids?: string[] }` | Hanya S/K dan hanya setelah kegiatan selesai (`event.has_ended === true`; ditolak 422 jika belum lewat). Total foto tersisa + unggahan baru ≤ 10 (≤ 5 MB/foto, JPG/PNG/WebP, di-resize maks. 1600 px dan strip EXIF). Wajib mengisi catatan atau memiliki minimal 1 foto. Mencatat audit `event_documentation.created` / `event_documentation.updated`, redirect ke `/kegiatan/{event}` + `flash.success` |
+| Unduh / tampilkan foto dokumentasi | `GET /files/dokumentasi/{public_id}` | — | Semua akun login (Policy `EventPolicy::view`), tidak terenkripsi tetapi privat (`Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`) |
 
 ### 4.2u `KontakDarurat/Index` — `GET /kontak-darurat` (FE-INF-04, BE-41)
 

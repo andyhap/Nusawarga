@@ -37,6 +37,7 @@ use App\Http\Controllers\Pengurus\DuesRateController;
 use App\Http\Controllers\Pengurus\DuesTypeController;
 use App\Http\Controllers\Pengurus\EmergencyContactController as PengurusEmergencyContactController;
 use App\Http\Controllers\Pengurus\EventController as PengurusEventController;
+use App\Http\Controllers\Pengurus\EventDocumentationController as PengurusEventDocumentationController;
 use App\Http\Controllers\Pengurus\HouseholdBillingStartController;
 use App\Http\Controllers\Pengurus\HouseholdController as PengurusHouseholdController;
 use App\Http\Controllers\Pengurus\InventoryController as PengurusInventoryController;
@@ -312,6 +313,9 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::get('/{event}/kehadiran', [PengurusEventController::class, 'recap'])
             ->whereUlid('event')
             ->name('recap');
+        Route::post('/{event}/dokumentasi', [PengurusEventDocumentationController::class, 'store'])
+            ->whereUlid('event')
+            ->name('dokumentasi.store');
     });
 
     Route::prefix('/pengurus/kontak-darurat')->name('pengurus.kontak-darurat.')->group(function (): void {

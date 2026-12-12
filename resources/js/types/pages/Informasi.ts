@@ -77,6 +77,21 @@ export interface KegiatanIndexProps {
     };
 }
 
+export interface EventDocumentationPhotoItem {
+    public_id: string;
+    url: string;
+    original_name: string;
+    width: number | null;
+    height: number | null;
+}
+
+export interface EventDocumentationData {
+    public_id: string;
+    notes: string | null;
+    updated_at: string | null;
+    photos: EventDocumentationPhotoItem[];
+}
+
 export interface KegiatanShowProps {
     event: {
         public_id: string;
@@ -94,9 +109,12 @@ export interface KegiatanShowProps {
         updated_at: string | null;
     } | null;
     max_headcount: number;
+    documentation: EventDocumentationData | null;
+    upload_rules: UploadRules;
     can: {
         rsvp: boolean;
         view_recap: boolean;
+        manage_documentation: boolean;
     };
 }
 
