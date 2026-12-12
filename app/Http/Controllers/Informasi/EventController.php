@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Informasi;
 
+use App\Domain\Informasi\Actions\UpsertEventDocumentation;
 use App\Domain\Informasi\Models\Event;
+use App\Domain\Informasi\Models\EventDocumentationPhoto;
 use App\Domain\Informasi\Models\EventRsvp;
+use App\Domain\Shared\Files\PrivateFileUploadOptions;
 use App\Domain\Warga\Enums\ResidentStatus;
 use App\Domain\Warga\Models\Resident;
 use App\Http\Controllers\Controller;
@@ -159,6 +162,27 @@ class EventController extends Controller
         }
 
         $hasStarted = $event->hasStarted($now);
+        $hasEnded = $event->hasEnded($now);
+
+        $event->loadMissing('documentation.photos');
+        $documentation = $event->documentation;
+        $documentationData = $documentation !== null ? [
+            'public_id' => $documentation->public_id,
+            'notes' => $documentation->notes,
+            'updated_at' => $documentation->updated_at?->setTimezone(self::DISPLAY_TIMEZONE)->toIso8601String(),
+            'photos' => $documentation->photos
+                ->map(static fn (EventDocumentationPhoto $photo): array => [
+                    'public_id' => $photo->public_id,
+                    'url' => $photo->url(),
+                    'original_name' => $photo->original_name,
+                    'width' => $photo->width,
+                    'height' => $photo->height,
+                ])
+                ->values()
+                ->all(),
+        ] : null;
+
+        $uploadOptions = PrivateFileUploadOptions::eventPhoto();
 
         return Inertia::render('Kegiatan/Show', [
             'event' => [
@@ -169,13 +193,20 @@ class EventController extends Controller
                 'starts_at' => $event->starts_at->setTimezone(self::DISPLAY_TIMEZONE)->toIso8601String(),
                 'ends_at' => $event->ends_at->setTimezone(self::DISPLAY_TIMEZONE)->toIso8601String(),
                 'has_started' => $hasStarted,
-                'has_ended' => $event->hasEnded($now),
+                'has_ended' => $hasEnded,
             ],
             'my_rsvp' => $myRsvp,
             'max_headcount' => $maxHeadcount,
+            'documentation' => $documentationData,
+            'upload_rules' => [
+                'max_files' => UpsertEventDocumentation::MAX_PHOTOS,
+                'max_kb' => (int) ($uploadOptions->maxBytes / 1024),
+                'mimes' => $uploadOptions->allowedMimes,
+            ],
             'can' => [
                 'rsvp' => $viewer->can('rsvp', $event) && ! $hasStarted && $maxHeadcount > 0,
                 'view_recap' => $viewer->can('viewRecap', $event),
+                'manage_documentation' => $viewer->can('manageDocumentation', $event) && $hasEnded,
             ],
         ]);
     }

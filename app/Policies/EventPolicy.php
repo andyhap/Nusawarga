@@ -28,6 +28,11 @@ class EventPolicy
         return $this->manage($user);
     }
 
+    public function manageDocumentation(User $user, Event $event): bool
+    {
+        return $this->manage($user);
+    }
+
     public function manage(User $user): bool
     {
         return $user->hasAnyRole([Role::Sekretaris, Role::Ketua]);

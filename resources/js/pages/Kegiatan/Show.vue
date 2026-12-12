@@ -27,5 +27,15 @@ defineProps<KegiatanShowProps>();
                 {{ max_headcount }}
             </p>
         </div>
+
+        <div v-if="documentation" class="rounded-md border p-5">
+            <h2 class="text-base font-semibold">Dokumentasi Kegiatan</h2>
+            <p v-if="documentation.notes" class="mt-2 text-sm">
+                {{ documentation.notes }}
+            </p>
+            <p class="mt-2 text-xs text-muted-foreground">
+                Foto dokumentasi: {{ documentation.photos.length }}
+            </p>
+        </div>
     </div>
 </template>

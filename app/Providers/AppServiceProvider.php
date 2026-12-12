@@ -12,6 +12,7 @@ use App\Domain\Informasi\Models\Announcement;
 use App\Domain\Informasi\Models\EmergencyContact;
 use App\Domain\Informasi\Models\Event as CommunityEvent;
 use App\Domain\Informasi\Services\AnnouncementImageResolver;
+use App\Domain\Informasi\Services\EventDocumentationPhotoResolver;
 use App\Domain\Inventaris\Models\InventoryItem;
 use App\Domain\Inventaris\Models\InventoryLoan;
 use App\Domain\Keuangan\Models\CashEntry;
@@ -145,6 +146,7 @@ class AppServiceProvider extends ServiceProvider
         $registry->register('pengumuman', AnnouncementImageResolver::class);
         $registry->register('nota', CashReceiptResolver::class);
         $registry->register('pengaduan', ComplaintPhotoResolver::class);
+        $registry->register('dokumentasi', EventDocumentationPhotoResolver::class);
     }
 
     protected function configureGates(): void

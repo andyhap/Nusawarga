@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 
@@ -25,6 +26,7 @@ use Illuminate\Support\Str;
  * @property CarbonImmutable|null $updated_at
  * @property-read User|null $creator
  * @property-read Collection<int, EventRsvp> $rsvps
+ * @property-read EventDocumentation|null $documentation
  */
 #[Fillable([
     'public_id',
@@ -81,6 +83,14 @@ class Event extends Model
     public function rsvps(): HasMany
     {
         return $this->hasMany(EventRsvp::class, 'event_id');
+    }
+
+    /**
+     * @return HasOne<EventDocumentation, $this>
+     */
+    public function documentation(): HasOne
+    {
+        return $this->hasOne(EventDocumentation::class, 'event_id');
     }
 
     public function hasStarted(?CarbonImmutable $now = null): bool
