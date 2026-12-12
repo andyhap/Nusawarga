@@ -22,6 +22,8 @@ use App\Domain\Notifikasi\Contracts\WhatsAppSender;
 use App\Domain\Notifikasi\Listeners\HandleDocumentRequestStatusChanged;
 use App\Domain\Notifikasi\Models\WhatsAppMessage;
 use App\Domain\Notifikasi\Services\WhatsAppSenderFactory;
+use App\Domain\Pengaduan\Models\Complaint;
+use App\Domain\Pengaduan\Services\ComplaintPhotoResolver;
 use App\Domain\Shared\Audit\AuditLog;
 use App\Domain\Shared\Crypto\BlindIndex;
 use App\Domain\Shared\Crypto\FieldEncrypter;
@@ -36,6 +38,7 @@ use App\Policies\AuditLogPolicy;
 use App\Policies\BansosProgramPolicy;
 use App\Policies\CashEntryPolicy;
 use App\Policies\CashReportPolicy;
+use App\Policies\ComplaintPolicy;
 use App\Policies\DataChangeRequestPolicy;
 use App\Policies\DocumentRequestPolicy;
 use App\Policies\DocumentTypePolicy;
@@ -118,6 +121,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(DuesPayment::class, DuesPaymentPolicy::class);
         Gate::policy(CashEntry::class, CashEntryPolicy::class);
         Gate::policy(CashReport::class, CashReportPolicy::class);
+        Gate::policy(Complaint::class, ComplaintPolicy::class);
     }
 
     protected function configureEvents(): void
@@ -134,6 +138,7 @@ class AppServiceProvider extends ServiceProvider
         $registry->register('lampiran', DocumentAttachmentResolver::class);
         $registry->register('pengumuman', AnnouncementImageResolver::class);
         $registry->register('nota', CashReceiptResolver::class);
+        $registry->register('pengaduan', ComplaintPhotoResolver::class);
     }
 
     protected function configureGates(): void

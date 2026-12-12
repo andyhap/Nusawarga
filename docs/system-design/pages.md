@@ -1804,6 +1804,76 @@ export interface LaporanKasShowProps {
 }
 ```
 
+### 4.2zg `Pengaduan/Index` & `Pengaduan/Show` — `GET /pengaduan`, `GET /pengaduan/{aduan}` (FE-ADU-01, BE-50)
+
+Akses: semua akun login yang sudah melewati ganti sandi. Tab `saya` menampilkan pengaduan milik KK sendiri; tab `publik` menampilkan pengaduan yang ditandai publik (`is_public = true`). **Tampilan warga/publik tidak pernah memuat identitas pelapor** (nama, username, KK, atau alamat pelapor tidak ada di props); `actor_label` pada riwayat tanggapan hanya menampilkan label peran (`Ketua RT`, `Sekretaris`, `Pengurus`). Akses `/pengaduan/{aduan}` atau `/files/pengaduan/{publicId}` milik KK lain yang tidak publik menjawab `404`.
+
+```ts
+// resources/js/types/pages/Pengaduan.ts
+export interface PengaduanIndexProps {
+  complaints: Paginated<ResidentComplaintListItem>; // tanpa identitas pelapor
+  categories: ComplaintCategory[];                  // kebersihan, keamanan, infrastruktur, sosial, lainnya
+  statuses: ComplaintStatus[];                      // diterima, diproses, selesai, ditolak
+  upload_rules: UploadRules;                        // max_files: 3, max_kb: 5120, mimes: JPG/PNG/WebP
+  filters: {
+    tab: 'saya' | 'publik';
+    status: 'semua' | ComplaintStatus;
+    category: 'semua' | ComplaintCategory;
+  };
+  can: { create: boolean };                         // true jika akun terhubung KK
+}
+
+export interface PengaduanShowProps {
+  complaint: {
+    public_id: string;
+    category: ComplaintCategory;
+    title: string;
+    description: string;
+    location: string;
+    status: ComplaintStatus;
+    is_public: boolean;
+    is_mine: boolean;
+    created_at: string | null;
+    updated_at: string | null;
+    photos: ComplaintPhotoItem[];                   // url: /files/pengaduan/{publicId}
+    updates: ResidentComplaintUpdateItem[];         // actor_label peran, response, photo penyelesaian opsional
+  };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Kirim pengaduan | `POST /pengaduan` | `{ category, title, description, location, photos?: File[] }` (multipart, maks 3 foto ≤ 5 MB, resize maks 1600 px & strip EXIF) | Wajib terhubung KK (`403` bila tidak, tidak ada pengaduan anonim). Status awal `diterima`, `is_public = false`, audit `complaint.created`, redirect ke `/pengaduan/{aduan}`. |
+
+### 4.2zh `Pengurus/Pengaduan/Index` — `GET /pengurus/pengaduan` (FE-ADU-02, BE-50)
+
+Akses: **Sekretaris dan Ketua** (`ComplaintPolicy::viewAnyPengurus`). Warga dan Bendahara ditolak `403`. Menu `'pengaduan.antrian'` muncul di `nav.items` untuk Sekretaris dan Ketua.
+
+```ts
+// resources/js/types/pages/Pengaduan.ts
+export interface PengurusPengaduanIndexProps {
+  complaints: Paginated<PengurusComplaintRow>; // memuat reporter { display_name, household_public_id, household_address }, photos, updates, allowed_next_statuses, can { update_status, toggle_public }
+  categories: ComplaintCategory[];
+  statuses: ComplaintStatus[];
+  upload_rules: UploadRules;                   // max_files: 1, max_kb: 5120, mimes: JPG/PNG/WebP (foto penyelesaian)
+  filters: {
+    status: 'semua' | ComplaintStatus;
+    category: 'semua' | ComplaintCategory;
+    visibility: 'semua' | 'publik' | 'privat';
+  };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Ubah status & tanggapi | `POST /pengurus/pengaduan/{aduan}/status` | `{ status, response, photo? }` (multipart) | Khusus S/K. Transisi sah: `diterima → diproses|ditolak`, `diproses → selesai|ditolak`. `response` wajib; foto penyelesaian opsional (≤ 5 MB, resize 1600 px). Audit `complaint.status_updated`, kirim notifikasi in-app `ComplaintUpdated` ke pelapor setelah commit (tanpa WA). |
+| Tandai publik / privat | `POST /pengurus/pengaduan/{aduan}/publik` | `{ is_public: boolean }` | Khusus S/K. Mengubah `is_public` kapan saja, audit `complaint.visibility_updated`. |
+
+
 ### 4.3 `Error` — semua route (FE-ERR-01)
 
 Props: `{ status: 403 | 404 | 500 | 503 }`. Hanya dirender saat `APP_DEBUG=false`; saat debug, Laravel menampilkan halaman error bawaan. Status 419 (halaman kedaluwarsa) tidak memakai halaman ini, tetapi redirect kembali dengan `flash.toast = { type: 'error', message }`. Permintaan JSON tidak terpengaruh. Dijaga oleh `tests/Feature/ErrorPageTest.php`.
@@ -1848,8 +1918,8 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Kegiatan/Index`, `Kegiatan/Show` | `/kegiatan`, `/kegiatan/{kegiatan}` | FE-INF-03, 06 | BE-41, BE-52 | final |
 | `KontakDarurat/Index` | `/kontak-darurat` | FE-INF-04 | BE-41 | final |
 | `Pengurus/Informasi/Pengumuman`, `Kegiatan`, `KegiatanKehadiran`, `KontakDarurat` | `/pengurus/pengumuman…`, `/pengurus/kegiatan…`, `/pengurus/kontak-darurat…` | FE-INF-05 | BE-41 | final |
-| `Pengaduan/Index`, `Pengaduan/Show` | `/pengaduan`, `/pengaduan/{aduan}` | FE-ADU-01 | BE-50 | belum |
-| `Pengurus/Pengaduan/Index` | `/pengurus/pengaduan` | FE-ADU-02 | BE-50 | belum |
+| `Pengaduan/Index`, `Pengaduan/Show` | `/pengaduan`, `/pengaduan/{aduan}` | FE-ADU-01 | BE-50 | final |
+| `Pengurus/Pengaduan/Index` | `/pengurus/pengaduan` | FE-ADU-02 | BE-50 | final |
 | `Inventaris/Index`, `Inventaris/Show` | `/inventaris`, `/inventaris/{barang}` | FE-INV-01 | BE-51 | belum |
 | `Pengurus/Inventaris/*` | `/pengurus/inventaris…` | FE-INV-02 | BE-51 | belum |
 | `Pengurus/Dashboard` | `/pengurus/dashboard` | FE-DSB-01 | BE-53 | belum |

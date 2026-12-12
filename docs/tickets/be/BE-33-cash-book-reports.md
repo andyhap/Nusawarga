@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [BE-31](BE-31-dues-payments.md), [BE-23](BE-23-whatsapp-notifications.md) |
 | Mencakup | FR-KAS-01, FR-KAS-02, FR-KAS-03, FR-KAS-04, FR-KAS-05, FR-KAS-06 |
