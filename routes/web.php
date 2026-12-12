@@ -15,6 +15,7 @@ use App\Http\Controllers\Iuran\ResidentDuesController;
 use App\Http\Controllers\Keluarga\DataChangeRequestController as KeluargaDataChangeRequestController;
 use App\Http\Controllers\Keluarga\HouseholdController as KeluargaHouseholdController;
 use App\Http\Controllers\Keuangan\CashReportController as ResidentCashReportController;
+use App\Http\Controllers\Pengaduan\ComplaintController as ResidentComplaintController;
 use App\Http\Controllers\Pengurus\AccountController;
 use App\Http\Controllers\Pengurus\AnnouncementController as PengurusAnnouncementController;
 use App\Http\Controllers\Pengurus\ArrearsController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\Pengurus\BansosProgramController;
 use App\Http\Controllers\Pengurus\BansosReportController;
 use App\Http\Controllers\Pengurus\CashBookController;
 use App\Http\Controllers\Pengurus\CashReportController as PengurusCashReportController;
+use App\Http\Controllers\Pengurus\ComplaintController as PengurusComplaintController;
 use App\Http\Controllers\Pengurus\DataChangeRequestController as PengurusDataChangeRequestController;
 use App\Http\Controllers\Pengurus\DocumentRequestController as PengurusDocumentRequestController;
 use App\Http\Controllers\Pengurus\DocumentSettingController;
@@ -83,6 +85,14 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
     Route::get('/laporan-kas/{bulan}', [ResidentCashReportController::class, 'show'])
         ->where('bulan', '\d{4}-\d{2}')
         ->name('laporan-kas.show');
+
+    Route::prefix('/pengaduan')->name('pengaduan.')->group(function (): void {
+        Route::get('/', [ResidentComplaintController::class, 'index'])->name('index');
+        Route::post('/', [ResidentComplaintController::class, 'store'])->name('store');
+        Route::get('/{complaint}', [ResidentComplaintController::class, 'show'])
+            ->whereUlid('complaint')
+            ->name('show');
+    });
 
     Route::prefix('/notifikasi')->name('notifications.')->group(function (): void {
         Route::get('/', [NotificationController::class, 'index'])->name('index');
@@ -357,5 +367,15 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::post('/{bulan}/tolak', [PengurusCashReportController::class, 'reject'])
             ->where('bulan', '\d{4}-\d{2}')
             ->name('reject');
+    });
+
+    Route::prefix('/pengurus/pengaduan')->name('pengurus.pengaduan.')->group(function (): void {
+        Route::get('/', [PengurusComplaintController::class, 'index'])->name('index');
+        Route::post('/{complaint}/status', [PengurusComplaintController::class, 'updateStatus'])
+            ->whereUlid('complaint')
+            ->name('status');
+        Route::post('/{complaint}/publik', [PengurusComplaintController::class, 'togglePublic'])
+            ->whereUlid('complaint')
+            ->name('public');
     });
 });

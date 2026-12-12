@@ -11,6 +11,7 @@ use App\Domain\Keuangan\Models\CashReport;
 use App\Domain\Keuangan\Models\DuesPayment;
 use App\Domain\Keuangan\Models\DuesType;
 use App\Domain\Notifikasi\Models\WhatsAppMessage;
+use App\Domain\Pengaduan\Models\Complaint;
 use App\Domain\Shared\Audit\AuditLog;
 use App\Domain\Warga\Models\DataChangeRequest;
 use App\Domain\Warga\Models\Household;
@@ -79,6 +80,10 @@ final class NavigationBuilder
 
         if ($user->can('manage', Announcement::class)) {
             $items[] = 'informasi.kelola';
+        }
+
+        if ($user->can('viewAnyPengurus', Complaint::class)) {
+            $items[] = 'pengaduan.antrian';
         }
 
         if ($user->can('viewAny', User::class)) {
