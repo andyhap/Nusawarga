@@ -45,12 +45,26 @@ return new class extends Migration
                 BEFORE UPDATE OR DELETE ON audit_logs
                 FOR EACH ROW
                 EXECUTE FUNCTION prevent_audit_logs_modification();
+        SQL);
 
+        $configuredAppRole = config('database.connections.pgsql.username');
+        $appRole = is_string($configuredAppRole) ? trim($configuredAppRole) : '';
+
+        DB::statement("SELECT set_config('nusawarga.app_role', ?, false)", [$appRole]);
+
+        DB::unprepared(<<<'SQL'
             DO $$
+            DECLARE
+                target_role text;
             BEGIN
-                IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nusawarga_app') THEN
-                    REVOKE UPDATE, DELETE ON TABLE audit_logs FROM nusawarga_app;
-                END IF;
+                FOREACH target_role IN ARRAY ARRAY[
+                    coalesce(current_setting('nusawarga.app_role', true), ''),
+                    current_database() || '_app'
+                ] LOOP
+                    IF target_role <> '' AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname = target_role) THEN
+                        EXECUTE format('REVOKE UPDATE, DELETE ON TABLE audit_logs FROM %I', target_role);
+                    END IF;
+                END LOOP;
             END
             $$;
         SQL);

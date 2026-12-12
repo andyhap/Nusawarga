@@ -1,11 +1,13 @@
 -- Template inisialisasi database & 3 role di PostgreSQL 17 terpusat VPS.
 -- Pola nama mengikuti <db>_{owner,migrate,app} agar tidak bentrok dengan DB dev `nusawarga`.
 --
--- Jalankan oleh superuser postgres (password dikirim lewat psql -v dari stdin/env,
--- BUKAN hardcode di file atau argumen CLI):
---   psql -v ON_ERROR_STOP=1 -U postgres -d postgres \
---     -v migrate_password="..." -v app_password="..." \
---     -f deploy/podman/postgres-init-central.sql.example
+-- Jalankan oleh superuser postgres dengan mengirim password lewat stdin
+-- (JANGAN lewat argumen `-v` di CLI karena terlihat pada daftar proses `ps`):
+--   {
+--     printf "\\set migrate_password '%s'\n" "$MIGRATE_PW"
+--     printf "\\set app_password '%s'\n" "$APP_PW"
+--     cat deploy/podman/postgres-init-central.sql.example
+--   } | psql -v ON_ERROR_STOP=1 -U postgres -d postgres
 --
 -- Untuk staging nanti, ganti `nusawarga_production` menjadi `nusawarga_staging`.
 

@@ -24,6 +24,8 @@ Tmpfs=/var/www/html/storage/framework/views:rw,noexec,nosuid,uid=33,gid=33,size=
 Tmpfs=/var/www/html/storage/framework/cache:rw,noexec,nosuid,uid=33,gid=33,size=16M
 
 [Service]
+Type=oneshot
+RemainAfterExit=no
 Restart=no
 CPUQuota=100%
 MemoryHigh=256M

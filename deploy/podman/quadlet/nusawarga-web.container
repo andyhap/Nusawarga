@@ -2,6 +2,8 @@
 Description=Nusawarga Nginx Web Front
 After=network-online.target nusawarga-app.service
 Requires=nusawarga-app.service
+# Ikut restart saat nusawarga-app restart agar Nginx me-resolve ulang IP bridge `app:9000`.
+PartOf=nusawarga-app.service
 
 [Container]
 # Pin ke digest hasil build CI GHCR (lihat ringkasan job publish).

@@ -56,7 +56,7 @@ Tiga role PostgreSQL pada setiap database lingkungan. Pada lingkungan mandiri (`
 Di Laravel:
 - Koneksi `pgsql` (default) memakai `DB_USERNAME`/`DB_PASSWORD` = `<prefix>_app`.
 - Koneksi `pgsql_migrate` memakai `DB_MIGRATE_USERNAME`/`DB_MIGRATE_PASSWORD` = `<prefix>_migrate`. Migrasi: `php artisan migrate --database=pgsql_migrate`.
-- Koneksi `pgsql_backup` (khusus `spatie/laravel-backup`) memakai `DB_BACKUP_USERNAME`/`DB_BACKUP_PASSWORD` (fallback ke `DB_MIGRATE_*` bila tidak dipisah) agar `pg_dump` dapat membaca seluruh objek schema secara konsisten.
+- Koneksi `pgsql_backup` (khusus `spatie/laravel-backup`) memakai `DB_BACKUP_USERNAME`/`DB_BACKUP_PASSWORD` (fallback ke `DB_USERNAME`/`DB_PASSWORD`, yaitu role `<prefix>_app` yang sudah punya `SELECT` pada seluruh tabel dan sequence di `public`, tanpa hak DDL).
 - `phpunit.xml` memakai `DB_CONNECTION=pgsql_migrate` dan `DB_DATABASE=nusawarga_test`.
 
 Lain-lain:
