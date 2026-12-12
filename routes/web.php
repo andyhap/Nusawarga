@@ -28,6 +28,7 @@ use App\Http\Controllers\Pengurus\BansosReportController;
 use App\Http\Controllers\Pengurus\CashBookController;
 use App\Http\Controllers\Pengurus\CashReportController as PengurusCashReportController;
 use App\Http\Controllers\Pengurus\ComplaintController as PengurusComplaintController;
+use App\Http\Controllers\Pengurus\DashboardController;
 use App\Http\Controllers\Pengurus\DataChangeRequestController as PengurusDataChangeRequestController;
 use App\Http\Controllers\Pengurus\DocumentRequestController as PengurusDocumentRequestController;
 use App\Http\Controllers\Pengurus\DocumentSettingController;
@@ -263,6 +264,10 @@ Route::middleware(['auth', 'pengurus.idle', 'password.changed'])->group(function
         Route::put('/{user}', [RoleController::class, 'update'])->name('update');
         Route::post('/serah-ketua', [RoleController::class, 'handOverKetua'])->name('handover-ketua');
     });
+
+    Route::get('/pengurus/dashboard', [DashboardController::class, 'index'])
+        ->middleware('can:view-dashboard')
+        ->name('pengurus.dashboard');
 
     Route::get('/pengurus/audit', [AuditLogController::class, 'index'])
         ->middleware('can:view-audit-logs')

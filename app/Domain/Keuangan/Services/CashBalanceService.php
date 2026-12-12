@@ -4,8 +4,10 @@ namespace App\Domain\Keuangan\Services;
 
 use App\Domain\Keuangan\Enums\CashDirection;
 use App\Domain\Keuangan\Enums\CashReportStatus;
+use App\Domain\Keuangan\Enums\DuesRateStatus;
 use App\Domain\Keuangan\Models\CashEntry;
 use App\Domain\Keuangan\Models\CashReport;
+use App\Domain\Keuangan\Models\DuesRate;
 use App\Domain\Keuangan\Models\DuesType;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -197,6 +199,23 @@ final class CashBalanceService
             'by_post' => array_values($postMap),
             'by_category' => array_values($categoryMap),
             'dues_compliance' => $compliance,
+        ];
+    }
+
+    /**
+     * Jumlah item keuangan yang menunggu persetujuan Ketua RT (draf tarif & laporan kas diajukan).
+     *
+     * @return array{dues_rates: int, cash_reports: int}
+     */
+    public function pendingApprovals(): array
+    {
+        return [
+            'dues_rates' => DuesRate::query()
+                ->where('status', DuesRateStatus::Draf->value)
+                ->count(),
+            'cash_reports' => CashReport::query()
+                ->where('status', CashReportStatus::Diajukan->value)
+                ->count(),
         ];
     }
 }
