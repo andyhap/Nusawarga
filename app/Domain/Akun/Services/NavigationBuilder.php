@@ -56,6 +56,7 @@ final class NavigationBuilder
 
         if ($user->can('viewAny', DuesPayment::class)) {
             $items[] = 'iuran.pembayaran';
+            $items[] = 'iuran.tunggakan';
         }
 
         if ($user->can('viewAny', DuesType::class)) {

@@ -202,16 +202,32 @@ export interface PengurusKkIndexProps {
     };
 }
 
+export interface HouseholdDuesArrearsByType {
+    dues_type_public_id: string;
+    dues_type_name: string;
+    unpaid_months: string[];
+    unpaid_count: number;
+    arrears_amount: number;
+}
+
 export interface PengurusKkShowProps {
     household: HouseholdDetail;
     residents: ResidentItem[];
     population_events: PopulationEventItem[];
+    dues_summary: {
+        billing_start_month: string;
+        as_of_month: string;
+        total_arrears_months: number;
+        total_arrears_amount: number;
+        by_type: HouseholdDuesArrearsByType[];
+    };
     can: {
         update_household: boolean;
         create_resident: boolean;
         record_mutation: boolean;
         transfer_account: boolean;
         reveal_kk: boolean;
+        update_billing_start: boolean;
     };
 }
 

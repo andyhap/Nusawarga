@@ -66,6 +66,11 @@ final class HouseholdPolicy extends HouseholdOwnedPolicy
         return $actor->isSekretaris();
     }
 
+    public function updateBillingStart(User $actor, Household $household): bool
+    {
+        return $actor->isBendahara();
+    }
+
     public function revealKkNumber(User $actor, Household $household): Response
     {
         if ($actor->hasAnyRole([Role::Sekretaris, Role::Ketua])) {

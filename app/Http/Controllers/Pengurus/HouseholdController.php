@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Pengurus;
 
+use App\Domain\Keuangan\Services\ArrearsCalculator;
 use App\Domain\Shared\Crypto\BlindIndex;
 use App\Domain\Warga\Actions\CreateHouseholdAccount;
 use App\Domain\Warga\Actions\RevealHouseholdKkNumber;
@@ -21,6 +22,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -233,7 +235,7 @@ class HouseholdController extends Controller
             ->with('secret', $created->createdAccount->temporaryPassword);
     }
 
-    public function show(Request $request, Household $household): Response
+    public function show(Request $request, Household $household, ArrearsCalculator $arrearsCalculator): Response
     {
         /** @var User $actor */
         $actor = $request->user();
@@ -290,16 +292,37 @@ class HouseholdController extends Controller
             && $hasActiveHead
             && $activeResidentsCount >= 2;
 
+        $timezone = (string) config('app.timezone', 'Asia/Makassar');
+        $asOfMonth = Date::now($timezone)->startOfMonth();
+        $arrears = $arrearsCalculator->calculateForHousehold($household, $asOfMonth);
+
         return Inertia::render('Pengurus/Kk/Show', [
             'household' => $this->presenter->presentDetail($household),
             'residents' => $residents,
             'population_events' => $events,
+            'dues_summary' => [
+                'billing_start_month' => $household->billing_start_month->format('Y-m'),
+                'as_of_month' => $asOfMonth->format('Y-m'),
+                'total_arrears_months' => $arrears['total_arrears_months'],
+                'total_arrears_amount' => $arrears['total_arrears_amount'],
+                'by_type' => array_values(array_map(
+                    static fn (array $item): array => [
+                        'dues_type_public_id' => $item['dues_type_public_id'],
+                        'dues_type_name' => $item['dues_type_name'],
+                        'unpaid_months' => $item['unpaid_months'],
+                        'unpaid_count' => $item['unpaid_count'],
+                        'arrears_amount' => $item['arrears_amount'],
+                    ],
+                    $arrears['by_type'],
+                )),
+            ],
             'can' => [
                 'update_household' => $actor->can('update', $household),
                 'create_resident' => $actor->can('create', [Resident::class, $household]),
                 'record_mutation' => $actor->can('mutate', $household),
                 'transfer_account' => $canTransferAccount,
                 'reveal_kk' => $actor->can('revealKkNumberAsPengurus', $household),
+                'update_billing_start' => $actor->can('updateBillingStart', $household),
             ],
         ]);
     }
