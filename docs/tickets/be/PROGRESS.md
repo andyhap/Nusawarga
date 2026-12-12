@@ -33,7 +33,7 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 | Tiket | Selesai | Ringkasan hasil |
 |---|---|---|
 | [BE-01](BE-01-scaffold-laravel.md) | 2026-12-09 | Scaffold Laravel 13 + Inertia 3 + Vue TS, PostgreSQL 3 role, halaman Error; disetujui pengguna |
-| [BE-02](BE-02-docker-compose-local.md) | 2026-12-11 | Dockerfile multi-stage, `compose.yaml` lokal, init DB 3 role, `.env.example`; disetujui pengguna dengan verifikasi Docker ditunda (P-01) |
+| [BE-02](BE-02-docker-compose-local.md) | 2026-12-11 | Dockerfile multi-stage, `compose.yaml` lokal, init DB 3 role, `.env.example`; verifikasi Docker selesai lewat P-01 (PR #29) |
 | [BE-03](BE-03-quality-ci.md) | 2026-12-11 | Pest, Larastan, Pint, dan CI GitHub Actions (PR #3 di-merge ke `main`) |
 | [BE-04](BE-04-security-foundation.md) | 2026-12-11 | Enkripsi AES-256-GCM + blind index + cast, `audit_logs` append-only + `AuditLogger`, `SecurityHeaders`, redaksi log |
 | [BE-05](BE-05-private-file-store.md) | 2026-12-11 | `PrivateFileStore`, `ImageProcessor` (`intervention/image` v4 + `exif`, maks. 1600 px, strip EXIF), `PrivateFileDownloadController` (`GET /files/{module}/{publicId}`) |
