@@ -1873,6 +1873,76 @@ Aksi:
 | Ubah status & tanggapi | `POST /pengurus/pengaduan/{aduan}/status` | `{ status, response, photo? }` (multipart) | Khusus S/K. Transisi sah: `diterima → diproses|ditolak`, `diproses → selesai|ditolak`. `response` wajib; foto penyelesaian opsional (≤ 5 MB, resize 1600 px). Audit `complaint.status_updated`, kirim notifikasi in-app `ComplaintUpdated` ke pelapor setelah commit (tanpa WA). |
 | Tandai publik / privat | `POST /pengurus/pengaduan/{aduan}/publik` | `{ is_public: boolean }` | Khusus S/K. Mengubah `is_public` kapan saja, audit `complaint.visibility_updated`. |
 
+### 4.2zi `Inventaris/Index` & `Inventaris/Show` — `GET /inventaris`, `GET /inventaris/{barang}` (FE-INV-01, BE-51)
+
+Akses: semua akun login yang sudah melewati ganti sandi. Katalog menampilkan barang aktif beserta ketersediaan unit berdasarkan rentang tanggal filter (`start_date`, `end_date`, default hari ini zona `Asia/Makassar`). Jadwal terpakai pada `Inventaris/Show` hanya menampilkan rentang tanggal, jumlah unit, dan status (`disetujui`/`dipinjam`) **tanpa identitas peminjam**. Akses `/inventaris/{barang}` untuk barang nonaktif oleh warga/Bendahara menjawab `404`. Aksi batal peminjaman lintas KK menjawab `404`.
+
+```ts
+// resources/js/types/pages/Inventaris.ts
+export interface InventarisIndexProps {
+  items: Paginated<ResidentInventoryItem>;        // hanya barang aktif; memuat booked_units & available_units
+  my_loans: Paginated<ResidentInventoryLoanItem>; // hanya milik KK sendiri; memuat can.cancel
+  conditions: InventoryCondition[];               // baik, rusak_ringan, rusak_berat
+  statuses: InventoryLoanStatus[];                // diajukan, disetujui, ditolak, dibatalkan, dipinjam, dikembalikan
+  filters: {
+    tab: 'katalog' | 'peminjaman';
+    q: string;
+    start_date: string;                           // YYYY-MM-DD
+    end_date: string;                             // YYYY-MM-DD
+  };
+  can: { borrow: boolean };                       // true jika akun terhubung KK
+}
+
+export interface InventarisShowProps {
+  item: ResidentInventoryItem;
+  filters: {
+    start_date: string;
+    end_date: string;
+  };
+  booked_schedules: InventoryScheduleItem[];      // start_date, end_date, quantity, status (tanpa identitas peminjam)
+  can: { borrow: boolean };
+}
+```
+
+Aksi warga:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Ajukan peminjaman | `POST /peminjaman` | `{ item_public_id, quantity, start_date, end_date, purpose }` | Wajib terhubung KK (`403` bila tidak). Cek stok dengan `FOR UPDATE` pada `inventory_items`; ditolak `422` bila `booked + quantity > total_units` atau barang nonaktif. Status awal `diajukan`, audit `inventory_loan.requested`, redirect ke `/inventaris?tab=peminjaman`. |
+| Batalkan peminjaman sendiri | `POST /peminjaman/{pinjam}/batal` | — | Hanya milik KK sendiri (KK lain → `404`). Diizinkan selama status `diajukan` atau `disetujui` (status lain → `422`). Audit `inventory_loan.cancelled`. |
+
+### 4.2zj `Pengurus/Inventaris/Index` — `GET /pengurus/inventaris` (FE-INV-02, BE-51)
+
+Akses: **Sekretaris dan Ketua** (`InventoryItemPolicy::manage`). Warga dan Bendahara ditolak `403`. Menu `'inventaris.kelola'` muncul di `nav.items` dan badge `counts.peminjaman_menunggu` muncul di shared props untuk Sekretaris dan Ketua.
+
+```ts
+// resources/js/types/pages/Inventaris.ts
+export interface PengurusInventarisIndexProps {
+  items: Paginated<PengurusInventoryItemRow>; // memuat active_loans_count, is_active, can.update
+  loans: Paginated<PengurusInventoryLoanRow>; // memuat borrower { household_public_id, head_name, address }, can { approve, reject, cancel, mark_borrowed, mark_returned }
+  conditions: InventoryCondition[];
+  statuses: InventoryLoanStatus[];
+  filters: {
+    tab: 'peminjaman' | 'barang';
+    status: 'semua' | InventoryLoanStatus;
+    q: string;
+  };
+  can: { create_item: boolean };
+}
+```
+
+Aksi pengurus (khusus S/K):
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Tambah barang | `POST /pengurus/inventaris` | `{ name, description?, total_units, condition, is_active? }` | Audit `inventory_item.created`, redirect ke `/pengurus/inventaris?tab=barang`. |
+| Ubah barang | `PUT /pengurus/inventaris/{barang}` | `{ name, description?, total_units, condition, is_active }` | Audit `inventory_item.updated`, redirect ke `/pengurus/inventaris?tab=barang`. |
+| Setujui peminjaman | `POST /pengurus/peminjaman/{pinjam}/setujui` | `{ decision_note? }` | Hanya status `diajukan`. Mengunci `inventory_items` (`FOR UPDATE`) dan mengecek ulang stok beririsan; ditolak `422` bila bentrok. Audit `inventory_loan.approved`, notifikasi in-app `LoanDecided` setelah commit (tanpa WA). |
+| Tolak peminjaman | `POST /pengurus/peminjaman/{pinjam}/tolak` | `{ decision_note }` | Hanya status `diajukan`, `decision_note` wajib. Audit `inventory_loan.rejected`, notifikasi in-app `LoanDecided`. |
+| Batalkan peminjaman disetujui | `POST /pengurus/peminjaman/{pinjam}/batal` | `{ decision_note? }` | Hanya status `disetujui`. Audit `inventory_loan.cancelled`, notifikasi in-app `LoanDecided`. |
+| Tandai dipinjam | `POST /pengurus/peminjaman/{pinjam}/dipinjam` | — | Hanya status `disetujui`. Mengisi `borrowed_at`, audit `inventory_loan.borrowed`. |
+| Tandai dikembalikan | `POST /pengurus/peminjaman/{pinjam}/dikembalikan` | `{ return_condition, return_note?, update_item_condition? }` | Hanya status `dipinjam`. Mengisi `returned_at`, `return_condition`, `return_note`. Jika `update_item_condition: true`, memperbarui `inventory_items.condition` dalam transaksi yang sama. Audit `inventory_loan.returned`. |
+
 
 ### 4.3 `Error` — semua route (FE-ERR-01)
 
@@ -1920,6 +1990,6 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Pengurus/Informasi/Pengumuman`, `Kegiatan`, `KegiatanKehadiran`, `KontakDarurat` | `/pengurus/pengumuman…`, `/pengurus/kegiatan…`, `/pengurus/kontak-darurat…` | FE-INF-05 | BE-41 | final |
 | `Pengaduan/Index`, `Pengaduan/Show` | `/pengaduan`, `/pengaduan/{aduan}` | FE-ADU-01 | BE-50 | final |
 | `Pengurus/Pengaduan/Index` | `/pengurus/pengaduan` | FE-ADU-02 | BE-50 | final |
-| `Inventaris/Index`, `Inventaris/Show` | `/inventaris`, `/inventaris/{barang}` | FE-INV-01 | BE-51 | belum |
-| `Pengurus/Inventaris/*` | `/pengurus/inventaris…` | FE-INV-02 | BE-51 | belum |
+| `Inventaris/Index`, `Inventaris/Show` | `/inventaris`, `/inventaris/{barang}` | FE-INV-01 | BE-51 | final |
+| `Pengurus/Inventaris/Index` | `/pengurus/inventaris` | FE-INV-02 | BE-51 | final |
 | `Pengurus/Dashboard` | `/pengurus/dashboard` | FE-DSB-01 | BE-53 | belum |

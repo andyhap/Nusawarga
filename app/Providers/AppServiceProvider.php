@@ -12,6 +12,8 @@ use App\Domain\Informasi\Models\Announcement;
 use App\Domain\Informasi\Models\EmergencyContact;
 use App\Domain\Informasi\Models\Event as CommunityEvent;
 use App\Domain\Informasi\Services\AnnouncementImageResolver;
+use App\Domain\Inventaris\Models\InventoryItem;
+use App\Domain\Inventaris\Models\InventoryLoan;
 use App\Domain\Keuangan\Models\CashEntry;
 use App\Domain\Keuangan\Models\CashReport;
 use App\Domain\Keuangan\Models\DuesPayment;
@@ -48,6 +50,8 @@ use App\Policies\DuesTypePolicy;
 use App\Policies\EmergencyContactPolicy;
 use App\Policies\EventPolicy;
 use App\Policies\HouseholdPolicy;
+use App\Policies\InventoryItemPolicy;
+use App\Policies\InventoryLoanPolicy;
 use App\Policies\ResidentPolicy;
 use App\Policies\UserPolicy;
 use App\Policies\WhatsAppMessagePolicy;
@@ -122,6 +126,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(CashEntry::class, CashEntryPolicy::class);
         Gate::policy(CashReport::class, CashReportPolicy::class);
         Gate::policy(Complaint::class, ComplaintPolicy::class);
+        Gate::policy(InventoryItem::class, InventoryItemPolicy::class);
+        Gate::policy(InventoryLoan::class, InventoryLoanPolicy::class);
     }
 
     protected function configureEvents(): void

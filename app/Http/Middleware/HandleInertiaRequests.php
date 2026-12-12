@@ -4,6 +4,8 @@ namespace App\Http\Middleware;
 
 use App\Domain\Akun\Services\NavigationBuilder;
 use App\Domain\Dokumen\Models\DocumentRequest;
+use App\Domain\Inventaris\Enums\InventoryLoanStatus;
+use App\Domain\Inventaris\Models\InventoryLoan;
 use App\Domain\Keuangan\Enums\CashReportStatus;
 use App\Domain\Keuangan\Enums\DuesRateStatus;
 use App\Domain\Keuangan\Models\CashReport;
@@ -98,6 +100,12 @@ class HandleInertiaRequests extends Middleware
         if ($user !== null && $user->can('approve-cash-report')) {
             $counts['laporan_kas_menunggu'] = CashReport::query()
                 ->where('status', CashReportStatus::Diajukan->value)
+                ->count();
+        }
+
+        if ($user !== null && $user->can('viewAnyPengurus', InventoryLoan::class)) {
+            $counts['peminjaman_menunggu'] = InventoryLoan::query()
+                ->where('status', InventoryLoanStatus::Diajukan->value)
                 ->count();
         }
 
