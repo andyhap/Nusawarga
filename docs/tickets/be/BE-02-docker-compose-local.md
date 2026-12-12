@@ -74,7 +74,7 @@ Lingkungan lokal yang sama bentuknya dengan staging/production.
 - `compose.yaml` di-parse sebagai YAML; `sh -n` untuk skrip init → OK.
 - `vendor/bin/pint --test` → lulus; `vendor/bin/phpstan analyse` → 0 error; `bunx vue-tsc --noEmit` → lulus; `php artisan test` → 24 lulus, 3 skipped (sama seperti sebelumnya).
 
-**Belum diverifikasi (butuh Docker)** — tiga kriteria pertama tidak dicentang. Langkah manual untuk anggota tim yang punya Docker:
+**Langkah verifikasi Docker** — sudah dijalankan dan lulus lewat P-01 (lihat "Verifikasi Docker (P-01, 2026-12-12)" di bawah). Tetap dipakai sebagai sanity check di VPS (BE-60):
 1. `cp .env.example .env`, isi `DB_PASSWORD`, `DB_MIGRATE_PASSWORD`, `DB_SUPERUSER_PASSWORD` dengan nilai lokal.
 2. `docker compose build app` lalu `docker compose run --rm --no-deps app php artisan key:generate --show`, tempel hasilnya ke `APP_KEY` di `.env`.
 3. `docker compose up -d`, tunggu `db` sehat (`docker compose ps`).
@@ -85,7 +85,7 @@ Lingkungan lokal yang sama bentuknya dengan staging/production.
 8. `docker compose logs queue scheduler` → keduanya berjalan tanpa error.
 
 **Asumsi**
-- Tag image `oven/bun:1.4.5`, `mlocati/php-extension-installer:2`, `composer:2`, `nginx:1.28-alpine`, `php:8.4-fpm-trixie` tersedia di Docker Hub (belum bisa ditarik dari workstation ini).
+- Tag image `oven/bun:1.4.5`, `mlocati/php-extension-installer:2`, `composer:2`, `nginx:1.28-alpine`, `php:8.4-fpm-trixie` tersedia di Docker Hub (terverifikasi saat P-01, 2026-12-12).
 - Font Bunny diunduh saat `bun run build`, jadi build image butuh akses internet.
 
 **Verifikasi Docker (P-01, 2026-12-12)** — Docker Engine 29.10.2 rootless, Compose v5.8.1, `APP_PORT=8080`, `FORWARD_DB_PORT=55432`.
