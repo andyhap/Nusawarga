@@ -12,9 +12,12 @@ use App\Domain\Informasi\Models\Announcement;
 use App\Domain\Informasi\Models\EmergencyContact;
 use App\Domain\Informasi\Models\Event as CommunityEvent;
 use App\Domain\Informasi\Services\AnnouncementImageResolver;
+use App\Domain\Keuangan\Models\CashEntry;
+use App\Domain\Keuangan\Models\CashReport;
 use App\Domain\Keuangan\Models\DuesPayment;
 use App\Domain\Keuangan\Models\DuesRate;
 use App\Domain\Keuangan\Models\DuesType;
+use App\Domain\Keuangan\Services\CashReceiptResolver;
 use App\Domain\Notifikasi\Contracts\WhatsAppSender;
 use App\Domain\Notifikasi\Listeners\HandleDocumentRequestStatusChanged;
 use App\Domain\Notifikasi\Models\WhatsAppMessage;
@@ -31,6 +34,8 @@ use App\Models\User;
 use App\Policies\AnnouncementPolicy;
 use App\Policies\AuditLogPolicy;
 use App\Policies\BansosProgramPolicy;
+use App\Policies\CashEntryPolicy;
+use App\Policies\CashReportPolicy;
 use App\Policies\DataChangeRequestPolicy;
 use App\Policies\DocumentRequestPolicy;
 use App\Policies\DocumentTypePolicy;
@@ -111,6 +116,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(DuesType::class, DuesTypePolicy::class);
         Gate::policy(DuesRate::class, DuesRatePolicy::class);
         Gate::policy(DuesPayment::class, DuesPaymentPolicy::class);
+        Gate::policy(CashEntry::class, CashEntryPolicy::class);
+        Gate::policy(CashReport::class, CashReportPolicy::class);
     }
 
     protected function configureEvents(): void
@@ -126,6 +133,7 @@ class AppServiceProvider extends ServiceProvider
         $registry = $this->app->make(PrivateFileRegistry::class);
         $registry->register('lampiran', DocumentAttachmentResolver::class);
         $registry->register('pengumuman', AnnouncementImageResolver::class);
+        $registry->register('nota', CashReceiptResolver::class);
     }
 
     protected function configureGates(): void

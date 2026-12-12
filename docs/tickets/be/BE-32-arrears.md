@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [BE-31](BE-31-dues-payments.md) |
 | Mencakup | FR-IUR-08, FR-IUR-09, FR-IUR-10 |

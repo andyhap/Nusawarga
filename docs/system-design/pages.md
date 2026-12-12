@@ -1722,6 +1722,88 @@ export interface PengurusIuranTunggakanProps {
 
 Aksi terkait: `PUT /pengurus/kk/{household}/mulai-tagihan` (khusus Bendahara) dengan body `{ billing_start_month: 'YYYY-MM' }` untuk memundurkan atau menyesuaikan awal penagihan KK (juga tersedia pada `Pengurus/Kk/Show` bila `can.update_billing_start === true`).
 
+### 4.2zd `Pengurus/Kas/Index` — `GET /pengurus/kas` (FE-KAS-01, BE-33)
+
+Akses: **Sekretaris, Bendahara, dan Ketua** (`CashEntryPolicy::viewAny`). Warga ditolak `403`. Hanya Bendahara yang dapat mencatat entri kas manual/pembalik (`can.create = true`). Query: `?month=YYYY-MM&post=semua|umum|<dues_type_public_id>&direction=semua|masuk|keluar&category=<category_public_id>`.
+
+```ts
+// resources/js/types/pages/Keuangan.ts
+export type CashDirection = 'masuk' | 'keluar';
+export type CashEntrySource = 'iuran' | 'manual' | 'pembalik';
+
+export interface PengurusKasIndexProps {
+  balances: {
+    total_balance: number;         // saldo total otomatis dari seluruh cash_entries
+    by_post: { dues_type_public_id: string | null; name: string; balance: number }[];
+  };
+  month_summary: {
+    month: string;                 // 'YYYY-MM'
+    opening_balance: number;
+    closing_balance: number;
+    is_locked: boolean;            // true jika cash_reports bulan tsb berstatus diajukan/terbit
+  };
+  entries: Paginated<CashEntryRow>; // setiap baris membawa running_balance & receipt_url (/files/nota/{publicId})
+  categories: { public_id: string; name: string; direction: CashDirection }[];
+  posts: { public_id: string | null; name: string }[];
+  upload_rules: UploadRules;       // max_files: 1, max_kb: 2048, mimes: JPG/PNG/PDF
+  today: string;                   // 'YYYY-MM-DD' (Asia/Makassar)
+  filters: { month: string; post: string; direction: 'semua' | CashDirection; category: string };
+  can: { create: boolean };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Catat entri kas manual / pembalik | `POST /pengurus/kas` | Manual: `{ entry_date, direction, amount, dues_type_public_id?, category_public_id, description, receipt? }` (multipart). Pembalik: `{ entry_date, reverses_entry_public_id, description, receipt? }`. | Khusus Bendahara (`403` untuk peran lain). Nota disimpan terenkripsi di disk privat (`PrivateFileStore`, `/files/nota/{publicId}` hanya untuk S/B/K). Ditolak `422` (`errors.entry_date`) bila bulan `entry_date` sudah terkunci (dijaga trigger DB). Audit `cash_entry.recorded` / `cash_entry.reversed`. |
+
+### 4.2ze `Pengurus/LaporanKas/Index` — `GET /pengurus/laporan-kas` (FE-KAS-02, BE-33)
+
+Akses: **Bendahara dan Ketua** (`CashReportPolicy::viewAnyPengurus`). Warga dan Sekretaris ditolak `403`. Badge `counts.laporan_kas_menunggu` dikirim di shared props untuk Ketua.
+
+```ts
+// resources/js/types/pages/Keuangan.ts
+export interface PengurusLaporanKasIndexProps {
+  reports: PengurusCashReportRow[];
+  next_submittable: {
+    period_month: string;          // 'YYYY-MM' bulan berikutnya yang memenuhi urutan
+    snapshot: CashReportSnapshot;  // pratinjau angka sebelum diajukan
+    can_submit: boolean;
+  } | null;
+  current_month: string;           // 'YYYY-MM'
+  can: { submit: boolean };
+}
+```
+
+Aksi:
+
+| Aksi | Route | Body | Hasil |
+|---|---|---|---|
+| Ajukan / ajukan ulang laporan | `POST /pengurus/laporan-kas/{bulan}/ajukan` | — | Khusus Bendahara. Hanya bulan yang sudah lewat; bulan `X` mewajibkan bulan `X-1` sudah `terbit` (kecuali laporan pertama sistem). Mengunci bulan `X`, menghitung `snapshot`, audit `cash_report.submitted`, kirim notifikasi `CashReportPending` ke Ketua setelah commit. |
+| Setujui & terbitkan laporan | `POST /pengurus/laporan-kas/{bulan}/setujui` | — | Khusus Ketua. Hanya status `diajukan`. Menghitung ulang `snapshot`, ubah ke `terbit`, audit `cash_report.approved`, dispatch job `SendCashReportPublishedNotifications` (queue `notifications`) untuk kirim `CashReportPublished` ke semua akun aktif. |
+| Tolak laporan | `POST /pengurus/laporan-kas/{bulan}/tolak` | `{ rejection_note }` | Khusus Ketua. Hanya status `diajukan`, `rejection_note` wajib. Mengubah status ke `ditolak` (membuka kunci bulan), audit `cash_report.rejected`. |
+
+### 4.2zf `LaporanKas/Index` & `LaporanKas/Show` — `GET /laporan-kas`, `GET /laporan-kas/{bulan}` (FE-KAS-03, BE-33)
+
+Akses: semua akun login yang sudah melewati ganti sandi. Hanya menampilkan laporan berstatus `terbit` (laporan `diajukan`/`ditolak`/tidak ada mengembalikan `404` pada `/laporan-kas/{bulan}`). Tanpa identitas per KK.
+
+```ts
+// resources/js/types/pages/Keuangan.ts
+export interface LaporanKasIndexProps {
+  reports: Paginated<ResidentCashReportListItem>;
+}
+
+export interface LaporanKasShowProps {
+  report: {
+    public_id: string;
+    period_month: string;          // 'YYYY-MM'
+    published_at: string | null;   // ISO 8601 Asia/Makassar
+    snapshot: CashReportSnapshot;  // opening/closing balance, by_post, by_category, dues_compliance
+  };
+}
+```
+
 ### 4.3 `Error` — semua route (FE-ERR-01)
 
 Props: `{ status: 403 | 404 | 500 | 503 }`. Hanya dirender saat `APP_DEBUG=false`; saat debug, Laravel menampilkan halaman error bawaan. Status 419 (halaman kedaluwarsa) tidak memakai halaman ini, tetapi redirect kembali dengan `flash.toast = { type: 'error', message }`. Permintaan JSON tidak terpengaruh. Dijaga oleh `tests/Feature/ErrorPageTest.php`.
@@ -1756,9 +1838,9 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Pengurus/Iuran/Pembayaran` | `/pengurus/iuran/pembayaran` | FE-IUR-02 | BE-31 | final |
 | `Pengurus/Iuran/Tunggakan` | `/pengurus/iuran/tunggakan` | FE-IUR-03 | BE-32 | final |
 | `Pengurus/Iuran/Jenis` | `/pengurus/iuran/jenis` | FE-IUR-04 | BE-30 | final |
-| `Pengurus/Kas/Index` | `/pengurus/kas` | FE-KAS-01 | BE-33 | belum |
-| `Pengurus/LaporanKas/Index` | `/pengurus/laporan-kas` | FE-KAS-02 | BE-33 | belum |
-| `LaporanKas/Index`, `LaporanKas/Show` | `/laporan-kas`, `/laporan-kas/{bulan}` | FE-KAS-03 | BE-33 | belum |
+| `Pengurus/Kas/Index` | `/pengurus/kas` | FE-KAS-01 | BE-33 | final |
+| `Pengurus/LaporanKas/Index` | `/pengurus/laporan-kas` | FE-KAS-02 | BE-33 | final |
+| `LaporanKas/Index`, `LaporanKas/Show` | `/laporan-kas`, `/laporan-kas/{bulan}` | FE-KAS-03 | BE-33 | final |
 | `Pengurus/Bansos/Program` | `/pengurus/bansos/program` | FE-BNS-01 | BE-40 | final |
 | `Pengurus/Bansos/Kelayakan` | `/pengurus/bansos/program/{program}` | FE-BNS-02 | BE-40 | final |
 | `Beranda` | `/` | FE-INF-01 | BE-41 | final |
