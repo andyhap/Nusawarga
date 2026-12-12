@@ -2,7 +2,7 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-12 — P-01 (verifikasi Docker BE-02) dikerjakan dengan Docker rootless di workstation, menunggu review.
+Terakhir diperbarui: 2026-12-12 — P-01 (verifikasi Docker BE-02) selesai dengan Docker rootless di workstation.
 
 ## Ringkasan
 
@@ -73,7 +73,7 @@ Temuan setelah sebuah tiket `done`: bug, celah test, utang teknis, atau hasil re
 
 | ID | Dari tiket | Masalah | Prioritas | Status | Tiket/commit |
 |---|---|---|---|---|---|
-| P-01 | BE-02 | Stack Docker belum pernah dijalankan: `compose up` + migrate, `GET /up` 200, `app` non-root, skrip init DB, dan tag image belum terverifikasi. Langkah ada di Hasil BE-02 | sedang | `review` (2026-12-12, Docker rootless di workstation: semua langkah Hasil BE-02 lulus tanpa perubahan kode; lihat Log kerja BE-02) | — |
+| P-01 | BE-02 | Stack Docker belum pernah dijalankan: `compose up` + migrate, `GET /up` 200, `app` non-root, skrip init DB, dan tag image belum terverifikasi. Langkah ada di Hasil BE-02 | sedang | `done` (2026-12-12, Docker rootless di workstation: semua langkah Hasil BE-02 lulus tanpa perubahan kode; lihat Log kerja BE-02) | PR #29 |
 | P-02 | BE-02 | `compose.yaml` tidak lolos `bun run check` (format YAML) | sedang | `done` | diperbaiki di branch BE-03 |
 
 Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang` · `rendah`.

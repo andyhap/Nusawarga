@@ -55,6 +55,7 @@ Lingkungan lokal yang sama bentuknya dengan staging/production.
 - 2026-12-11 — Pengguna memindahkan tiket ke `done` dengan **verifikasi Docker ditunda ke BE-60** (belum ada Docker di tim; Docker dipasang saat VPS tersedia). Tiga kriteria pertama sengaja tetap tidak dicentang. Tindak lanjut: P-01 di `PROGRESS.md` bagian Perbaikan.
 - 2026-12-12 — P-01: verifikasi Docker dijalankan di workstation dengan Docker Engine 29.10.2 rootless + Compose v5.8.1, dari clone terpisah (agar `.env` dev server tidak tertimpa) dengan `.env` dari `.env.example`, password lokal acak, `APP_PORT=8080` dan `FORWARD_DB_PORT=55432` (Docker rootless tidak bisa bind port < 1024). Semua langkah 1–8 di Hasil lulus tanpa perubahan kode. Tiga kriteria pertama dicentang. Hasil rinci di bagian "Verifikasi Docker (P-01)".
 - 2026-12-12 — Catatan P-01: sebelum migrate pertama, `queue` restart berulang (tabel `cache` belum ada) lalu stabil sendiri setelah migrate berkat `restart: unless-stopped`. Ini urutan wajar, bukan bug; tidak diubah.
+- 2026-12-12 — Pengguna menyetujui P-01 sebagai `done`; seluruh kriteria BE-02 kini terverifikasi.
 
 ## Hasil
 
