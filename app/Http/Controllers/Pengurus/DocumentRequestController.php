@@ -13,6 +13,7 @@ use App\Domain\Dokumen\Actions\VerifyDocumentRequest;
 use App\Domain\Dokumen\Enums\DocumentRequestStatus;
 use App\Domain\Dokumen\Models\DocumentRequest;
 use App\Domain\Dokumen\Services\DocumentRequestPresenter;
+use App\Domain\Dokumen\Services\DocumentRequestSummaryService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pengurus\DocumentRequestNoteRequest;
 use App\Http\Requests\Pengurus\DocumentRequestOptionalNoteRequest;
@@ -26,8 +27,11 @@ use Inertia\Response;
 
 class DocumentRequestController extends Controller
 {
-    public function index(Request $request, DocumentRequestPresenter $presenter): Response
-    {
+    public function index(
+        Request $request,
+        DocumentRequestPresenter $presenter,
+        DocumentRequestSummaryService $summaryService,
+    ): Response {
         Gate::authorize('viewAnyPengurus', DocumentRequest::class);
 
         /** @var User $actor */
@@ -74,26 +78,7 @@ class DocumentRequestController extends Controller
             ->values()
             ->all();
 
-        $rawCounts = DocumentRequest::query()
-            ->selectRaw('status, COUNT(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status')
-            ->map(static fn (mixed $value): int => (int) $value)
-            ->all();
-
-        $statusCounts = [
-            'perlu_tindakan' => 0,
-            'semua' => array_sum($rawCounts),
-        ];
-
-        foreach (DocumentRequestStatus::values() as $statusValue) {
-            $count = $rawCounts[$statusValue] ?? 0;
-            $statusCounts[$statusValue] = $count;
-
-            if (in_array($statusValue, $actionableStatuses, true)) {
-                $statusCounts['perlu_tindakan'] += $count;
-            }
-        }
+        $statusCounts = $summaryService->statusCountsFor($actor);
 
         return Inertia::render('Pengurus/Dokumen/Index', [
             'requests' => [
@@ -280,18 +265,6 @@ class DocumentRequestController extends Controller
      */
     public static function actionableStatusesFor(User $user): array
     {
-        $statuses = [];
-
-        if ($user->isSekretaris()) {
-            $statuses[] = DocumentRequestStatus::Diajukan->value;
-            $statuses[] = DocumentRequestStatus::Disetujui->value;
-            $statuses[] = DocumentRequestStatus::Dicetak->value;
-        }
-
-        if ($user->isKetua()) {
-            $statuses[] = DocumentRequestStatus::Diverifikasi->value;
-        }
-
-        return array_values(array_unique($statuses));
+        return DocumentRequestSummaryService::actionableStatusesFor($user);
     }
 }

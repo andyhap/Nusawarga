@@ -34,6 +34,10 @@ final class NavigationBuilder
 
         $items = [];
 
+        if ($user->can('view-dashboard')) {
+            $items[] = 'dashboard';
+        }
+
         if ($user->can('viewAny', Household::class)) {
             $items[] = 'warga.kk';
         }

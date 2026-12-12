@@ -1964,6 +1964,42 @@ Aksi pengurus (khusus S/K):
 | Tandai dikembalikan | `POST /pengurus/peminjaman/{pinjam}/dikembalikan` | `{ return_condition, return_note?, update_item_condition? }` | Hanya status `dipinjam`. Mengisi `returned_at`, `return_condition`, `return_note`. Jika `update_item_condition: true`, memperbarui `inventory_items.condition` dalam transaksi yang sama. Audit `inventory_loan.returned`. |
 
 
+### 4.2zk `Pengurus/Dashboard` — `GET /pengurus/dashboard` (FE-DSB-01, BE-53)
+
+Akses: **khusus Ketua RT** (`Gate::authorize('view-dashboard')` dan middleware `can:view-dashboard`). Warga, Sekretaris, Bendahara, maupun Sekretaris+Bendahara ditolak `403`. Menu `'dashboard'` muncul di `nav.items` hanya untuk Ketua. Seluruh angka dihitung oleh service modul asal (`DocumentRequestSummaryService`, `CashBalanceService`, `ArrearsCalculator`, `PopulationStatisticsService`) tanpa logika hitung ganda.
+
+```ts
+// resources/js/types/pages/Dashboard.ts
+export interface PengurusDashboardProps {
+  pending_approvals: {
+    documents: number;    // jumlah surat berstatus 'diverifikasi'
+    dues_rates: number;   // jumlah tarif iuran berstatus 'draf'
+    cash_reports: number; // jumlah laporan kas berstatus 'diajukan'
+    total: number;
+  };
+  documents: {
+    status_counts: Record<string, number>; // identik dengan status_counts di Pengurus/Dokumen/Index
+  };
+  finance: {
+    current_month: string; // YYYY-MM (Asia/Makassar)
+    cash_balance: number;  // rupiah (bigint), identik dengan balances.total_balance di Pengurus/Kas/Index
+    cash_by_post: CashPostBalance[];
+    dues_compliance: {
+      eligible_households: number;
+      paid_households: number;
+      paid_percentage: number; // % KK lunas bulan berjalan (FR-DSB-02)
+    };
+    arrears: {
+      total_amount: number;            // rupiah, identik dengan summary.total_arrears_amount di Pengurus/Iuran/Tunggakan
+      total_months: number;            // identik dengan summary.total_arrears_months
+      households_with_arrears: number; // identik dengan summary.households_with_arrears
+      as_of_month: string;             // YYYY-MM
+    };
+  };
+  statistics: PopulationStatisticsData; // identik dengan statistics di Statistik/Index (termasuk supresi <3)
+}
+```
+
 ### 4.3 `Error` — semua route (FE-ERR-01)
 
 Props: `{ status: 403 | 404 | 500 | 503 }`. Hanya dirender saat `APP_DEBUG=false`; saat debug, Laravel menampilkan halaman error bawaan. Status 419 (halaman kedaluwarsa) tidak memakai halaman ini, tetapi redirect kembali dengan `flash.toast = { type: 'error', message }`. Permintaan JSON tidak terpengaruh. Dijaga oleh `tests/Feature/ErrorPageTest.php`.
@@ -2012,4 +2048,4 @@ Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode
 | `Pengurus/Pengaduan/Index` | `/pengurus/pengaduan` | FE-ADU-02 | BE-50 | final |
 | `Inventaris/Index`, `Inventaris/Show` | `/inventaris`, `/inventaris/{barang}` | FE-INV-01 | BE-51 | final |
 | `Pengurus/Inventaris/Index` | `/pengurus/inventaris` | FE-INV-02 | BE-51 | final |
-| `Pengurus/Dashboard` | `/pengurus/dashboard` | FE-DSB-01 | BE-53 | belum |
+| `Pengurus/Dashboard` | `/pengurus/dashboard` | FE-DSB-01 | BE-53 | final |
