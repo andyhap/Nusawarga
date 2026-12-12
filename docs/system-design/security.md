@@ -64,7 +64,7 @@ Catatan jadwal: skema kolom (`*_encrypted`, `*_bidx`, `*_last4`) dan cast sudah 
 | Referrer-Policy | `strict-origin-when-cross-origin` |
 | Permissions-Policy | `camera=(), microphone=(), geolocation=()` |
 
-Header-header ini dipasang oleh middleware `SecurityHeaders`. TLS dari Let's Encrypt diterminasi di Nginx.
+Header-header ini dipasang oleh middleware `SecurityHeaders`. TLS diterminasi di Nginx host (Let's Encrypt, mode Docker) atau di Cloudflare Edge lewat Cloudflare Tunnel (mode Podman/Traefik). Penanganan header reverse proxy diatur lewat variabel `.env` (`TRUSTED_PROXIES`, `TRUST_CLOUDFLARE_HEADERS`, `APP_FORCE_HTTPS`).
 
 ## 7. Log aplikasi & error
 

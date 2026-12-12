@@ -118,6 +118,28 @@ return [
             'timezone' => env('APP_TIMEZONE', 'Asia/Makassar'),
         ],
 
+        // Koneksi khusus pg_dump oleh spatie/laravel-backup (BE-61).
+        // Menghasilkan arsip format custom (-Fc) tanpa owner/privileges agar mudah dipulihkan
+        // pada lingkungan target yang memiliki nama role berbeda.
+        'pgsql_backup' => [
+            'driver' => 'pgsql',
+            'url' => env('DB_BACKUP_URL'),
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '5432'),
+            'database' => env('DB_DATABASE', 'laravel'),
+            'username' => env('DB_BACKUP_USERNAME', env('DB_MIGRATE_USERNAME', 'nusawarga_migrate')),
+            'password' => env('DB_BACKUP_PASSWORD', env('DB_MIGRATE_PASSWORD', '')),
+            'charset' => env('DB_CHARSET', 'utf8'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => env('DB_SSLMODE', 'prefer'),
+            'timezone' => env('APP_TIMEZONE', 'Asia/Makassar'),
+            'dump' => [
+                'addExtraOption' => '--format=custom --no-owner --no-privileges',
+            ],
+        ],
+
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DB_URL'),

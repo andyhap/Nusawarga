@@ -1,0 +1,37 @@
+[Unit]
+Description=Nusawarga Nginx Web Front
+After=network-online.target nusawarga-app.service
+Requires=nusawarga-app.service
+
+[Container]
+# Pin ke digest hasil build CI GHCR (lihat ringkasan job publish).
+# Tag acuan: main / sha-<commit>
+Image=ghcr.io/andyhap/nusawarga-web@sha256:GANTI_DENGAN_DIGEST_WEB_GHCR
+ContainerName=nusawarga-web
+Network=nusawarga.network
+# Hanya bind ke loopback untuk diteruskan Traefik (18110 prod; 18120 bila staging ditambahkan).
+PublishPort=127.0.0.1:18110:80
+
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=ALL
+# nginx:1.28-alpine memulai master sebagai root lalu turun ke user nginx di port 80 internal.
+AddCapability=CHOWN SETGID SETUID NET_BIND_SERVICE
+Tmpfs=/tmp:rw,noexec,nosuid,size=16M
+Tmpfs=/var/cache/nginx:rw,noexec,nosuid,size=32M
+Tmpfs=/var/run:rw,noexec,nosuid,size=4M
+
+HealthCmd=wget -qO- http://127.0.0.1/up
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+
+[Service]
+Restart=always
+RestartSec=5
+CPUQuota=50%
+MemoryHigh=64M
+MemoryMax=128M
+
+[Install]
+WantedBy=default.target

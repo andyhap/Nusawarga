@@ -2,13 +2,13 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-12 — P-01 (verifikasi Docker BE-02) selesai dengan Docker rootless di workstation.
+Terakhir diperbarui: 2026-12-12 — Fase repositori BE-60 (deploy universal Docker + Podman Quadlet, GHCR, proxy) dan BE-61 (backup R2 terenkripsi AES-256) selesai dan menunggu review; eksekusi langsung ke VPS menyusul.
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 0 | 0 | 0 | 27 | 2 |
+| 0 | 0 | 2 | 27 | 0 |
 
 ## Sedang dikerjakan
 
@@ -26,7 +26,8 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 
 | Tiket | Selesai dikerjakan | Yang perlu dicek |
 |---|---|---|
-| — | | |
+| [BE-60](BE-60-deploy-vps.md) | 2026-12-12 | Fase repo lengkap (Docker Compose + Podman Quadlet + GHCR + proxy/HTTPS + runbook + test); eksekusi live di VPS & uji rollback menyusul sebelum `done` |
+| [BE-61](BE-61-backup-r2.md) | 2026-12-12 | Fase repo lengkap (`spatie/laravel-backup` + R2 + `pg_dump` 17 + jadwal + test enkripsi AES-256 + runbook); uji pemulihan dari bucket R2 asli di VPS menyusul sebelum `done` |
 
 ## Selesai
 
@@ -64,8 +65,7 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensinya `done`.
 
 | Tiket | Alasan | Dibuka oleh |
 |---|---|---|
-| [BE-60](BE-60-deploy-vps.md) | VPS dan domain belum dibeli | Tim membeli VPS + domain |
-| [BE-61](BE-61-backup-r2.md) | Bucket dan token R2 belum ada; menunggu BE-60 | Tim membuat bucket R2 |
+| — | | |
 
 ## Perbaikan dari tiket yang sudah selesai
 
@@ -109,5 +109,5 @@ Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang
 | [BE-52](BE-52-event-documentation.md) | Arsip dokumentasi kegiatan | 2 | BE-41, BE-05 | `done` |
 | [BE-53](BE-53-dashboard.md) | Dashboard Ketua | 2 | BE-21, BE-33, BE-13 | `done` |
 | [BE-54](BE-54-encryption-finalize.md) | Finalisasi enkripsi dan rotasi kunci | 2 | BE-05 | `done` |
-| [BE-60](BE-60-deploy-vps.md) | Deploy staging dan production di VPS | 2 | BE-02 | `blocked` |
-| [BE-61](BE-61-backup-r2.md) | Backup harian terenkripsi ke Cloudflare R2 | 2 | BE-60 | `blocked` |
+| [BE-60](BE-60-deploy-vps.md) | Deploy staging dan production di VPS | 2 | BE-02 | `review` |
+| [BE-61](BE-61-backup-r2.md) | Backup harian terenkripsi ke Cloudflare R2 | 2 | BE-60 | `review` |

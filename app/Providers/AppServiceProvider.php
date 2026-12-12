@@ -28,6 +28,7 @@ use App\Domain\Notifikasi\Services\WhatsAppSenderFactory;
 use App\Domain\Pengaduan\Models\Complaint;
 use App\Domain\Pengaduan\Services\ComplaintPhotoResolver;
 use App\Domain\Shared\Audit\AuditLog;
+use App\Domain\Shared\Backup\LogBackupEvents;
 use App\Domain\Shared\Crypto\BlindIndex;
 use App\Domain\Shared\Crypto\FieldEncrypter;
 use App\Domain\Shared\Files\PrivateFileRegistry;
@@ -64,9 +65,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
+use Spatie\Backup\Events\BackupHasFailed;
+use Spatie\Backup\Events\BackupWasSuccessful;
+use Spatie\Backup\Events\CleanupHasFailed;
+use Spatie\Backup\Events\CleanupWasSuccessful;
+use Spatie\Backup\Events\HealthyBackupWasFound;
+use Spatie\Backup\Events\UnhealthyBackupWasFound;
 use Symfony\Component\HttpFoundation\Response;
 
 class AppServiceProvider extends ServiceProvider
@@ -105,6 +113,10 @@ class AppServiceProvider extends ServiceProvider
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
         );
+
+        if ((bool) config('app.force_https', false)) {
+            URL::forceScheme('https');
+        }
     }
 
     protected function configurePolicies(): void
@@ -137,6 +149,13 @@ class AppServiceProvider extends ServiceProvider
             DocumentRequestStatusChanged::class,
             HandleDocumentRequestStatusChanged::class,
         );
+
+        Event::listen(BackupWasSuccessful::class, [LogBackupEvents::class, 'handleBackupWasSuccessful']);
+        Event::listen(BackupHasFailed::class, [LogBackupEvents::class, 'handleBackupHasFailed']);
+        Event::listen(CleanupWasSuccessful::class, [LogBackupEvents::class, 'handleCleanupWasSuccessful']);
+        Event::listen(CleanupHasFailed::class, [LogBackupEvents::class, 'handleCleanupHasFailed']);
+        Event::listen(HealthyBackupWasFound::class, [LogBackupEvents::class, 'handleHealthyBackupWasFound']);
+        Event::listen(UnhealthyBackupWasFound::class, [LogBackupEvents::class, 'handleUnhealthyBackupWasFound']);
     }
 
     protected function configurePrivateFiles(): void

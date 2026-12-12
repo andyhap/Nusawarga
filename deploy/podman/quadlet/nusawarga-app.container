@@ -1,0 +1,40 @@
+[Unit]
+Description=Nusawarga PHP-FPM Application
+After=network-online.target nusawarga-network.service
+Wants=network-online.target
+
+[Container]
+# Pin ke digest hasil build CI GHCR (lihat ringkasan job publish).
+# Tag acuan: main / sha-<commit>
+Image=ghcr.io/andyhap/nusawarga-app@sha256:GANTI_DENGAN_DIGEST_APP_GHCR
+ContainerName=nusawarga-app
+Network=nusawarga.network
+NetworkAlias=app
+EnvironmentFile=%h/.config/nusawarga/app.env
+
+Volume=%h/data/private:/var/www/html/storage/app/private:rw
+Volume=%h/data/logs:/var/www/html/storage/logs:rw
+
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=ALL
+Tmpfs=/tmp:rw,noexec,nosuid,size=64M
+Tmpfs=/var/www/html/storage/fonts:rw,noexec,nosuid,uid=33,gid=33,size=32M
+Tmpfs=/var/www/html/storage/framework/views:rw,noexec,nosuid,uid=33,gid=33,size=32M
+Tmpfs=/var/www/html/storage/framework/cache:rw,noexec,nosuid,uid=33,gid=33,size=32M
+Tmpfs=/var/www/html/storage/framework/sessions:rw,noexec,nosuid,uid=33,gid=33,size=16M
+
+HealthCmd=php -r 'exit(@fsockopen("127.0.0.1",9000) ? 0 : 1);'
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+
+[Service]
+Restart=always
+RestartSec=5
+CPUQuota=100%
+MemoryHigh=320M
+MemoryMax=512M
+
+[Install]
+WantedBy=default.target

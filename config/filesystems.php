@@ -60,6 +60,21 @@ return [
             'report' => false,
         ],
 
+        // Disk backup offsite Cloudflare R2 (BE-61 / FR-SEC-05).
+        // Memakai API token bucket-scoped (Object Read & Write) yang terpisah dari backup infra VPS.
+        'r2_backup' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => env('R2_REGION', 'auto'),
+            'bucket' => env('R2_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'root' => trim((string) env('R2_BACKUP_PREFIX', ''), '/'),
+            'use_path_style_endpoint' => true,
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*
