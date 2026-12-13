@@ -168,10 +168,12 @@ final class RecordCashEntry
         ?string $receiptPath,
         User $actor,
     ): CashEntry {
+        // Tanpa FOR UPDATE: role aplikasi tidak punya hak UPDATE pada cash_entries (append-only),
+        // sedangkan PostgreSQL mensyaratkan hak itu untuk mengunci baris. Pembalik ganda yang
+        // berbalapan ditahan oleh indeks unik reverses_entry_id.
         /** @var CashEntry $target */
         $target = CashEntry::query()
             ->whereKey($targetEntryId)
-            ->lockForUpdate()
             ->firstOrFail();
 
         if ($target->source !== CashEntrySource::Manual) {
@@ -240,6 +242,15 @@ final class RecordCashEntry
             ) {
                 throw ValidationException::withMessages([
                     'entry_date' => 'Bulan pada tanggal transaksi sudah terkunci oleh laporan kas. Catat transaksi atau koreksi di bulan berjalan.',
+                ]);
+            }
+
+            if (
+                (string) $exception->getCode() === '23505'
+                && str_contains($exception->getMessage(), 'reverses_entry_id')
+            ) {
+                throw ValidationException::withMessages([
+                    'reverses_entry_public_id' => 'Entri kas ini sudah memiliki entri pembalik.',
                 ]);
             }
 
