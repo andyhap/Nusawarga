@@ -1655,7 +1655,7 @@ export type ResidentDuesMonthStatus = 'belum' | 'lunas' | 'keringanan' | 'tidak_
 
 export interface ResidentDuesMonthItem {
   period_month: string;            // 'YYYY-MM'
-  status: ResidentDuesMonthStatus; // 'tidak_ditagih' untuk bulan sebelum billing_start_month
+  status: ResidentDuesMonthStatus; // 'tidak_ditagih' untuk bulan sebelum billing_start_month atau bulan tanpa tarif disetujui
   amount: number | null;           // snapshot bayar/0 keringanan/tarif berlaku bulan tsb
   paid_on: string | null;          // 'YYYY-MM-DD' bila lunas/keringanan
 }
