@@ -144,9 +144,10 @@ class ResidentDuesController extends Controller
                     static fn (DuesRate $rate): bool => $rate->effective_from->toDateString() <= $monthDate,
                 );
 
+                // Bulan tanpa tarif disetujui tidak ditagih (sama dengan ArrearsCalculator).
                 $months[] = [
                     'period_month' => $monthStr,
-                    'status' => 'belum',
+                    'status' => $monthRate === null ? 'tidak_ditagih' : 'belum',
                     'amount' => $monthRate?->amount,
                     'paid_on' => null,
                 ];

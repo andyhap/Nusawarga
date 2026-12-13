@@ -339,3 +339,31 @@ test('kontrak halaman Iuran/Index, Pengurus/Iuran/Tunggakan, dan bagian iuran Pe
 
     Date::setTestNow();
 });
+
+test('bulan sebelum tarif pertama berlaku tampil tidak ditagih di Iuran/Index, sesuai perhitungan tunggakan', function () {
+    Date::setTestNow(Date::create(2026, 12, 12, 10, 0, 0, 'Asia/Makassar'));
+
+    $ketua = userWithRole('ketua');
+    $household = createArrearsHousehold('Warga Tarif Baru', '6408040101903008', '2026-01-01');
+    $bendahara = userWithRole('bendahara');
+    $warga = userWithRole('warga', ['household_id' => $household->id]);
+
+    $type = DuesType::query()->create(['name' => 'Iuran Sosial', 'is_active' => true]);
+    addApprovedRate($type, 5000, '2026-06-01', $bendahara, $ketua);
+
+    $this->actingAs($warga)
+        ->get(route('iuran.index', ['year' => 2026]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Iuran/Index')
+            ->where('summary.total_arrears_months', 7)
+            ->where('summary.total_arrears_amount', 35000)
+            ->where('dues_types.0.months.0.status', 'tidak_ditagih') // 2026-01
+            ->where('dues_types.0.months.0.amount', null)
+            ->where('dues_types.0.months.4.status', 'tidak_ditagih') // 2026-05
+            ->where('dues_types.0.months.5.status', 'belum')         // 2026-06
+            ->where('dues_types.0.months.5.amount', 5000)
+        );
+
+    Date::setTestNow();
+});
