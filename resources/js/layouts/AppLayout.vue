@@ -38,6 +38,9 @@ import { home, logout } from '@/routes';
 import { index as notificationsIndex } from '@/routes/notifications';
 import { edit as editPassword } from '@/routes/password';
 import type { BreadcrumbItem } from '@/types';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 const { breadcrumbs = [] } = defineProps<{
     breadcrumbs?: BreadcrumbItem[];
@@ -55,9 +58,6 @@ const [DefineNavGroups, ReuseNavGroups] = createReusableTemplate<{
 const user = computed(() => page.props.auth?.user ?? null);
 const isForcedPasswordChange = computed(
     () => user.value?.must_change_password === true,
-);
-const rtLabel = computed(
-    () => page.props.app?.rt_label ?? 'RT 66 Sangatta Utara',
 );
 const counts = computed(() => page.props.counts);
 const unreadNotificationsCount = computed(() => {

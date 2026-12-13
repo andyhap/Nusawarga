@@ -49,6 +49,9 @@ import type {
     PengaduanIndexProps,
 } from '@/types/pages/Pengaduan';
 import type { DataTableColumn } from '@/types/shared';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 type ComplaintTab = 'saya' | 'publik';
 type StatusFilter = 'semua' | ComplaintStatus;
@@ -336,8 +339,8 @@ function submitComplaint(): void {
                     Pengaduan Warga
                 </h1>
                 <p class="text-sm text-slate-600">
-                    Kirim laporan kendala lingkungan RT 66 dan pantau tindak
-                    lanjut dari pengurus.
+                    Kirim laporan kendala lingkungan {{ rtLabel }} dan pantau
+                    tindak lanjut dari pengurus.
                 </p>
             </div>
 

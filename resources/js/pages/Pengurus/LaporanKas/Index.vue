@@ -32,6 +32,9 @@ import type {
     PengurusCashReportRow,
     PengurusLaporanKasIndexProps,
 } from '@/types/pages/Keuangan';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 const props = defineProps<PengurusLaporanKasIndexProps>();
 
@@ -87,7 +90,7 @@ const approveDialogDescription = computed(() => {
 
     const monthLabel = formatMonthLabel(approveTarget.value.period_month);
 
-    return `Laporan kas periode ${monthLabel} akan disetujui, dibekukan sebagai arsip resmi, dan langsung diterbitkan agar dapat dibaca oleh seluruh warga RT 66.`;
+    return `Laporan kas periode ${monthLabel} akan disetujui, dibekukan sebagai arsip resmi, dan langsung diterbitkan agar dapat dibaca oleh seluruh warga ${rtLabel.value}.`;
 });
 
 const rejectDialogDescription = computed(() => {

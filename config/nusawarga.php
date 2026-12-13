@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'rt_label' => env('NUSAWARGA_RT_LABEL', 'RT 66 Sangatta Utara'),
+    // Label wilayah di header, teks halaman, dan pesan WA. Atur per instalasi lewat .env.
+    'rt_label' => env('NUSAWARGA_RT_LABEL', 'RT'),
 
     'auth' => [
         'pengurus_idle_timeout_minutes' => (int) env('PENGURUS_IDLE_TIMEOUT_MINUTES', 480),

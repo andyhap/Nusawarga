@@ -27,17 +27,17 @@ Alur:
 Templat pesan (teks tetap di kode, tanpa NIK/No. KK):
 
 ```
-[Nusawarga RT 66] Pengajuan {jenis_surat} atas nama {nama_pemohon}:
+[Nusawarga {rt_label}] Pengajuan {jenis_surat} atas nama {nama_pemohon}:
 SIAP DIAMBIL. {instruksi_pengambilan}
 
-[Nusawarga RT 66] Pengajuan {jenis_surat} atas nama {nama_pemohon}
+[Nusawarga {rt_label}] Pengajuan {jenis_surat} atas nama {nama_pemohon}
 PERLU PERBAIKAN: {catatan}. Silakan perbaiki melalui aplikasi.
 
-[Nusawarga RT 66] Pengajuan {jenis_surat} atas nama {nama_pemohon}
+[Nusawarga {rt_label}] Pengajuan {jenis_surat} atas nama {nama_pemohon}
 DITOLAK: {alasan}.
 ```
 
-`{instruksi_pengambilan}` diambil dari `app_settings.pickup_instructions` (diatur pengurus), sehingga jam dan lokasi bisa diubah tanpa ubah kode.
+`{rt_label}` diambil dari `NUSAWARGA_RT_LABEL` (`config('nusawarga.rt_label')`). `{instruksi_pengambilan}` diambil dari `app_settings.pickup_instructions` (diatur pengurus), sehingga jam dan lokasi bisa diubah tanpa ubah kode.
 
 Nomor dinormalisasi ke `62…`: input `08…` diubah menjadi `628…`, sedangkan `+62` atau spasi dibersihkan. Panjang divalidasi antara 10 dan 15 digit.
 

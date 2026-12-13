@@ -83,9 +83,10 @@ final class CreateDocumentType
     private function defaultBodyHtml(string $name): string
     {
         $escapedName = e($name);
+        $escapedRtLabel = e((string) config('nusawarga.rt_label'));
 
         return "<h3 style=\"text-align:center;\"><strong>{$escapedName}</strong></h3>"
-            .'<p>Yang bertanda tangan di bawah ini, Ketua RT 66 Sangatta Utara, menerangkan bahwa:</p>'
+            ."<p>Yang bertanda tangan di bawah ini, Ketua {$escapedRtLabel}, menerangkan bahwa:</p>"
             .'<table>'
             .'<tr><td>Nama</td><td>: {{nama}}</td></tr>'
             .'<tr><td>NIK</td><td>: {{nik}}</td></tr>'

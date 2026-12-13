@@ -16,6 +16,9 @@ import { computed } from 'vue';
 import { DateLabel, EmptyState } from '@/components/shared';
 import { Button } from '@/components/ui/button';
 import type { BerandaProps } from '@/types/pages/Informasi';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 const props = defineProps<BerandaProps>();
 
@@ -23,10 +26,6 @@ const page = usePage();
 
 const greetingName = computed(
     () => page.props.auth.user?.display_name?.trim() || 'Warga',
-);
-
-const rtLabel = computed(
-    () => page.props.app?.rt_label ?? 'RT 66 Sangatta Utara',
 );
 
 const shortcuts = [

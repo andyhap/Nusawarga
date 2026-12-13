@@ -54,6 +54,9 @@ import type {
     PengurusInventoryLoanRow,
 } from '@/types/pages/Inventaris';
 import type { DataTableColumn } from '@/types/shared';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 type LoanStatusFilter = 'semua' | InventoryLoanStatus;
 type SimpleLoanAction = 'approve' | 'cancel' | 'mark_borrowed';
@@ -154,7 +157,7 @@ const hasItemSearch = computed(() => props.filters.q.trim() !== '');
 const loanEmptyDescription = computed(() =>
     isLoanFiltered.value
         ? 'Tidak ada pengajuan peminjaman dengan status yang dipilih.'
-        : 'Pengajuan peminjaman barang dari warga RT 66 akan ditampilkan di sini.',
+        : `Pengajuan peminjaman barang dari warga ${rtLabel.value} akan ditampilkan di sini.`,
 );
 
 const itemEmptyTitle = computed(() =>
@@ -625,8 +628,8 @@ function submitItemForm(): void {
                 Kelola Inventaris &amp; Peminjaman
             </h1>
             <p class="text-sm text-slate-600">
-                Kelola daftar barang inventaris RT 66 serta antrian peminjaman
-                warga.
+                Kelola daftar barang inventaris {{ rtLabel }} serta antrian
+                peminjaman warga.
             </p>
         </header>
 

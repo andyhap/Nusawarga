@@ -50,7 +50,7 @@ Dikirim lewat `HandleInertiaRequests::share`. Hanya data kecil dan tidak sensiti
 
 ```ts
 export interface SharedProps {
-  app: { name: string; rt_label: string };                // "Nusawarga", "RT 66 Sangatta Utara"
+  app: { name: string; rt_label: string };                // APP_NAME, NUSAWARGA_RT_LABEL (contoh "RT 66 Sangatta Utara"); FE tidak punya label cadangan sendiri
   auth: {
     user: {
       public_id: string;

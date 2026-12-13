@@ -3,12 +3,11 @@ import { Head, Link, usePage } from '@inertiajs/vue3';
 import { Home, LayoutDashboard } from '@lucide/vue';
 import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 const page = usePage();
-
-const rtLabel = computed(
-    () => page.props.app?.rt_label ?? 'RT 66 Sangatta Utara',
-);
 
 const canOpenKetuaDashboard = computed(
     () =>

@@ -6,6 +6,14 @@ Format entri: tanggal, keputusan, alasan singkat, dokumen yang terdampak.
 
 ---
 
+## 2026-12-14 — Label wilayah RT hanya dari `NUSAWARGA_RT_LABEL`
+
+- Label wilayah (header, teks halaman, notifikasi laporan kas terbit, awalan pesan WA `[Nusawarga {rt_label}]`, dan kalimat pembuka templat awal jenis surat baru) hanya dibaca dari `NUSAWARGA_RT_LABEL` lewat `config('nusawarga.rt_label')`. Nilai cadangan bila tidak diisi adalah `RT` generik, bukan `RT 66 Sangatta Utara`. Middleware dan FE tidak punya label cadangan sendiri; FE memakai `useRtLabel()`.
+- `NUSAWARGA_RT_LABEL` ditambahkan ke `.env.example`, `deploy/docker/env.prod.example`, dan `deploy/podman/env/app.env.example`.
+- Di luar cakupan (nilai awal data, bukan label env): bawaan `AppSettings` (nama RT, kelurahan, format nomor surat, kop), templat surat seeder, dan desa/kecamatan bawaan impor serta form tambah KK. Semua bisa diubah lewat Pengaturan Surat atau editor templat, kecuali bawaan desa/kecamatan yang masih di kode.
+- Alasan: label yang ditulis langsung di config, middleware, dan halaman membuat env tidak berpengaruh penuh dan membingungkan bila aplikasi dipakai RT lain.
+- Terdampak: `config/nusawarga.php`, `HandleInertiaRequests`, `DocumentWhatsAppTemplateBuilder`, `CashReportPublished`, `CreateDocumentType`, `resources/js/lib/rtLabel.ts` dan 18 halaman/komponen, `system-design/pages.md`, `system-design/integrations.md`, `prd-frontend.md`, `README.md`.
+
 ## 2026-12-13 — Kirim ulang WA ke KK tanpa nomor ditolak
 
 - Bila KK tidak punya nomor WhatsApp (dan pesan asal juga tanpa nomor), kirim ulang ditolak dengan pesan validasi "Isi nomor WhatsApp KK terlebih dahulu." dan tidak membuat baris pesan baru maupun audit. Nomor yang ada tetapi tidak valid tetap dicatat sebagai baris `failed`.

@@ -30,7 +30,8 @@ final class DocumentWhatsAppTemplateBuilder
             DocumentRequestStatus::SiapDiambil => [
                 'template_key' => 'dokumen.siap_diambil',
                 'body' => sprintf(
-                    "[Nusawarga RT 66] Pengajuan %s atas nama %s:\nSIAP DIAMBIL. %s",
+                    "%s Pengajuan %s atas nama %s:\nSIAP DIAMBIL. %s",
+                    $this->prefix(),
                     $documentTypeName,
                     $applicantName,
                     $this->scrubSensitiveIds($this->settings->pickupInstructions()),
@@ -39,7 +40,8 @@ final class DocumentWhatsAppTemplateBuilder
             DocumentRequestStatus::PerluPerbaikan => [
                 'template_key' => 'dokumen.perlu_perbaikan',
                 'body' => sprintf(
-                    "[Nusawarga RT 66] Pengajuan %s atas nama %s\nPERLU PERBAIKAN: %s. Silakan perbaiki melalui aplikasi.",
+                    "%s Pengajuan %s atas nama %s\nPERLU PERBAIKAN: %s. Silakan perbaiki melalui aplikasi.",
+                    $this->prefix(),
                     $documentTypeName,
                     $applicantName,
                     $cleanNote !== '' ? rtrim($cleanNote, '.') : 'Mohon periksa catatan petugas',
@@ -48,7 +50,8 @@ final class DocumentWhatsAppTemplateBuilder
             DocumentRequestStatus::Ditolak => [
                 'template_key' => 'dokumen.ditolak',
                 'body' => sprintf(
-                    "[Nusawarga RT 66] Pengajuan %s atas nama %s\nDITOLAK: %s.",
+                    "%s Pengajuan %s atas nama %s\nDITOLAK: %s.",
+                    $this->prefix(),
                     $documentTypeName,
                     $applicantName,
                     $cleanNote !== '' ? rtrim($cleanNote, '.') : 'Pengajuan tidak dapat diproses',
@@ -72,5 +75,10 @@ final class DocumentWhatsAppTemplateBuilder
     private function scrubSensitiveIds(string $text): string
     {
         return (string) preg_replace('/(?<!\d)\d{16}(?!\d)/', '[REDACTED_ID]', $text);
+    }
+
+    private function prefix(): string
+    {
+        return '['.trim('Nusawarga '.config('nusawarga.rt_label')).']';
     }
 }

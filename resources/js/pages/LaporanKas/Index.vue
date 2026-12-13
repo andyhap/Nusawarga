@@ -13,6 +13,9 @@ import { Button } from '@/components/ui/button';
 import { show as showCashReport } from '@/routes/laporan-kas';
 import type { LaporanKasIndexProps } from '@/types/pages/Keuangan';
 import type { DataTableColumn } from '@/types/shared';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 const props = defineProps<LaporanKasIndexProps>();
 
@@ -74,7 +77,7 @@ const columns: DataTableColumn[] = [
             <h1
                 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl"
             >
-                Laporan Kas RT 66
+                Laporan Kas {{ rtLabel }}
             </h1>
             <p class="text-sm text-slate-600">
                 Laporan keuangan bulanan resmi yang telah diperiksa dan

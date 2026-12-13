@@ -2,12 +2,12 @@
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 const page = usePage();
 const appName = computed(() => page.props.app?.name ?? 'Nusawarga');
-const rtLabel = computed(
-    () => page.props.app?.rt_label ?? 'RT 66 Sangatta Utara',
-);
 </script>
 
 <template>

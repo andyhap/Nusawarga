@@ -46,6 +46,9 @@ import type {
     PengurusInformasiKegiatanProps,
 } from '@/types/pages/Informasi';
 import type { DataTableColumn } from '@/types/shared';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 type EventScope = 'semua' | 'mendatang' | 'selesai';
 
@@ -192,7 +195,7 @@ const emptyTitle = computed(() => {
 
 const emptyDescription = computed(() =>
     hasActiveFilter.value
-        ? 'Ubah filter cakupan untuk melihat seluruh jadwal kegiatan RT 66.'
+        ? `Ubah filter cakupan untuk melihat seluruh jadwal kegiatan ${rtLabel.value}.`
         : 'Tambahkan jadwal kegiatan warga agar dapat dikonfirmasi kehadirannya oleh setiap KK.',
 );
 
@@ -364,7 +367,7 @@ function confirmDelete(): void {
                     Kelola Kegiatan
                 </h1>
                 <p class="text-sm text-slate-600">
-                    Atur jadwal kegiatan warga RT 66, pantau konfirmasi
+                    Atur jadwal kegiatan warga {{ rtLabel }}, pantau konfirmasi
                     kehadiran KK, dan akses dokumentasi.
                 </p>
             </div>
@@ -687,7 +690,7 @@ function confirmDelete(): void {
                         <DialogDescription class="text-slate-600">
                             {{
                                 isEditing
-                                    ? 'Perbarui detail kegiatan warga RT 66.'
+                                    ? `Perbarui detail kegiatan warga ${rtLabel}.`
                                     : 'Jadwal kegiatan baru akan muncul di kalender dan daftar kegiatan warga.'
                             }}
                         </DialogDescription>
@@ -729,7 +732,7 @@ function confirmDelete(): void {
                                 name="location"
                                 type="text"
                                 maxlength="200"
-                                placeholder="Contoh: Lapangan RT 66"
+                                placeholder="Contoh: Balai warga"
                                 :disabled="eventForm.processing"
                                 :aria-describedby="describedBy"
                                 :aria-invalid="invalid ? 'true' : undefined"
