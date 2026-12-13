@@ -2,6 +2,7 @@
 
 use App\Logging\RedactSensitiveDataProcessor;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Vite;
 use Inertia\Testing\AssertableInertia as Assert;
 use Monolog\Level;
 use Monolog\LogRecord;
@@ -21,6 +22,23 @@ it('attaches security headers to responses without HSTS outside production', fun
     expect($csp)->toContain("default-src 'self'")
         ->and($csp)->toContain("frame-ancestors 'none'")
         ->and($csp)->toContain("script-src 'self'");
+});
+
+it('allows the Vite dev server for fonts in the local hot-reload CSP', function (): void {
+    $hotFile = tempnam(sys_get_temp_dir(), 'vite-hot');
+    file_put_contents($hotFile, 'http://127.0.0.1:5173');
+    Vite::useHotFile($hotFile);
+    app()->detectEnvironment(fn (): string => 'local');
+
+    try {
+        $csp = $this->get('/login')->headers->get('Content-Security-Policy');
+
+        expect($csp)->toContain("font-src 'self' http://127.0.0.1:5173")
+            ->and($csp)->toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval' http://127.0.0.1:5173");
+    } finally {
+        app()->detectEnvironment(fn (): string => 'testing');
+        unlink($hotFile);
+    }
 });
 
 it('attaches HSTS header in production', function (): void {

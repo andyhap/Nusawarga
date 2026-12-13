@@ -36,6 +36,7 @@ class SecurityHeaders
             return implode('; ', [
                 "default-src 'self'",
                 "img-src 'self' data: blob: {$hotUrl}",
+                "font-src 'self' {$hotUrl}",
                 "style-src 'self' 'unsafe-inline' {$hotUrl}",
                 "script-src 'self' 'unsafe-inline' 'unsafe-eval' {$hotUrl}",
                 "connect-src 'self' {$hotUrl} {$wsUrl}",
