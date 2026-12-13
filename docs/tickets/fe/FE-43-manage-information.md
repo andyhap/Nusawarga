@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-41](FE-41-home-announcements.md), [FE-42](FE-42-events-contacts-statistics.md), [BE-41](../be/BE-41-information.md) |
 | Mencakup | FE-INF-05, FR-INF-01, FR-INF-02, FR-INF-03, FR-INF-04 |
 | Kontrak halaman | `Pengurus/Informasi/*` (`docs/system-design/pages.md`) |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE (`antislop`) |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -37,8 +37,8 @@ Memungkinkan Sekretaris dan Ketua membuat, menyunting, dan menghapus pengumuman,
 
 ## Kriteria selesai
 
-- [ ] Nama komponen Vue dan struktur form mengikuti kontrak `Pengurus/Informasi/*` di `pages.md` tanpa penyimpangan.
-- [ ] Seluruh aksi hapus memakai `ConfirmDialog`, dan form pengumuman memakai `RichTextEditor` + `FileUpload`.
+- [x] Nama komponen Vue dan struktur form mengikuti kontrak `Pengurus/Informasi/*` di `pages.md` tanpa penyimpangan.
+- [x] Seluruh aksi hapus memakai `ConfirmDialog`, dan form pengumuman memakai `RichTextEditor` + `FileUpload`.
 - [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
@@ -48,8 +48,15 @@ Memungkinkan Sekretaris dan Ketua membuat, menyunting, dan menghapus pengumuman,
 
 ## Log kerja
 
-<!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13: Mengimplementasikan keempat halaman `Pengurus/Informasi/{Pengumuman,Kegiatan,KegiatanKehadiran,KontakDarurat}.vue` sesuai kontrak `docs/system-design/pages.md`, `resources/js/types/pages/Informasi.ts`, dan validasi FormRequest backend, dengan navigasi antar-tab modul informasi, dialog tambah/ubah responsif, konfirmasi hapus `ConfirmDialog`, serta upload multipart `_method: 'put'` untuk ubah pengumuman.
 
 ## Hasil
 
-<!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+- File penting:
+  - `resources/js/pages/Pengurus/Informasi/Pengumuman.vue`
+  - `resources/js/pages/Pengurus/Informasi/Kegiatan.vue`
+  - `resources/js/pages/Pengurus/Informasi/KegiatanKehadiran.vue`
+  - `resources/js/pages/Pengurus/Informasi/KontakDarurat.vue`
+- Pemeriksaan yang dijalankan:
+  - `bun run check`, `vue-tsc --noEmit`, `vp build` (6,15 detik), Pint, PHPStan (0 error), serta `php artisan test` Batch 3 (45/45 tests, 1007 assertions): lulus.
+- Sisa pekerjaan: uji visual & interaksi browser pada lebar 360 px dan 1280 px saat `review`.

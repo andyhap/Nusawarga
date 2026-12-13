@@ -2,13 +2,13 @@
 
 Papan kerja FE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md), spesifikasi visual dan layar ada di [../../prd-frontend.md](../../prd-frontend.md), dan kontrak props/form ada di [../../system-design/pages.md](../../system-design/pages.md).
 
-Terakhir diperbarui: 2026-12-13 — Batch 2 selesai (FE-16, FE-17, FE-20..FE-24, FE-30..FE-32) menunggu review; 12 tiket Batch 3 tersisa.
+Terakhir diperbarui: 2026-12-13 — FE-60 selesai dikerjakan (audit QA browser 360 px / 1280 px); seluruh 32 tiket FE menunggu review.
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 12 | 0 | 20 | 0 | 0 |
+| 0 | 0 | 32 | 0 | 0 |
 
 ## Sedang dikerjakan
 
@@ -31,7 +31,6 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensi FE-nya terpenu
 9. [FE-52](FE-52-manage-inventory-loans.md) *(menunggu FE-51)*
 10. [FE-53](FE-53-event-documentation.md) *(menunggu FE-42)*
 11. [FE-54](FE-54-ketua-dashboard.md) *(menunggu FE-02, FE-03, FE-42)*
-12. [FE-60](FE-60-responsive-accessibility-qa.md) *(menunggu FE-10…FE-54)*
 
 ## Menunggu review
 
@@ -57,6 +56,18 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensi FE-nya terpenu
 | [FE-30](FE-30-dues-types-rates.md) | 2026-12-13 | Uji tambah jenis iuran, ajukan draf tarif (`MoneyInput`), dan setujui/tolak tarif di 360 px / 1280 px |
 | [FE-31](FE-31-dues-payments.md) | 2026-12-13 | Uji catat pembayaran cepat multi-bulan, keringanan, error kas terkunci, dan batalkan + pengganti di 360 px / 1280 px |
 | [FE-32](FE-32-my-dues-arrears-billing-start.md) | 2026-12-13 | Uji `/iuran` (grid 360 px), `/pengurus/iuran/tunggakan`, dan atur bulan mulai tagihan di `Pengurus/Kk/Show` |
+| [FE-33](FE-33-cash-book.md) | 2026-12-13 | Uji filter buku kas, catat transaksi manual + nota, error bulan terkunci, dan pembalik di 360 px / 1280 px |
+| [FE-34](FE-34-monthly-cash-reports.md) | 2026-12-13 | Uji ajukan/tolak/ajukan ulang/terbitkan laporan kas (peringatan kunci bulan) dan tampilan warga di 360 px / 1280 px |
+| [FE-40](FE-40-bansos.md) | 2026-12-13 | Uji kelola program + kriteria, evaluasi kelayakan manual KK, filter status, dan PDF bansos di 360 px / 1280 px |
+| [FE-41](FE-41-home-announcements.md) | 2026-12-13 | Uji Beranda `/`, detail pengumuman (`<SafeHtml>`, `loading="lazy"`), dan halaman `/dashboard` di 360 px / 1280 px |
+| [FE-42](FE-42-events-contacts-statistics.md) | 2026-12-13 | Uji toggle Daftar/Kalender kegiatan, RSVP KK, kontak darurat (`tel:`/`wa.me`), dan statistik `<3` di 360 px / 1280 px |
+| [FE-43](FE-43-manage-information.md) | 2026-12-13 | Uji CRUD pengumuman (upload `_method: put` + pin), kegiatan + rekap RSVP, dan kontak darurat di 360 px / 1280 px |
+| [FE-50](FE-50-complaints.md) | 2026-12-13 | Uji tab Pengaduan Saya vs Publik (bebas identitas), lightbox foto, ubah status + tanggapan + foto, dan toggle publik di 360 px / 1280 px |
+| [FE-51](FE-51-resident-inventory.md) | 2026-12-13 | Uji filter tanggal katalog inventaris, jadwal terpakai, form pinjam, error bentrok unit, dan batalkan di 360 px / 1280 px |
+| [FE-52](FE-52-manage-inventory-loans.md) | 2026-12-13 | Uji antrian peminjaman (Setujui, Tolak alasan wajib, Batalkan, Dipinjam, Dikembalikan + kondisi) dan CRUD barang di 360 px / 1280 px |
+| [FE-53](FE-53-event-documentation.md) | 2026-12-13 | Uji unggah/hapus foto dokumentasi kegiatan dan lightbox keyboard (`Escape`/panah) pada `/kegiatan/{id}` di 360 px / 1280 px |
+| [FE-54](FE-54-ketua-dashboard.md) | 2026-12-13 | Uji KPI Dashboard Ketua RT, persetujuan prioritas, kartu status surat, dan grafik statistik di 360 px / 1280 px |
+| [FE-60](FE-60-responsive-accessibility-qa.md) | 2026-12-13 | Hasil crawl 101 layar per peran + 57 dialog di 360 px / 1280 px, perbaikan tautan detail KK di Tunggakan (`can.view_household`), dan 3 layar yang belum dicek di browser (lihat Hasil) |
 
 ## Selesai
 
@@ -104,15 +115,15 @@ Prioritas: `tinggi` (keamanan/privasi, alur utama macet, atau memblokir tiket la
 | [FE-30](FE-30-dues-types-rates.md) | Jenis Iuran dan Persetujuan Tarif | FE-IUR-04 | 1 | BE-30 | FE-02, FE-03, FE-04 | `review` |
 | [FE-31](FE-31-dues-payments.md) | Catat Pembayaran Cepat, Keringanan, dan Batalkan Pembayaran | FE-IUR-02 | 1 | BE-31 | FE-02, FE-03, FE-04 | `review` |
 | [FE-32](FE-32-my-dues-arrears-billing-start.md) | Iuran Saya, Rekap Tunggakan, dan Mulai Tagihan KK | FE-IUR-01, 03, 05 | 1 | BE-32 | FE-14, FE-31 | `review` |
-| [FE-33](FE-33-cash-book.md) | Buku Kas Pengurus | FE-KAS-01 | 1 | BE-33 | FE-02, FE-03, FE-04 | `todo` |
-| [FE-34](FE-34-monthly-cash-reports.md) | Laporan Kas Bulanan Pengurus dan Warga | FE-KAS-02, 03 | 1 | BE-33 | FE-33 | `todo` |
-| [FE-40](FE-40-bansos.md) | Program dan Kelayakan Bansos | FE-BNS-01, 02 | 1 | BE-40 | FE-02, FE-03, FE-04 | `todo` |
-| [FE-41](FE-41-home-announcements.md) | Beranda Warga dan Detail Pengumuman | FE-INF-01, 02 | 1 | BE-41 | FE-02, FE-03 | `todo` |
-| [FE-42](FE-42-events-contacts-statistics.md) | Kegiatan + RSVP, Kontak Darurat, dan Statistik Penduduk | FE-INF-03, 04, FE-WRG-08 | 1 | BE-41 | FE-02, FE-03, FE-04 | `todo` |
-| [FE-43](FE-43-manage-information.md) | Kelola Pengumuman, Kegiatan, dan Kontak Darurat Pengurus | FE-INF-05 | 1 | BE-41 | FE-41, FE-42 | `todo` |
-| [FE-50](FE-50-complaints.md) | Pengaduan Warga dan Penanganan Pengurus | FE-ADU-01, 02 | 2 | BE-50 | FE-02, FE-03, FE-04 | `todo` |
-| [FE-51](FE-51-resident-inventory.md) | Katalog Inventaris dan Peminjaman Warga | FE-INV-01 | 2 | BE-51 | FE-02, FE-03, FE-04 | `todo` |
-| [FE-52](FE-52-manage-inventory-loans.md) | Kelola Inventaris dan Antrian Peminjaman Pengurus | FE-INV-02 | 2 | BE-51 | FE-51 | `todo` |
-| [FE-53](FE-53-event-documentation.md) | Galeri Dokumentasi Kegiatan | FE-INF-06 | 2 | BE-52 | FE-42 | `todo` |
-| [FE-54](FE-54-ketua-dashboard.md) | Dashboard Ketua RT | FE-DSB-01 | 2 | BE-53 | FE-02, FE-03, FE-42 | `todo` |
-| [FE-60](FE-60-responsive-accessibility-qa.md) | Audit Responsif (360 px & 1280 px), Aksesibilitas, dan Keamanan UI | Semua | 2 | Semua | FE-10…FE-54 | `todo` |
+| [FE-33](FE-33-cash-book.md) | Buku Kas Pengurus | FE-KAS-01 | 1 | BE-33 | FE-02, FE-03, FE-04 | `review` |
+| [FE-34](FE-34-monthly-cash-reports.md) | Laporan Kas Bulanan Pengurus dan Warga | FE-KAS-02, 03 | 1 | BE-33 | FE-33 | `review` |
+| [FE-40](FE-40-bansos.md) | Program dan Kelayakan Bansos | FE-BNS-01, 02 | 1 | BE-40 | FE-02, FE-03, FE-04 | `review` |
+| [FE-41](FE-41-home-announcements.md) | Beranda Warga dan Detail Pengumuman | FE-INF-01, 02 | 1 | BE-41 | FE-02, FE-03 | `review` |
+| [FE-42](FE-42-events-contacts-statistics.md) | Kegiatan + RSVP, Kontak Darurat, dan Statistik Penduduk | FE-INF-03, 04, FE-WRG-08 | 1 | BE-41 | FE-02, FE-03, FE-04 | `review` |
+| [FE-43](FE-43-manage-information.md) | Kelola Pengumuman, Kegiatan, dan Kontak Darurat Pengurus | FE-INF-05 | 1 | BE-41 | FE-41, FE-42 | `review` |
+| [FE-50](FE-50-complaints.md) | Pengaduan Warga dan Penanganan Pengurus | FE-ADU-01, 02 | 2 | BE-50 | FE-02, FE-03, FE-04 | `review` |
+| [FE-51](FE-51-resident-inventory.md) | Katalog Inventaris dan Peminjaman Warga | FE-INV-01 | 2 | BE-51 | FE-02, FE-03, FE-04 | `review` |
+| [FE-52](FE-52-manage-inventory-loans.md) | Kelola Inventaris dan Antrian Peminjaman Pengurus | FE-INV-02 | 2 | BE-51 | FE-51 | `review` |
+| [FE-53](FE-53-event-documentation.md) | Galeri Dokumentasi Kegiatan | FE-INF-06 | 2 | BE-52 | FE-42 | `review` |
+| [FE-54](FE-54-ketua-dashboard.md) | Dashboard Ketua RT | FE-DSB-01 | 2 | BE-53 | FE-02, FE-03, FE-42 | `review` |
+| [FE-60](FE-60-responsive-accessibility-qa.md) | Audit Responsif (360 px & 1280 px), Aksesibilitas, dan Keamanan UI | Semua | 2 | Semua | FE-10…FE-54 | `review` |

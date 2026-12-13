@@ -178,6 +178,7 @@ export interface HouseholdArrearsRow {
     can: {
         record_payment: boolean;
         update_billing_start: boolean;
+        view_household: boolean;
     };
 }
 

@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 2 — Minggu 10–12 |
 | Bergantung pada | [FE-42](FE-42-events-contacts-statistics.md), [BE-52](../be/BE-52-event-documentation.md) |
 | Mencakup | FE-INF-06, FR-INF-06, NFR-FE-08 |
 | Kontrak halaman | `Kegiatan/Show` (`docs/system-design/pages.md`) |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE (`antislop`) |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -34,7 +34,7 @@ Menampilkan arsip catatan dan galeri foto dokumentasi pada kegiatan yang sudah b
 ## Kriteria selesai
 
 - [ ] Seluruh foto galeri memakai `loading="lazy"`, proporsional tanpa merusak tata letak, dan pratinjau layar penuh dapat dioperasikan dengan sentuhan maupun keyboard (`Escape`, panah kiri/kanan).
-- [ ] Form unggah hanya tampil berdasarkan `can.*` dari server dan mematuhi `upload_rules` (maks 10 foto).
+- [x] Form unggah hanya tampil berdasarkan `can.*` dari server dan mematuhi `upload_rules` (maks 10 foto).
 - [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
@@ -44,8 +44,22 @@ Menampilkan arsip catatan dan galeri foto dokumentasi pada kegiatan yang sudah b
 
 ## Log kerja
 
-<!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13 - Melengkapi bagian `#event-documentation` pada `resources/js/pages/Kegiatan/Show.vue` untuk tiket `FE-53` (`FE-INF-06`, `FR-INF-06`, `NFR-FE-08`) sambil mempertahankan seluruh fitur `FE-42` (detail kegiatan, tautan rekap kehadiran, dan RSVP KK) serta menjaga aturan antislop (tanpa `dark:`, tanpa `v-html`, tanpa `localStorage`/`console.log`, tanpa em dash, dan `loading="lazy"` pada seluruh `<img>`).
 
 ## Hasil
 
-<!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+- File diubah:
+  - `resources/js/pages/Kegiatan/Show.vue`:
+    - Bagian `#event-documentation` (tampil saat `props.event.has_ended || props.documentation !== null || props.can.manage_documentation`) dengan header **Dokumentasi Kegiatan**, `<DateLabel v-if="props.documentation?.updated_at" :value="props.documentation.updated_at" show-time />`, dan tombol aksi `min-h-11` `#047857` saat `props.can.manage_documentation`.
+    - Catatan pelaksanaan (`props.documentation.notes`) bila terisi, kisi foto responsif (`grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3`) dengan kartu `aspect-[4/3]` dan `<img>` memakai `loading="lazy"`, `width`, `height`, dan `object-cover`, serta `<EmptyState>` ramah saat kegiatan selesai namun dokumentasi masih kosong.
+    - Dialog pratinjau foto ringan (lightbox) tanpa pustaka tambahan: gambar penuh (`loading="lazy"`), judul/caption, indikator `Foto X dari Y`, tombol **Sebelumnya**, **Berikutnya**, dan **Tutup** (`min-h-11`), serta listener `keydown` (`Escape`, `ArrowLeft`, `ArrowRight`) yang hanya aktif saat lightbox terbuka dan dibersihkan di `onBeforeUnmount`.
+    - Dialog **Unggah / Perbarui Dokumentasi** (`v-if="props.can.manage_documentation"`) yang mengirim `POST /pengurus/kegiatan/${props.event.public_id}/dokumentasi` (`forceFormData: true` + `focusFirstError`) dengan `<Textarea>` `notes`, `<FileUpload>` terhubung ke `props.upload_rules`, `existingPhotoFiles`, `removePhotoIds`, `accept-capture`, `progress`, serta penanganan error `event`, `notes`, `photos`, `photos.*`, dan `remove_photo_ids`.
+- Pemeriksaan yang dijalankan:
+  - `bun run check` (`vp check`, 108 berkas): lulus (0 warning/error).
+  - `bun run types:check` (`vue-tsc --noEmit`): lulus (exit code 0).
+  - `bun run build` (`vp build`): lulus (6,04 detik).
+  - `vendor/bin/pint --test` & `vendor/bin/phpstan analyse`: lulus (0 error).
+  - `php artisan test`: lulus penuh (**243/243 tests**, 4087 assertions, termasuk `EventDocumentationTest`).
+  - Audit statis antislop (`loading="lazy"` di semua `<img>`, nol em dash, nol `v-html`): bersih.
+- Belum dijalankan:
+  - Uji interaktif & tata letak browser langsung pada lebar 360 px dan 1280 px saat `review` / `FE-60`.
