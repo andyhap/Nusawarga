@@ -275,7 +275,7 @@ function submitBillingStart(): void {
                         <Money :amount="props.summary.total_arrears_amount" />
                     </p>
                     <p class="text-xs text-slate-600">
-                        {{ props.summary.total_arrears_months }} bulan belum
+                        {{ props.summary.total_arrears_months }} tagihan belum
                         lunas
                     </p>
                 </div>
@@ -558,7 +558,7 @@ function submitBillingStart(): void {
                     </p>
                     <p class="text-xs text-slate-600">
                         <template v-if="row.total_arrears_months > 0">
-                            {{ row.total_arrears_months }} bulan belum lunas
+                            {{ row.total_arrears_months }} tagihan belum lunas
                         </template>
                         <template v-else>Lunas</template>
                     </p>
@@ -637,7 +637,7 @@ function submitBillingStart(): void {
                         >
                             {{
                                 row.total_arrears_months > 0
-                                    ? `${row.total_arrears_months} bln`
+                                    ? `${row.total_arrears_months} tagihan`
                                     : 'Lunas'
                             }}
                         </span>

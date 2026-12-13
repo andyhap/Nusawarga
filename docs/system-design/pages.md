@@ -428,7 +428,7 @@ export interface PengurusKkShowProps {
   dues_summary: {
     billing_start_month: string;   // 'YYYY-MM'
     as_of_month: string;           // 'YYYY-MM'
-    total_arrears_months: number;
+    total_arrears_months: number;  // jumlah tagihan (bulan × jenis iuran); UI menyebutnya "tagihan"
     total_arrears_amount: number;
     by_type: HouseholdDuesArrearsByType[];
   };
@@ -1681,7 +1681,7 @@ export interface IuranIndexProps {
   available_years: number[];
   current_month: string;           // 'YYYY-MM' (Asia/Makassar)
   summary: {
-    total_arrears_months: number;
+    total_arrears_months: number;  // jumlah tagihan (bulan × jenis iuran); UI menyebutnya "tagihan"
     total_arrears_amount: number;
     is_up_to_date: boolean;
   };
@@ -1708,7 +1708,7 @@ export interface HouseholdArrearsRow {
   head_name: string;
   address: string;
   billing_start_month: string;     // 'YYYY-MM'
-  total_arrears_months: number;
+  total_arrears_months: number;    // jumlah tagihan (bulan × jenis iuran); UI menyebutnya "tagihan"
   total_arrears_amount: number;
   has_self_recorded_payment: boolean;
   by_type: ArrearsByTypeItem[];
@@ -1725,7 +1725,7 @@ export interface PengurusIuranTunggakanProps {
     households_with_arrears: number;
     households_up_to_date: number;
     total_arrears_amount: number;
-    total_arrears_months: number;
+    total_arrears_months: number;  // jumlah tagihan (bulan × jenis iuran) semua KK
     as_of_month: string;           // 'YYYY-MM' (Asia/Makassar)
   };
   rows: Paginated<HouseholdArrearsRow>;
