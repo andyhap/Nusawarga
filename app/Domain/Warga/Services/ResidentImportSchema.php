@@ -10,20 +10,6 @@ final class ResidentImportSchema
 
     public const int TOKEN_TTL_MINUTES = 30;
 
-    public const string DEFAULT_RT = '066';
-
-    public const string DEFAULT_RW = '001';
-
-    public const string DEFAULT_VILLAGE = 'Sangatta Utara';
-
-    public const string DEFAULT_DISTRICT = 'Sangatta Utara';
-
-    public const string DEFAULT_REGENCY = 'Kutai Timur';
-
-    public const string DEFAULT_PROVINCE = 'Kalimantan Timur';
-
-    public const string DEFAULT_POSTAL_CODE = '75611';
-
     /**
      * Urutan kolom baku pada templat impor Excel/CSV.
      *

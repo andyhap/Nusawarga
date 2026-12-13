@@ -185,9 +185,20 @@ export interface HouseholdListRow {
     };
 }
 
+export interface HouseholdAddressDefaults {
+    rt: string | null;
+    rw: string | null;
+    village: string | null;
+    district: string | null;
+    regency: string | null;
+    province: string | null;
+    postal_code: string | null;
+}
+
 export interface PengurusKkIndexProps {
     households: Paginated<HouseholdListRow>;
     compact_mode: boolean;
+    household_defaults: HouseholdAddressDefaults;
     filters: {
         q: string;
         status: 'semua' | HouseholdStatus;

@@ -35,5 +35,12 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="NUSAWARGA_DEFAULT_RT" value="066"/>
+        <env name="NUSAWARGA_DEFAULT_RW" value="001"/>
+        <env name="NUSAWARGA_DEFAULT_VILLAGE" value="Desa Contoh"/>
+        <env name="NUSAWARGA_DEFAULT_DISTRICT" value="Kecamatan Contoh"/>
+        <env name="NUSAWARGA_DEFAULT_REGENCY" value="Kabupaten Contoh"/>
+        <env name="NUSAWARGA_DEFAULT_PROVINCE" value="Provinsi Contoh"/>
+        <env name="NUSAWARGA_DEFAULT_POSTAL_CODE" value="00000"/>
     </php>
 </phpunit>

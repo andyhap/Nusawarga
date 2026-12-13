@@ -13,6 +13,7 @@ use App\Domain\Warga\Models\Household;
 use App\Domain\Warga\Models\Resident;
 use App\Domain\Warga\Models\ResidentImportBatch;
 use App\Domain\Warga\Services\EncryptedImportStorage;
+use App\Domain\Warga\Services\HouseholdDefaults;
 use App\Domain\Warga\Services\IdentifierMasker;
 use App\Domain\Warga\Services\ResidentImportFileReader;
 use App\Domain\Warga\Services\ResidentImportSchema;
@@ -40,6 +41,7 @@ final class CommitResidentImport
         private readonly EncryptedImportStorage $storage,
         private readonly TemporaryPasswordGenerator $passwordGenerator,
         private readonly AuditLogger $auditLogger,
+        private readonly HouseholdDefaults $householdDefaults,
     ) {}
 
     public function handle(
@@ -47,6 +49,7 @@ final class CommitResidentImport
         ?string $batchPublicId = null,
         ?UploadedFile $file = null,
     ): CommittedResidentImport {
+        $addressDefaults = $this->householdDefaults->requireForImport();
         $batch = null;
         $sourcePathToDelete = null;
 
@@ -133,6 +136,7 @@ final class CommitResidentImport
 
         try {
             $committedBatch = DB::transaction(function () use (
+                $addressDefaults,
                 $actor,
                 $batch,
                 $originalName,
@@ -152,13 +156,13 @@ final class CommitResidentImport
                     $household = Household::query()->create([
                         'kk_number' => $householdItem->kkNumber,
                         'address' => $householdItem->address,
-                        'rt' => ResidentImportSchema::DEFAULT_RT,
-                        'rw' => ResidentImportSchema::DEFAULT_RW,
-                        'village' => ResidentImportSchema::DEFAULT_VILLAGE,
-                        'district' => ResidentImportSchema::DEFAULT_DISTRICT,
-                        'regency' => ResidentImportSchema::DEFAULT_REGENCY,
-                        'province' => ResidentImportSchema::DEFAULT_PROVINCE,
-                        'postal_code' => ResidentImportSchema::DEFAULT_POSTAL_CODE,
+                        'rt' => $addressDefaults['rt'],
+                        'rw' => $addressDefaults['rw'],
+                        'village' => $addressDefaults['village'],
+                        'district' => $addressDefaults['district'],
+                        'regency' => $addressDefaults['regency'],
+                        'province' => $addressDefaults['province'],
+                        'postal_code' => $addressDefaults['postal_code'],
                         'residency_status' => $householdItem->residencyStatus,
                         'whatsapp_number' => $householdItem->whatsappNumber,
                         'registered_on' => $today,

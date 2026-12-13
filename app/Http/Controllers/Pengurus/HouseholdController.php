@@ -13,6 +13,7 @@ use App\Domain\Warga\Enums\ResidentStatus;
 use App\Domain\Warga\Models\Household;
 use App\Domain\Warga\Models\PopulationEvent;
 use App\Domain\Warga\Models\Resident;
+use App\Domain\Warga\Services\HouseholdDefaults;
 use App\Domain\Warga\Services\HouseholdPresenter;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pengurus\SearchHouseholdIdentityRequest;
@@ -32,6 +33,7 @@ class HouseholdController extends Controller
 {
     public function __construct(
         private readonly HouseholdPresenter $presenter,
+        private readonly HouseholdDefaults $householdDefaults,
     ) {}
 
     public function index(Request $request): Response
@@ -119,6 +121,7 @@ class HouseholdController extends Controller
                 ],
             ],
             'compact_mode' => $compactOnly,
+            'household_defaults' => $this->householdDefaults->values(),
             'filters' => [
                 'q' => $search,
                 'status' => $status,
@@ -198,6 +201,7 @@ class HouseholdController extends Controller
                 ],
             ],
             'compact_mode' => false,
+            'household_defaults' => $this->householdDefaults->values(),
             'filters' => [
                 'q' => '',
                 'status' => 'semua',
