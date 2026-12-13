@@ -2,7 +2,7 @@
 
 Papan kerja FE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md), spesifikasi visual dan layar ada di [../../prd-frontend.md](../../prd-frontend.md), dan kontrak props/form ada di [../../system-design/pages.md](../../system-design/pages.md).
 
-Terakhir diperbarui: 2026-12-14 — Semua 32 tiket FE `done` atas persetujuan pengguna setelah uji ulang e2e di DB dev (lihat Log kerja FE-60); PF-01 `done`, PF-02 dicatat.
+Terakhir diperbarui: 2026-12-14 — PF-02 `done` (PR #45 digabung dan lulus uji ulang e2e).
 
 ## Ringkasan
 
@@ -76,7 +76,7 @@ Temuan setelah sebuah tiket `done`: bug tampilan, celah aksesibilitas, ketidakse
 | ID | Dari tiket | Masalah | Prioritas | Status | Tiket/commit |
 |---|---|---|---|---|---|
 | PF-01 | FE-31, FE-04 | `SelectTrigger` tanpa `min-w-0`: di 360 px pemicu Select dengan nilai terpilih panjang (Pembayaran Iuran: "Pilih KK Aktif", filter "Kartu Keluarga") melebar keluar kartu dan terpotong. Ditemukan saat uji E2E data dummy 2026-12-14 | sedang | `done` | PR #43 |
-| PF-02 | FE-32 | Ringkasan total tunggakan "N bulan belum lunas" menjumlahkan bulan × jenis iuran. Keputusan pengguna 2026-12-14: label total menjadi "N tagihan belum lunas" (Iuran Saya, Tunggakan, Detail KK); hitungan per jenis tetap "bulan" | rendah | `review` | PR #45 |
+| PF-02 | FE-32 | Ringkasan total tunggakan "N bulan belum lunas" menjumlahkan bulan × jenis iuran. Keputusan pengguna 2026-12-14: label total menjadi "N tagihan belum lunas" (Iuran Saya, Tunggakan, Detail KK); hitungan per jenis tetap "bulan" | rendah | `done` (2026-12-14, digabung; uji ulang e2e lulus) | PR #45 |
 
 Prioritas: `tinggi` (keamanan/privasi, alur utama macet, atau memblokir tiket lain) · `sedang` · `rendah`.
 

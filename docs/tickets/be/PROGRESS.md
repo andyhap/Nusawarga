@@ -2,7 +2,7 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-14 — P-04…P-07 `done` (PR #39–#42 digabung); P-08 dan P-09 dicatat dari uji ulang e2e, P-10 dicatat sebagai utang rendah.
+Terakhir diperbarui: 2026-12-14 — P-08 dan P-09 `done` (PR #46 dan #47 digabung, lulus uji ulang e2e). P-10 tetap `todo`; BE-60/BE-61 tetap `review` menunggu fase eksekusi VPS.
 
 ## Ringkasan
 
@@ -80,8 +80,8 @@ Temuan setelah sebuah tiket `done`: bug, celah test, utang teknis, atau hasil re
 | P-05 | BE-32 | `Iuran/Index` mengirim `belum` untuk bulan sebelum tarif pertama berlaku, padahal `ArrearsCalculator` tidak menagihnya | sedang | `done` (2026-12-14, digabung; status `tidak_ditagih`, kontrak `pages.md` diperbarui) | PR #40 |
 | P-06 | BE-41 | Ringkasan pengumuman Beranda: kata antarparagraf menyatu dan entitas HTML tampil mentah | rendah | `done` (2026-12-14, digabung) | PR #41 |
 | P-07 | BE-04 | CSP mode hot-reload lokal tanpa `font-src` origin Vite: font ditolak dan konsol penuh galat CSP saat `composer run dev` | rendah | `done` (2026-12-14, digabung; CSP produksi tidak berubah) | PR #42 |
-| P-08 | BE-23 | Kirim ulang WA ke KK tanpa nomor membuat baris `failed` baru setiap klik. Keputusan pengguna 2026-12-14: tolak sebelum antre dengan pesan validasi "Isi nomor WhatsApp KK terlebih dahulu." tanpa baris atau audit baru | rendah | `review` | PR #46 |
-| P-09 | BE-04 | CSP mode hot-reload lokal: plugin Inertia menulis tautan CSS dev ke `localhost:5173` sedangkan file hot berisi `127.0.0.1:5173`, sehingga stylesheet (mis. `vue-sonner`) ditolak dan konsol penuh galat CSP. Ditemukan saat uji ulang e2e 2026-12-14 | rendah | `review` (CSP produksi tidak berubah) | PR #47 |
+| P-08 | BE-23 | Kirim ulang WA ke KK tanpa nomor membuat baris `failed` baru setiap klik. Keputusan pengguna 2026-12-14: tolak sebelum antre dengan pesan validasi "Isi nomor WhatsApp KK terlebih dahulu." tanpa baris atau audit baru | rendah | `done` (2026-12-14, digabung dan lulus uji ulang e2e) | PR #46 |
+| P-09 | BE-04 | CSP mode hot-reload lokal: plugin Inertia menulis tautan CSS dev ke `localhost:5173` sedangkan file hot berisi `127.0.0.1:5173`, sehingga stylesheet (mis. `vue-sonner`) ditolak dan konsol penuh galat CSP. Ditemukan saat uji ulang e2e 2026-12-14 | rendah | `done` (2026-12-14, digabung dan lulus uji ulang e2e; CSP produksi tidak berubah) | PR #47 |
 | P-10 | BE-21, BE-41 | Beberapa pesan validasi memakai nama atribut mentah ("applicant resident public id", "is pinned"). Tidak terjangkau lewat UI normal. Keputusan pengguna 2026-12-14: biarkan dulu, catat sebagai utang | rendah | `todo` | — |
 
 Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang` · `rendah`.
