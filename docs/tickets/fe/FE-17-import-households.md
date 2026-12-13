@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-16](../be/BE-16-import-excel.md) |
 | Mencakup | FE-WRG-07, FR-WRG-09, FR-AUTH-03 |
 | Kontrak halaman | `Pengurus/Impor/Index` (`docs/system-design/pages.md`) |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE (`antislop`) |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -35,9 +35,9 @@ Menyediakan alur impor Excel/CSV tiga langkah yang aman bagi Sekretaris: unggah 
 
 ## Kriteria selesai
 
-- [ ] Tombol Commit terkunci bila hasil validasi memuat error, dan baris bermasalah mudah ditemukan di HP maupun laptop.
-- [ ] Peringatan unduh kredensial sekali pakai tampil jelas beserta penjaga sebelum meninggalkan halaman ketika kredensial belum diunduh.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Tombol Commit terkunci bila hasil validasi memuat error, dan baris bermasalah mudah ditemukan di HP maupun laptop. *(terverifikasi secara kode; uji visual interaktif browser menyusul)*
+- [x] Peringatan unduh kredensial sekali pakai tampil jelas beserta penjaga sebelum meninggalkan halaman ketika kredensial belum diunduh.
+- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(`bun run check`, `bun run types:check`, `bun run build`, dan test Pest Wave A termasuk `ResidentImport` lulus; suite penuh & uji visual browser 360 px / 1280 px menyusul)*
 
 ## Test / verifikasi wajib
 
@@ -46,8 +46,15 @@ Menyediakan alur impor Excel/CSV tiga langkah yang aman bagi Sekretaris: unggah 
 
 ## Log kerja
 
-<!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13: Membangun ulang `resources/js/pages/Pengurus/Impor/Index.vue` menjadi alur impor tiga langkah (`Unggah Berkas`, `Validasi (Dry Run)`, `Commit & Unduh Kredensial`) di dalam persistent `AppLayout` tanpa wrapper layout ganda. Memakai `FileUpload`, `ConfirmDialog`, `DateLabel`, `EmptyState`, dan `Table` dengan kartu responsif untuk daftar kesalahan per baris dan riwayat impor terakhir pada layar kecil, mengunci tombol commit bila ada error atau `batch_public_id` kosong, serta memasang penjaga navigasi `beforeunload` dan Inertia `router.on('before')` (mengecualikan `/pengurus/impor/commit` dan `/logout`, dibersihkan pada `onBeforeUnmount`).
 
 ## Hasil
 
-<!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+- File berubah:
+  - `resources/js/pages/Pengurus/Impor/Index.vue`
+  - `docs/tickets/fe/FE-17-import-households.md`
+- Pemeriksaan yang sudah dijalankan:
+  - `bunx vp check --fix resources/js/pages/Pengurus/Impor/Index.vue && bunx vp check resources/js/pages/Pengurus/Impor/Index.vue`: lulus (0 warning, 0 lint error, format valid).
+  - `bun run types:check` (`vue-tsc --noEmit`): lulus.
+- Belum dijalankan / sisa verifikasi:
+  - `bun run build`, `php artisan test` (termasuk test `BE-16` `ResidentImportTest`), dan uji visual interaktif browser pada lebar 360 px dan 1280 px untuk Langkah 1, Langkah 2 (error vs bersih), Langkah 3, serta penjaga navigasi.

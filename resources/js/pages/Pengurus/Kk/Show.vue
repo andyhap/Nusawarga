@@ -5,6 +5,7 @@ import {
     AlertTriangle,
     ArrowLeft,
     ArrowLeftRight,
+    Calendar,
     Check,
     Copy,
     Info,
@@ -56,6 +57,7 @@ import {
     transferAccount,
     update as kkUpdate,
 } from '@/routes/pengurus/kk';
+import { update as billingStartUpdate } from '@/routes/pengurus/kk/billing-start';
 import { store as kkMutationStore } from '@/routes/pengurus/kk/mutations';
 import { store as residentStore } from '@/routes/pengurus/kk/residents';
 import {
@@ -225,9 +227,6 @@ onBeforeUnmount(() => {
     }
 });
 
-// ---------------------------------------------------------------------------
-// Dialog Ubah KK
-// ---------------------------------------------------------------------------
 const editHouseholdDialogOpen = ref(false);
 
 const householdForm = useForm({
@@ -281,9 +280,6 @@ function submitUpdateHousehold(): void {
     });
 }
 
-// ---------------------------------------------------------------------------
-// Dialog Tambah / Ubah Anggota
-// ---------------------------------------------------------------------------
 const residentDialogMode = ref<'create' | 'edit' | null>(null);
 const editingResident = ref<ResidentItem | null>(null);
 
@@ -392,9 +388,6 @@ function submitResidentForm(): void {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Dialog Mutasi KK (Kelahiran / Pindah Masuk)
-// ---------------------------------------------------------------------------
 const householdMutationDialogOpen = ref(false);
 
 const householdMutationForm = useForm({
@@ -449,9 +442,6 @@ function submitHouseholdMutation(): void {
     );
 }
 
-// ---------------------------------------------------------------------------
-// Dialog Mutasi Anggota (Meninggal / Pindah Keluar / Pindah KK / Ganti Kepala)
-// ---------------------------------------------------------------------------
 const mutatingResident = ref<ResidentItem | null>(null);
 
 const residentMutationDialogOpen = computed({
@@ -568,9 +558,6 @@ function submitResidentMutation(): void {
         );
 }
 
-// ---------------------------------------------------------------------------
-// Dialog Pengalihan Akun KK
-// ---------------------------------------------------------------------------
 const transferDialogOpen = ref(false);
 
 const transferCandidates = computed(() =>
@@ -620,6 +607,53 @@ function submitTransferAccount(): void {
                 void nextTick(() =>
                     focusFirstError(
                         transferForm.errors as Record<
+                            string,
+                            string | undefined
+                        >,
+                    ),
+                );
+            },
+        },
+    );
+}
+
+const billingStartDialogOpen = ref(false);
+
+const billingStartForm = useForm({
+    billing_start_month: props.dues_summary.billing_start_month,
+});
+
+function openBillingStartDialog(): void {
+    billingStartForm.clearErrors();
+    billingStartForm.billing_start_month =
+        props.dues_summary.billing_start_month;
+    billingStartDialogOpen.value = true;
+}
+
+function handleBillingStartDialogOpenChange(nextOpen: boolean): void {
+    if (billingStartForm.processing && !nextOpen) {
+        return;
+    }
+
+    billingStartDialogOpen.value = nextOpen;
+
+    if (!nextOpen) {
+        billingStartForm.clearErrors();
+    }
+}
+
+function submitBillingStart(): void {
+    billingStartForm.put(
+        billingStartUpdate({ household: props.household.public_id }).url,
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                billingStartDialogOpen.value = false;
+            },
+            onError: () => {
+                void nextTick(() =>
+                    focusFirstError(
+                        billingStartForm.errors as Record<
                             string,
                             string | undefined
                         >,
@@ -1358,12 +1392,27 @@ function submitTransferAccount(): void {
 
             <div
                 v-if="props.can.update_billing_start"
-                class="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-xs text-slate-600"
+                class="mt-4 flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between"
             >
-                <slot name="billing-start-control">
-                    Kontrol ubah bulan mulai tagihan iuran untuk Bendahara akan
-                    ditampilkan pada bagian ini.
-                </slot>
+                <div class="min-w-0 space-y-0.5">
+                    <p class="text-sm font-medium text-slate-900">
+                        Pengaturan Mulai Tagihan Iuran
+                    </p>
+                    <p class="text-xs leading-relaxed text-slate-600">
+                        Bulan sebelum bulan mulai tagihan ditandai Tidak
+                        Ditagih. Anda dapat memundurkan bulan untuk mencatat
+                        tunggakan lama.
+                    </p>
+                </div>
+                <Button
+                    type="button"
+                    variant="outline"
+                    class="min-h-11 shrink-0 gap-1.5 rounded-xl border-slate-200 bg-white text-slate-900 hover:bg-slate-100"
+                    @click="openBillingStartDialog"
+                >
+                    <Calendar class="size-4" aria-hidden="true" />
+                    <span>Ubah Bulan Mulai Tagihan</span>
+                </Button>
             </div>
         </section>
 
@@ -2682,6 +2731,69 @@ function submitTransferAccount(): void {
                                 transferForm.processing
                                     ? 'Memproses...'
                                     : 'Konfirmasi Alihkan Akun'
+                            }}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+
+        <Dialog
+            :open="billingStartDialogOpen"
+            @update:open="handleBillingStartDialogOpenChange"
+        >
+            <DialogContent class="sm:max-w-md">
+                <form class="grid gap-4" @submit.prevent="submitBillingStart">
+                    <DialogHeader>
+                        <DialogTitle class="text-slate-900">
+                            Ubah Bulan Mulai Tagihan
+                        </DialogTitle>
+                        <DialogDescription class="text-slate-600">
+                            Atur awal bulan penagihan iuran untuk KK di
+                            {{ props.household.address }}.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <FormField
+                        id="kk-billing-start-month"
+                        label="Bulan Mulai Tagihan"
+                        :error="billingStartForm.errors.billing_start_month"
+                        required
+                        hint="Bulan sebelum bulan mulai tagihan ditandai Tidak Ditagih. Tidak dapat dimajukan melewati pembayaran aktif yang sudah tercatat."
+                    >
+                        <template #default="{ id, describedBy, invalid }">
+                            <Input
+                                :id="id"
+                                v-model="billingStartForm.billing_start_month"
+                                name="billing_start_month"
+                                type="month"
+                                required
+                                :disabled="billingStartForm.processing"
+                                :aria-describedby="describedBy"
+                                :aria-invalid="invalid ? 'true' : undefined"
+                            />
+                        </template>
+                    </FormField>
+
+                    <DialogFooter class="gap-2 pt-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            class="min-h-11 rounded-xl border-slate-200"
+                            :disabled="billingStartForm.processing"
+                            @click="handleBillingStartDialogOpenChange(false)"
+                        >
+                            Batal
+                        </Button>
+                        <Button
+                            type="submit"
+                            class="min-h-11 rounded-xl bg-[#047857] text-white hover:bg-[#065F46]"
+                            :disabled="billingStartForm.processing"
+                        >
+                            {{
+                                billingStartForm.processing
+                                    ? 'Menyimpan...'
+                                    : 'Simpan Perubahan'
                             }}
                         </Button>
                     </DialogFooter>

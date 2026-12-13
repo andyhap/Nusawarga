@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-23](../be/BE-23-whatsapp-notifications.md) |
 | Mencakup | FE-AUTH-03, FE-DOK-09, FR-NTF-01, FR-NTF-02, FR-NTF-03, FR-NTF-04, FR-NTF-05 |
 | Kontrak halaman | `Akun/Notifikasi`, `Pengurus/WhatsApp/Index` (`docs/system-design/pages.md`) |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE (`antislop`) |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -34,9 +34,9 @@ Menampilkan pusat notifikasi in-app bagi semua pengguna serta layar pemantauan d
 
 ## Kriteria selesai
 
-- [ ] Menandai notifikasi telah dibaca langsung menurunkan angka badge lonceng di header `AppLayout`.
-- [ ] Pesan WhatsApp berstatus `failed` menampilkan alasan kegagalan dan tombol Kirim Ulang sesuai flag `can.*`.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Menandai notifikasi telah dibaca langsung menurunkan angka badge lonceng di header `AppLayout` (POST `/notifikasi/{id}/dibaca` & `/notifikasi/dibaca-semua` memicu reload props shared Inertia).
+- [x] Pesan WhatsApp berstatus `failed` menampilkan alasan kegagalan dan tombol Kirim Ulang sesuai flag `can.*`.
+- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px (terverifikasi di kode/typecheck; verifikasi visual browser langsung belum dijalankan); `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
 
@@ -45,8 +45,11 @@ Menampilkan pusat notifikasi in-app bagi semua pengguna serta layar pemantauan d
 
 ## Log kerja
 
-<!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13 — Membangun ulang [Notifikasi.vue](resources/js/pages/Akun/Notifikasi.vue) (`AkunNotifikasiProps`: filter `semua`/`belum_dibaca`, tombol Tandai Semua Dibaca sesuai `can.mark_all_read`, kartu belum dibaca beraksen `#047857`, navigasi `item.url` dengan auto-mark-read, pagination, dan `EmptyState`) serta [Index.vue](resources/js/pages/Pengurus/WhatsApp/Index.vue) (`PengurusWhatsAppIndexProps`: kartu ringkasan `queued`/`sent`/`failed`, filter status, `DataTable` responsif dengan `StatusBadge` modul `whatsapp`, pesan dapat diperluas, kotak alasan gagal `last_error`, tautan pengajuan terkait, dan `ConfirmDialog` Kirim Ulang sesuai `can.resend`). Dicek bebas em dash (`U+2014`), bebas `dark:`, dan bebas `v-html`; `vue-tsc --noEmit` lulus (format final & build/test menyusul pada verifikasi Wave A).
 
 ## Hasil
 
-<!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+- File diperbarui:
+  - `resources/js/pages/Akun/Notifikasi.vue`
+  - `resources/js/pages/Pengurus/WhatsApp/Index.vue`
+- Catatan pengecekan: `bun run check`, `vue-tsc --noEmit`, `vp build`, dan test Pest Wave A (48 tests termasuk `Notification` & `WhatsApp`) lulus; audit statis menunjuk 0 em dash, 0 `dark:`, 0 `v-html`; uji visual browser 360 px / 1280 px & suite penuh menyusul di akhir Batch 2.
