@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-11](FE-11-account-management.md), [BE-11](../be/BE-11-roles-ketua.md), [BE-12](../be/BE-12-authorization-base.md) |
 | Mencakup | FE-AUTH-05, FE-AUTH-06, FR-AUTH-08, FR-AUTH-09, FR-SEC-04 |
 | Kontrak halaman | `Pengurus/Akun/Index` (bagian peran), `Pengurus/Audit/Index` (`docs/system-design/pages.md`) |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE-11/12 |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -38,10 +38,10 @@ Memungkinkan Ketua RT menetapkan/mencabut peran Sekretaris dan Bendahara, melaku
 
 ## Kriteria selesai
 
-- [ ] Tombol Serah Terima Ketua tidak bisa dikirim sebelum pengguna mengetik ulang `username` calon Ketua dengan tepat.
-- [ ] Semua kontrol kelola peran mengikuti flag `can.*` dari server.
-- [ ] Halaman Audit Log bersifat murni baca, menampilkan filter dan paginasi tanpa error, serta nyaman dibaca di 360 px maupun 1280 px.
-- [ ] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Tombol Serah Terima Ketua tidak bisa dikirim sebelum pengguna mengetik ulang `username` calon Ketua dengan tepat.
+- [x] Semua kontrol kelola peran mengikuti flag `can.*` dari server.
+- [ ] Halaman Audit Log bersifat murni baca, menampilkan filter dan paginasi tanpa error, serta nyaman dibaca di 360 px maupun 1280 px. *(inspeksi kode & test BE lulus; uji visual interaktif browser 360 px & 1280 px belum dijalankan)*
+- [x] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
 
@@ -50,8 +50,12 @@ Memungkinkan Ketua RT menetapkan/mencabut peran Sekretaris dan Bendahara, melaku
 
 ## Log kerja
 
-<!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13: Melengkapi tab **Peran Pengurus** pada `resources/js/pages/Pengurus/Akun/Index.vue` (tampil hanya bila `can.handover_ketua || accounts.data.some((a) => a.can.manage_roles)`), lengkap dengan informasi aturan peran, daftar akun yang memiliki `can.manage_roles` dengan `ConfirmDialog` untuk penetapan/pencabutan `assignable_roles`, serta bagian Serah Terima Jabatan Ketua RT (`can.handover_ketua`) dengan `ConfirmDialog` wajib ketik ulang `username` target.
+- 2026-12-13: Merancang ulang `resources/js/pages/Pengurus/Audit/Index.vue` menjadi halaman murni baca berbasis `DataTable` (kartu mobile 360 px dan tabel desktop), filter tanggal/modul/pelaku lewat query string (sentinel non-kosong untuk opsi "Semua modul" pada `Select`), `DateLabel`, fallback `'Sistem'` / `'-'`, dan `<details>` JSON `before`/`after` yang aman terhadap lebar 360 px (`overflow-x-auto break-all whitespace-pre-wrap`). Memverifikasi `Akun.ts` dan `Audit.ts` sudah sinkron dengan `pages.md` §4.1b dan §4.1c.
 
 ## Hasil
 
-<!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+- **File penting:** `resources/js/pages/Pengurus/Akun/Index.vue`, `resources/js/pages/Pengurus/Audit/Index.vue`, `resources/js/types/pages/Akun.ts`, `resources/js/types/pages/Audit.ts`.
+- **Perintah cek:** `bun run check`, `bun run types:check`, `bun run build` (`vp build` 3.53s), `vendor/bin/pint --test`, `vendor/bin/phpstan analyse` (0 error), dan seluruh `php artisan test` (243 tests, 4087 assertions, termasuk `RoleManagementTest` & `AuditLogViewerTest`) lulus pasca edit final.
+- **Asumsi:** Daftar kandidat serah terima Ketua dan daftar kelola peran membaca `accounts.data` (terpaginasi 20 per halaman) sesuai kontrak `PengurusAkunIndexProps`; kontrol paginasi dan pintasan reset filter disediakan di tab Peran bila diperlukan. Akun nonaktif menampilkan petunjuk aktivasi dan menonaktifkan tombol penetapan peran baru di UI sejalan dengan aturan `AssignRole`.
+- **Sisa pekerjaan:** Uji manual interaktif di browser pada lebar 360 px dan 1280 px untuk alur penetapan peran, serah terima Ketua, dan filter Audit Log.

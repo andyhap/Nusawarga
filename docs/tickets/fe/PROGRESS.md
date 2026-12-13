@@ -2,13 +2,13 @@
 
 Papan kerja FE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md), spesifikasi visual dan layar ada di [../../prd-frontend.md](../../prd-frontend.md), dan kontrak props/form ada di [../../system-design/pages.md](../../system-design/pages.md).
 
-Terakhir diperbarui: 2026-12-12 — Pembuatan awal 32 tiket FE hasil penyelarasan PRD dan keputusan visual light-only (`#F1F5F9` / `#FFFFFF` / `#047857`).
+Terakhir diperbarui: 2026-12-13 — Penyelesaian Batch 1 (10 tiket FE: FE-01..FE-04, FE-10..FE-15) menunggu review.
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 32 | 0 | 0 | 0 | 0 |
+| 22 | 0 | 10 | 0 | 0 |
 
 ## Sedang dikerjakan
 
@@ -18,25 +18,33 @@ Terakhir diperbarui: 2026-12-12 — Pembuatan awal 32 tiket FE hasil penyelarasa
 
 ## Berikutnya
 
-Urutan yang disarankan. Ambil baris teratas yang semua dependensi FE-nya `done` dan kontrak halamannya di `pages.md` sudah minimal `draf` (kontrak `BE-10` s.d. `BE-15` sudah `final` di `main`, dan `BE-16` sedang `review`, sehingga `FE-01`..`FE-04` dan `FE-10`..`FE-16` siap dikerjakan berurutan).
+Urutan yang disarankan. Ambil baris teratas yang semua dependensi FE-nya terpenuhi dan kontrak halamannya di `pages.md` sudah `final` (seluruh kontrak `BE-10` s.d. `BE-53` sudah selesai di `main`; `FE-01`..`FE-04` dan `FE-10`..`FE-15` sedang `review`).
 
-1. [FE-01](FE-01-theme-light-cleanup.md) — Tema light-only emerald dan pembersihan starter kit
-2. [FE-03](FE-03-shared-display-primitives.md) *(menunggu FE-01)*
-3. [FE-02](FE-02-layouts-navigation-toast.md) *(menunggu FE-01)*
-4. [FE-04](FE-04-shared-interactive-components.md) *(menunggu FE-01, FE-03)*
-5. [FE-10](FE-10-login-password.md) *(menunggu FE-02, FE-04)*
-6. [FE-11](FE-11-account-management.md) *(menunggu FE-02, FE-03, FE-04)*
-7. [FE-12](FE-12-roles-handover-audit.md) *(menunggu FE-11)*
-8. [FE-13](FE-13-my-household-change-request.md) *(menunggu FE-02, FE-03, FE-04)*
-9. [FE-14](FE-14-households-directory-crud.md) *(menunggu FE-02, FE-03, FE-04)*
-10. [FE-15](FE-15-mutations-account-transfer.md) *(menunggu FE-14)*
-11. [FE-16](FE-16-change-requests-queue.md) *(menunggu FE-02, FE-03, FE-04)*
+1. [FE-16](FE-16-change-requests-queue.md) *(menunggu FE-02, FE-03, FE-04)*
+2. [FE-17](FE-17-import-households.md) *(menunggu FE-02, FE-03, FE-04)*
+3. [FE-20](FE-20-document-types-settings.md) *(menunggu FE-02, FE-03, FE-04)*
+4. [FE-21](FE-21-document-type-editor.md) *(menunggu FE-20)*
+5. [FE-22](FE-22-resident-documents.md) *(menunggu FE-02, FE-03, FE-04)*
+6. [FE-23](FE-23-pengurus-documents.md) *(menunggu FE-02, FE-03, FE-04)*
+7. [FE-24](FE-24-notifications-whatsapp-log.md) *(menunggu FE-02, FE-03, FE-04)*
+8. [FE-30](FE-30-dues-types-rates.md) *(menunggu FE-02, FE-03, FE-04)*
+9. [FE-31](FE-31-dues-payments.md) *(menunggu FE-02, FE-03, FE-04)*
+10. [FE-33](FE-33-cash-book.md) *(menunggu FE-02, FE-03, FE-04)*
 
 ## Menunggu review
 
 | Tiket | Selesai dikerjakan | Yang perlu dicek |
 |---|---|---|
-| — | | |
+| [FE-01](FE-01-theme-light-cleanup.md) | 2026-12-13 | Verifikasi visual `/login` & `/error` pada 360 px / 1280 px |
+| [FE-02](FE-02-layouts-navigation-toast.md) | 2026-12-13 | Verifikasi visual & keyboard (`Escape`) bar bawah 360 px, sidebar 1280 px, dan mode paksa ganti sandi |
+| [FE-03](FE-03-shared-display-primitives.md) | 2026-12-13 | Verifikasi visual `Error.vue` dan interaksi `MaskedId` 30 detik di 360 px / 1280 px |
+| [FE-04](FE-04-shared-interactive-components.md) | 2026-12-13 | Verifikasi keyboard (`Tab`/`Enter`/`Escape`) `Select`/`Tabs`/`ConfirmDialog` dan tampilan `DataTable` 360 px / 1280 px |
+| [FE-10](FE-10-login-password.md) | 2026-12-13 | Uji visual `/login` & `/akun/kata-sandi` (error validasi, throttle 429, dan mode paksa) di 360 px / 1280 px |
+| [FE-11](FE-11-account-management.md) | 2026-12-13 | Uji visual `/pengurus/akun` (buat akun, salin `flash.secret`, reset sandi, nonaktifkan) di 360 px / 1280 px |
+| [FE-12](FE-12-roles-handover-audit.md) | 2026-12-13 | Uji alur tab Peran, ketik username serah terima Ketua, dan filter `/pengurus/audit` di 360 px / 1280 px |
+| [FE-13](FE-13-my-household-change-request.md) | 2026-12-13 | Uji alur buka NIK/No. KK 30 detik dan pengajuan perubahan data di `/keluarga` pada 360 px / 1280 px |
+| [FE-14](FE-14-households-directory-crud.md) | 2026-12-13 | Uji pencarian nama GET, cari identitas POST, mode Bendahara/Ketua/Sekretaris, dan CRUD KK/anggota di 360 px / 1280 px |
+| [FE-15](FE-15-mutations-account-transfer.md) | 2026-12-13 | Uji dialog mutasi penduduk dan pengalihan akun KK (peringatan peran + `flash.secret`) di 360 px / 1280 px |
 
 ## Selesai
 
@@ -64,16 +72,16 @@ Prioritas: `tinggi` (keamanan/privasi, alur utama macet, atau memblokir tiket la
 
 | Tiket | Judul | Layar | It. | Kontrak BE | Bergantung FE | Status |
 |---|---|---|---|---|---|---|
-| [FE-01](FE-01-theme-light-cleanup.md) | Tema light-only emerald dan pembersihan starter kit | — | 0 | BE-01 | — | `todo` |
-| [FE-02](FE-02-layouts-navigation-toast.md) | AuthLayout, AppLayout mobile-first, navigasi peran, dan FlashToast | — | 0 | BE-10 (`pages.md` §3) | FE-01 | `todo` |
-| [FE-03](FE-03-shared-display-primitives.md) | Tipe bersama, halaman Error, dan komponen tampilan dasar | FE-ERR-01 | 0 | BE-01 (`pages.md` §1–2, §4.3) | FE-01 | `todo` |
-| [FE-04](FE-04-shared-interactive-components.md) | Komponen interaktif bersama dan primitif UI | — | 0 | `pages.md` §1–2 | FE-01, FE-03 | `todo` |
-| [FE-10](FE-10-login-password.md) | Login dan Ganti Kata Sandi (termasuk mode paksa) | FE-AUTH-01, 02 | 1 | BE-10 | FE-02, FE-04 | `todo` |
-| [FE-11](FE-11-account-management.md) | Kelola Akun Warga oleh Pengurus | FE-AUTH-04 | 1 | BE-10 | FE-02, FE-03, FE-04 | `todo` |
-| [FE-12](FE-12-roles-handover-audit.md) | Peran Pengurus, Serah Terima Ketua, dan Audit Log | FE-AUTH-05, 06 | 1 | BE-11, BE-12 | FE-11 | `todo` |
-| [FE-13](FE-13-my-household-change-request.md) | Keluarga Saya dan Form Ajukan Perubahan Data | FE-WRG-01, 02 | 1 | BE-13, BE-15 | FE-02, FE-03, FE-04 | `todo` |
-| [FE-14](FE-14-households-directory-crud.md) | Daftar KK, Detail KK, dan Form KK/Anggota Pengurus | FE-WRG-03, 04 | 1 | BE-13 | FE-02, FE-03, FE-04 | `todo` |
-| [FE-15](FE-15-mutations-account-transfer.md) | Mutasi Penduduk dan Pengalihan Akun KK | FE-WRG-04, 05 | 1 | BE-14 | FE-14 | `todo` |
+| [FE-01](FE-01-theme-light-cleanup.md) | Tema light-only emerald dan pembersihan starter kit | — | 0 | BE-01 | — | `review` |
+| [FE-02](FE-02-layouts-navigation-toast.md) | AuthLayout, AppLayout mobile-first, navigasi peran, dan FlashToast | — | 0 | BE-10 (`pages.md` §3) | FE-01 | `review` |
+| [FE-03](FE-03-shared-display-primitives.md) | Tipe bersama, halaman Error, dan komponen tampilan dasar | FE-ERR-01 | 0 | BE-01 (`pages.md` §1–2, §4.3) | FE-01 | `review` |
+| [FE-04](FE-04-shared-interactive-components.md) | Komponen interaktif bersama dan primitif UI | — | 0 | `pages.md` §1–2 | FE-01, FE-03 | `review` |
+| [FE-10](FE-10-login-password.md) | Login dan Ganti Kata Sandi (termasuk mode paksa) | FE-AUTH-01, 02 | 1 | BE-10 | FE-02, FE-04 | `review` |
+| [FE-11](FE-11-account-management.md) | Kelola Akun Warga oleh Pengurus | FE-AUTH-04 | 1 | BE-10 | FE-02, FE-03, FE-04 | `review` |
+| [FE-12](FE-12-roles-handover-audit.md) | Peran Pengurus, Serah Terima Ketua, dan Audit Log | FE-AUTH-05, 06 | 1 | BE-11, BE-12 | FE-11 | `review` |
+| [FE-13](FE-13-my-household-change-request.md) | Keluarga Saya dan Form Ajukan Perubahan Data | FE-WRG-01, 02 | 1 | BE-13, BE-15 | FE-02, FE-03, FE-04 | `review` |
+| [FE-14](FE-14-households-directory-crud.md) | Daftar KK, Detail KK, dan Form KK/Anggota Pengurus | FE-WRG-03, 04 | 1 | BE-13 | FE-02, FE-03, FE-04 | `review` |
+| [FE-15](FE-15-mutations-account-transfer.md) | Mutasi Penduduk dan Pengalihan Akun KK | FE-WRG-04, 05 | 1 | BE-14 | FE-14 | `review` |
 | [FE-16](FE-16-change-requests-queue.md) | Antrian Pengajuan Perubahan Data Warga | FE-WRG-06 | 1 | BE-15 | FE-02, FE-03, FE-04 | `todo` |
 | [FE-17](FE-17-import-households.md) | Impor Data Awal Warga Tiga Langkah | FE-WRG-07 | 1 | BE-16 | FE-02, FE-03, FE-04 | `todo` |
 | [FE-20](FE-20-document-types-settings.md) | Daftar Jenis Surat dan Pengaturan Surat/Kop RT | FE-DOK-06, 08 | 1 | BE-20 | FE-02, FE-03, FE-04 | `todo` |

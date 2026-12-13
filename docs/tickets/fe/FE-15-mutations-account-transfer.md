@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-14](FE-14-households-directory-crud.md), [BE-14](../be/BE-14-population-events.md) |
 | Mencakup | FE-WRG-04 (bagian mutasi), FE-WRG-05, FR-WRG-06, FR-AUTH-12 |
 | Kontrak halaman | `Pengurus/Kk/Show` (`docs/system-design/pages.md`) |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE-14/15 |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -38,9 +38,9 @@ Melengkapi halaman detail KK pengurus dengan riwayat peristiwa mutasi, dialog pe
 
 ## Kriteria selesai
 
-- [ ] Setiap jenis mutasi merender field yang sesuai dengan kontrak `BE-14` dan memperbarui status anggota serta riwayat mutasi setelah sukses.
-- [ ] Pengalihan akun menampilkan peringatan dampak peran pengurus dan menampilkan sandi sementara baru sekali setelah commit.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Setiap jenis mutasi merender field yang sesuai dengan kontrak `BE-14` dan memperbarui status anggota serta riwayat mutasi setelah sukses.
+- [x] Pengalihan akun menampilkan peringatan dampak peran pengurus dan menampilkan sandi sementara baru sekali setelah commit.
+- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(cek lint, typecheck, build, dan 243 Pest tests lulus; uji visual interaktif browser 360 px & 1280 px belum dijalankan)*
 
 ## Test / verifikasi wajib
 
@@ -49,8 +49,14 @@ Melengkapi halaman detail KK pengurus dengan riwayat peristiwa mutasi, dialog pe
 
 ## Log kerja
 
-<!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13: Melengkapi `resources/js/pages/Pengurus/Kk/Show.vue` untuk alur mutasi penduduk (`StoreHouseholdMutationRequest` untuk `lahir`/`pindah_masuk`, `StoreResidentMutationRequest` untuk `meninggal`/`pindah_keluar`/`pindah_kk`/`ganti_kepala` dengan field dinamis, catatan kepala keluarga, dan peringatan arsip penduduk) serta dialog pengalihan akun KK (`TransferHouseholdAccountRequest`) dengan peringatan pencabutan peran pengurus, reset sesi/sandi sementara, dan `<SecretRevealDialog />` untuk menampilkan `flash.secret` satu kali. Menambahkan tampilan `ID KK` ringkas + tombol salin ID KK serta kartu riwayat mutasi `population_events` dengan fallback `'Sistem'`.
 
 ## Hasil
 
-<!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+- File berubah:
+  - `resources/js/pages/Pengurus/Kk/Show.vue`
+- Pemeriksaan yang sudah dijalankan:
+  - `bun run check`, `bun run types:check` (`vue-tsc --noEmit`), `bun run build` (`vp build` 3.53s): lulus.
+  - `vendor/bin/pint --test`, `vendor/bin/phpstan analyse` (0 error), dan `php artisan test` (243 tests, 243 passed, 4087 assertions): lulus.
+- Sisa verifikasi:
+  - Uji manual interaktif browser untuk dialog mutasi dan pengalihan akun KK pada layar 360 px dan 1280 px.

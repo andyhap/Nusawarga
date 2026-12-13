@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 0 — Fondasi |
 | Bergantung pada | [FE-01](FE-01-theme-light-cleanup.md), [FE-03](FE-03-shared-display-primitives.md) |
 | Mencakup | NFR-FE-01, NFR-FE-02, NFR-FE-03, NFR-FE-04, NFR-FE-05 |
 | Kontrak halaman | `docs/system-design/pages.md` §1–§2 |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE-03/04 |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -47,11 +47,11 @@ Menyediakan primitif UI yang belum ada di starter kit serta lima komponen intera
 
 ## Kriteria selesai
 
-- [ ] `bun.lock` dan `package.json` tidak berubah.
-- [ ] Semua kontrol interaktif memiliki target sentuh ≥ 44 × 44 px di HP, label aksesibel, dan indikator fokus keyboard yang jelas.
-- [ ] `DataTable` tampil sebagai kartu di 360 px tanpa scroll horizontal dan sebagai tabel di 1280 px.
-- [ ] `RichTextEditor` hanya mengeluarkan tag yang sesuai allowlist server dan dapat menyisipkan placeholder `{{key}}`.
-- [ ] `bun run check`, `bun run types:check`, dan `bun run build` lulus.
+- [x] `bun.lock` dan `package.json` tidak berubah.
+- [ ] Semua kontrol interaktif memiliki target sentuh ≥ 44 × 44 px di HP, label aksesibel, dan indikator fokus keyboard yang jelas. *(inspeksi kode terpenuhi; uji keyboard browser `Tab`/`Enter`/`Escape` belum dijalankan)*
+- [ ] `DataTable` tampil sebagai kartu di 360 px tanpa scroll horizontal dan sebagai tabel di 1280 px. *(inspeksi kode terpenuhi; uji visual browser 360 px & 1280 px belum dijalankan)*
+- [x] `RichTextEditor` hanya mengeluarkan tag yang sesuai allowlist server dan dapat menyisipkan placeholder `{{key}}`.
+- [x] `bun run check`, `bun run types:check`, dan `bun run build` lulus.
 
 ## Test / verifikasi wajib
 
@@ -60,8 +60,21 @@ Menyediakan primitif UI yang belum ada di starter kit serta lima komponen intera
 
 ## Log kerja
 
-<!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13 - Memperbarui `DialogContent.vue` & `SheetContent.vue` (`bg-white`, `rounded-2xl` pada dialog, tombol tutup minimal `min-h-11 min-w-11`), menyelaraskan `select/` ke tema light-only, serta menambah primitif lokal berbasis `reka-ui` + Tailwind tanpa mengubah `package.json`/`bun.lock`: `textarea/`, `tabs/`, `table/`, dan `switch/`.
+- 2026-12-13 - Membuat `resources/js/lib/form.ts` (`focusFirstError`) serta komponen interaktif bersama: `FormField.vue`, `MoneyInput.vue`, `DataTable.vue`, `ConfirmDialog.vue`, `FileUpload.vue`, `RichTextEditor.vue`, dan barrel export `resources/js/components/shared/index.ts`.
+- 2026-12-13 - `FileUpload.vue` menormalisasi `UploadRules.mimes` baik berupa ekstensi (`jpg`, `pdf`) maupun MIME type (`image/jpeg`, `application/pdf`) agar konsisten dengan seluruh kontrak di `pages.md`, dan membersihkan object URL via `URL.revokeObjectURL` saat hapus/unmount. `RichTextEditor.vue` memakai DOM parser/serializer allowlist klien tanpa `v-html` di luar `SafeHtml.vue`.
+
+- 2026-12-13 - Memperbaiki ekspresi template `RichTextEditor.vue` (`formatPlaceholderToken`) agar tidak memicu parse error `}}` pada kompilasi `@vue/compiler-core` saat `vp build`.
 
 ## Hasil
 
-<!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+- Berkas penting:
+  - `resources/js/components/ui/dialog/DialogContent.vue`, `resources/js/components/ui/sheet/SheetContent.vue`, `resources/js/components/ui/select/{SelectContent,SelectItem,SelectTrigger}.vue`
+  - `resources/js/components/ui/textarea/*`, `resources/js/components/ui/tabs/*`, `resources/js/components/ui/table/*`, `resources/js/components/ui/switch/*`
+  - `resources/js/lib/form.ts`
+  - `resources/js/components/shared/{FormField,MoneyInput,DataTable,ConfirmDialog,FileUpload,RichTextEditor}.vue`, `resources/js/components/shared/index.ts`
+- Cek yang dijalankan:
+  - `bun run check`: lulus (109 berkas terformat, 0 peringatan/galat lint pada 102 berkas).
+  - `bun run types:check` (`vue-tsc --noEmit`): lulus.
+- Dijalankan oleh koordinator pasca perbaikan `RichTextEditor.vue`: `bun run check`, `bun run types:check`, `bun run build` (`vp build` 3.53s) lulus.
+- Belum dijalankan: uji manual interaktif keyboard (`Tab`, `Enter`, `Escape`) dan responsivitas 360 px / 1280 px di browser.

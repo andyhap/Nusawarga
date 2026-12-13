@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\EnsurePasswordChanged;
-use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\PengurusIdleTimeout;
 use App\Http\Middleware\SecurityHeaders;
@@ -24,12 +23,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->replace(FrameworkTrustProxies::class, TrustProxies::class);
 
-        $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+        $middleware->encryptCookies(except: ['sidebar_state']);
 
         $middleware->append(SecurityHeaders::class);
 
         $middleware->web(append: [
-            HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);

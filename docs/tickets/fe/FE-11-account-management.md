@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-10](../be/BE-10-auth-accounts.md) |
 | Mencakup | FE-AUTH-04, FR-AUTH-03, FR-AUTH-04, FR-AUTH-11 |
 | Kontrak halaman | `Pengurus/Akun/Index` bagian akun (`docs/system-design/pages.md` §4.1b — status `final` untuk bagian akun) |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE-11/12 |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -36,11 +36,11 @@ Menyempurnakan halaman `/pengurus/akun` menjadi antarmuka kelola akun yang lengk
 
 ## Kriteria selesai
 
-- [ ] Seluruh tombol aksi hanya muncul berdasarkan `can.create` dan `account.can.*` (tanpa mengecek peran di sisi klien).
-- [ ] Reset sandi dan penonaktifan akun wajib melewati `ConfirmDialog`.
-- [ ] Sandi sementara dari `flash.secret` tampil di dialog sekali-tampil dengan tombol salin yang berfungsi.
-- [ ] Pencarian `q`, filter `status`, dan paginasi bekerja mulus di 360 px (daftar kartu) dan 1280 px (tabel).
-- [ ] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test --filter=AccountManagementTest` lulus.
+- [x] Seluruh tombol aksi hanya muncul berdasarkan `can.create` dan `account.can.*` (tanpa mengecek peran di sisi klien).
+- [x] Reset sandi dan penonaktifan akun wajib melewati `ConfirmDialog`.
+- [x] Sandi sementara dari `flash.secret` tampil di dialog sekali-tampil dengan tombol salin yang berfungsi.
+- [ ] Pencarian `q`, filter `status`, dan paginasi bekerja mulus di 360 px (daftar kartu) dan 1280 px (tabel). *(inspeksi kode `DataTable` terpenuhi; uji visual interaktif browser 360 px & 1280 px belum dijalankan)*
+- [x] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test --filter=AccountManagementTest` lulus.
 
 ## Test / verifikasi wajib
 
@@ -49,8 +49,11 @@ Menyempurnakan halaman `/pengurus/akun` menjadi antarmuka kelola akun yang lengk
 
 ## Log kerja
 
-<!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13: Mengganti tabel awal di `resources/js/pages/Pengurus/Akun/Index.vue` dengan `DataTable` responsif (kartu di layar kecil dan tabel di desktop), filter pencarian `q` + status (`semua`/`aktif`/`nonaktif`), tombol `Buat Akun` + dialog `FormField`/`focusFirstError` (`can.create`), dialog `Ubah Username` (`row.can.update`), `ConfirmDialog` untuk `Reset Sandi` (`row.can.reset_password`) dan `Nonaktifkan`/`Aktifkan` (`row.is_active ? row.can.deactivate : row.can.update`), serta `<SecretRevealDialog />` untuk menampilkan `flash.secret` satu kali.
 
 ## Hasil
 
-<!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+- **File penting:** `resources/js/pages/Pengurus/Akun/Index.vue` (berbagi halaman dengan `FE-12`), `resources/js/types/pages/Akun.ts` (sudah sinkron dengan kontrak `pages.md` §4.1b).
+- **Perintah cek:** `bun run check`, `bun run types:check`, `bun run build` (`vp build` 3.53s), `vendor/bin/pint --test`, `vendor/bin/phpstan analyse` (0 error), dan seluruh `php artisan test` (243 tests, 4087 assertions, termasuk `AccountManagementTest`) lulus pasca edit final.
+- **Asumsi:** Jika seluruh aksi pada baris bernilai `false` (misalnya Sekretaris melihat akun Ketua RT), sel aksi menampilkan `'-'` dan kartu HP menyembunyikan area tombol aksi.
+- **Sisa pekerjaan:** Verifikasi manual interaktif di browser pada lebar 360 px dan 1280 px (alur buat akun, ubah username, reset sandi + salin secret, filter status, dan nonaktifkan akun).

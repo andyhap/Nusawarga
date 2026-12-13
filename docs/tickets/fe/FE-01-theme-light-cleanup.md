@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 0 — Fondasi |
 | Bergantung pada | [BE-01](../be/BE-01-scaffold-laravel.md) |
 | Mencakup | NFR-FE-01, NFR-FE-04, NFR-11 |
 | Kontrak halaman | — |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE-01 |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -35,10 +35,10 @@ Menetapkan fondasi visual light-only Nusawarga (`#F1F5F9` / `#FFFFFF` / `#047857
 
 ## Kriteria selesai
 
-- [ ] Aplikasi selalu tampil dalam mode terang (`#F1F5F9` latar, `#FFFFFF` kartu, `#047857` aksen) meskipun OS pengguna memakai dark mode.
-- [ ] Kontras teks utama, teks sekunder, dan tombol utama `#047857` memenuhi ≥ 4.5:1.
-- [ ] Tidak ada file komponen mati atau referensi `useAppearance` / `AppearanceTabs` yang tersisa.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Aplikasi selalu tampil dalam mode terang (`#F1F5F9` latar, `#FFFFFF` kartu, `#047857` aksen) meskipun OS pengguna memakai dark mode.
+- [x] Kontras teks utama, teks sekunder, dan tombol utama `#047857` memenuhi ≥ 4.5:1.
+- [x] Tidak ada file komponen mati atau referensi `useAppearance` / `AppearanceTabs` yang tersisa.
+- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(cek lint, typecheck, build, dan Pest lulus; verifikasi visual browser 360 px & 1280 px belum dijalankan)*
 
 ## Test / verifikasi wajib
 
@@ -47,8 +47,20 @@ Menetapkan fondasi visual light-only Nusawarga (`#F1F5F9` / `#FFFFFF` / `#047857
 
 ## Log kerja
 
-<!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13 — Menerapkan token light-only Nusawarga (`#F1F5F9` / `#FFFFFF` / `#047857`), `color-scheme: light`, cursor affordances (R-39), dan `prefers-reduced-motion` di `resources/css/app.css`.
+- 2026-12-13 — Menghapus deteksi/skrip dark mode di `resources/views/app.blade.php` dan `resources/js/app.ts`, menghapus `HandleAppearance` dari `bootstrap/app.php`, menghapus 8 berkas starter kit/dark-mode mati, membersihkan `dark:*` di `resources/js/**`, memperbarui `AppLogo`/`AppLogoIcon` dan `Dashboard.vue`, serta menyesuaikan target sentuh minimal 44 px di HP pada `Button`, `Input`, `PasswordInput`, dan `SelectTrigger`.
 
 ## Hasil
 
-<!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+- Token warna dan base CSS light-only: `resources/css/app.css`, `resources/views/app.blade.php`, `resources/js/app.ts` (`progress.color = '#047857'`).
+- Pembersihan middleware & berkas mati: hapus `HandleAppearance` dari `bootstrap/app.php` dan hapus `app/Http/Middleware/HandleAppearance.php`, `resources/js/composables/useAppearance.ts`, `resources/js/components/AppearanceTabs.vue`, `resources/js/components/PlaceholderPattern.vue`, `resources/js/components/NavFooter.vue`, `resources/js/layouts/auth/AuthCardLayout.vue`, `resources/js/layouts/auth/AuthSplitLayout.vue`, `resources/js/layouts/app/AppHeaderLayout.vue`; hapus tipe `Appearance`/`ResolvedAppearance` dari `resources/js/types/ui.ts`.
+- Identitas & komponen UI: `resources/js/components/AppLogoIcon.vue` (ikon `Home` `@lucide/vue`, `aria-hidden="true"`), `resources/js/components/AppLogo.vue` (membaca `app.name` dan `app.rt_label`), `resources/js/components/AppSidebar.vue`, `resources/js/pages/Dashboard.vue`, pembersihan `dark:*` pada komponen/layout/halaman, serta ukuran sentuh mobile pada `resources/js/components/ui/button/index.ts`, `resources/js/components/ui/input/Input.vue`, `resources/js/components/PasswordInput.vue`, dan `resources/js/components/ui/select/SelectTrigger.vue`.
+- Verifikasi dijalankan:
+  - `grep -rn "dark:\|useAppearance\|AppearanceTabs\|PlaceholderPattern\|NavFooter\|HandleAppearance" app/ bootstrap/ resources/`: kosong (0 kecocokan).
+  - `bun run check`: lulus (98 berkas terformat, 91 berkas bebas lint/warning).
+  - `bun run types:check`: lulus (`vue-tsc --noEmit`).
+  - `bun run build`: lulus.
+  - `vendor/bin/pint --test bootstrap/app.php`: lulus.
+  - `vendor/bin/phpstan analyse`: lulus (0 error).
+  - `php artisan test`: lulus (243 tests, 243 passed, 4087 assertions).
+- Catatan / sisa verifikasi: verifikasi visual `/login` dan `/error` pada lebar 360 px dan 1280 px di mode OS dark/light menunggu pemeriksaan koordinator; `resources/js/components/AppHeader.vue` sudah dibersihkan dari `dark:*` dan tidak lagi diimpor setelah penghapusan `AppHeaderLayout.vue`.
