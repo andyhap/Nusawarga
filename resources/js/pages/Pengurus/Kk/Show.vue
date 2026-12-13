@@ -1349,7 +1349,7 @@ function submitBillingStart(): void {
                         />
                         <span class="text-xs font-normal text-slate-600">
                             ({{ props.dues_summary.total_arrears_months }}
-                            bulan)
+                            tagihan)
                         </span>
                     </dd>
                 </div>
