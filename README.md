@@ -5,7 +5,7 @@
 
 Nusawarga adalah sistem informasi manajemen Rukun Tetangga (RT) berbasis web yang dirancang untuk dijalankan secara mandiri (self-hosted) di satu VPS. Aplikasi ini menggabungkan pendataan warga, pengajuan surat, iuran dan buku kas, bantuan sosial, pengumuman, kegiatan, pengaduan, serta inventaris barang RT dalam satu monolit Laravel dan Vue.
 
-Proyek ini awalnya dibangun untuk kebutuhan operasional **RT 66 Sangatta Utara, Kutai Timur**, namun seluruh arsitektur dan kode sumbernya dibuka agar dapat dipelajari atau diadaptasi oleh pengurus RT lain. Pengaturan identitas wilayah, kop surat, format penomoran surat, jenis surat, dan zona waktu dapat disesuaikan tanpa membangun ulang alur utamanya.
+Proyek ini awalnya dibangun untuk kebutuhan operasional **RT 66 Sangatta Utara, Kutai Timur**, namun seluruh arsitektur dan kode sumbernya dibuka agar dapat dipelajari atau diadaptasi oleh pengurus RT lain. Pengaturan identitas wilayah, kop surat, format penomoran surat, dan jenis surat dapat disesuaikan tanpa membangun ulang alur utamanya.
 
 ## Daftar Isi
 
@@ -208,16 +208,16 @@ Beberapa variabel penting di `.env`:
 | `DB_USERNAME` / `DB_MIGRATE_USERNAME` | Pemisahan akun runtime (tanpa DDL) dan akun migrasi/test. |
 | `NUSAWARGA_DEFAULT_RT`, `_RW`, `_VILLAGE`, `_DISTRICT`, `_REGENCY`, `_PROVINCE`, `_POSTAL_CODE` | Bawaan alamat KK untuk impor warga dan form tambah KK. Semua kecuali kode pos wajib diisi; tanpa itu impor ditolak. |
 | `NUSAWARGA_RT_LABEL` | Label wilayah RT di header, teks halaman, notifikasi, dan pesan WhatsApp (contoh `RT 01 Desa Contoh`; bila kosong hanya tampil `RT`). |
-| `APP_TIMEZONE` | Zona waktu tampilan (bawaan `Asia/Makassar` / WITA). |
+| `APP_TIMEZONE` | Zona waktu aplikasi (bawaan `Asia/Makassar` / WITA). Biarkan bernilai `Asia/Makassar`, karena tampilan tanggal dan jam saat ini selalu memakai WITA. |
 | `WHATSAPP_DRIVER` | Driver pengiriman WhatsApp (`log` untuk lokal). |
 | `TRUSTED_PROXIES`, `TRUST_CLOUDFLARE_HEADERS`, `APP_FORCE_HTTPS` | Pengaturan reverse proxy dan skema HTTPS di production. |
 | `BACKUP_ARCHIVE_PASSWORD`, `R2_*` | Enkripsi arsip ZIP AES-256 dan kredensial bucket Cloudflare R2. |
 
 Untuk menggunakan Nusawarga di RT lain:
-1. Atur `NUSAWARGA_RT_LABEL` (misalnya `RT 05 Kelurahan Merdeka`), bawaan alamat `NUSAWARGA_DEFAULT_*`, dan `APP_TIMEZONE` (misalnya `Asia/Jakarta` untuk WIB atau `Asia/Jayapura` untuk WIT) di `.env`.
+1. Atur `NUSAWARGA_RT_LABEL` (misalnya `RT 05 Kelurahan Merdeka`), dan bawaan alamat `NUSAWARGA_DEFAULT_*` di `.env`.
 2. Setelah login sebagai Ketua RT atau Sekretaris, buka menu **Pengaturan Surat** di `/pengurus/jenis-surat` untuk memperbarui nama RT/RW, kelurahan, kecamatan, kabupaten, alamat kop surat, format nomor surat, dan instruksi pengambilan surat.
 3. Sesuaikan 5 jenis surat awal serta templatnya sesuai format resmi RT setempat.
-4. Catatan: label di header, teks halaman, notifikasi, dan pesan WhatsApp sepenuhnya mengikuti `NUSAWARGA_RT_LABEL`. Bawaan alamat KK saat impor dan tambah KK mengikuti `NUSAWARGA_DEFAULT_*`. Nilai awal Pengaturan Surat dan templat 5 jenis surat bawaan masih berisi contoh RT 66 Sangatta Utara; ubah lewat langkah 2–3.
+4. Catatan: label di header, teks halaman, notifikasi, dan pesan WhatsApp sepenuhnya mengikuti `NUSAWARGA_RT_LABEL`. Bawaan alamat KK saat impor dan tambah KK mengikuti `NUSAWARGA_DEFAULT_*`. Nilai awal Pengaturan Surat dan templat 5 jenis surat bawaan masih berisi contoh RT 66 Sangatta Utara; ubah lewat langkah 2–3. Tanggal dan jam masih selalu tampil dalam WITA (`Asia/Makassar`) dan belum mengikuti `APP_TIMEZONE`.
 
 ## Pengujian dan Kualitas Kode
 
