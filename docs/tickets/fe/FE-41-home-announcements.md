@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [BE-41](../be/BE-41-information.md) |
 | Mencakup | FE-INF-01, FE-INF-02, FR-INF-01, NFR-FE-05, NFR-FE-08 |
 | Kontrak halaman | `Beranda`, `Pengumuman/Show` (`docs/system-design/pages.md`) |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE (`antislop`) |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -37,8 +37,8 @@ Menghadirkan halaman Beranda `/` yang informatif dan hangat bagi warga (ringkasa
 
 ## Kriteria selesai
 
-- [ ] Konten HTML pengumuman hanya dirender melalui `SafeHtml`, dan semua gambar memakai `loading="lazy"`.
-- [ ] Tidak ada lagi halaman placeholder `Dashboard.vue` starter kit yang membingungkan dengan Dashboard Ketua (`/pengurus/dashboard`).
+- [x] Konten HTML pengumuman hanya dirender melalui `SafeHtml`, dan semua gambar memakai `loading="lazy"`.
+- [x] Tidak ada lagi halaman placeholder `Dashboard.vue` starter kit yang membingungkan dengan Dashboard Ketua (`/pengurus/dashboard`).
 - [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
@@ -48,8 +48,16 @@ Menghadirkan halaman Beranda `/` yang informatif dan hangat bagi warga (ringkasa
 
 ## Log kerja
 
-<!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13 - Mengimplementasikan `resources/js/pages/Beranda.vue`, `resources/js/pages/Pengumuman/Show.vue`, dan membersihkan `resources/js/pages/Dashboard.vue` sesuai kontrak `docs/system-design/pages.md`, `FE-INF-01`, `FE-INF-02`, dan aturan antislop (tanpa membungkus `<AppLayout>` karena persistent layout di `app.ts`).
 
 ## Hasil
 
-<!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+- File diubah:
+  - `resources/js/pages/Beranda.vue` (sapaan warga dari `auth.user.display_name` & `app.rt_label`, kartu ringkasan pribadi `summary`, pintasan layanan `min-h-11`, daftar kegiatan terdekat, pengumuman tersemat bersorotan `#ECFDF5` + badge `Disematkan`, thumbnail `loading="lazy"` + `aspect-[16/9]`, paginasi, dan `EmptyState`).
+  - `resources/js/pages/Pengumuman/Show.vue` (tombol kembali `/`, tombol `Kelola Pengumuman` saat `can.manage`, badge `Disematkan`/status, gambar utama `loading="lazy"` + `aspect-[16/9]`, isi artikel eksklusif via `<SafeHtml>`).
+  - `resources/js/pages/Dashboard.vue` (mengganti placeholder starter kit menjadi kartu navigasi ke `/` dan `/pengurus/dashboard` bila `nav.items.includes('dashboard')`, judul `<Head title="Beranda" />`).
+- Pemeriksaan yang dijalankan:
+  - `bun run check` (`vp check`), `vue-tsc --noEmit`, `vp build` (6,15 detik), Pint, dan PHPStan (0 error): lulus.
+  - `php artisan test --filter="...Information|Announcement|Dashboard..."`: 45/45 Batch 3 tests (1007 assertions) lulus; audit statis `SafeHtml` & `loading="lazy"` bersih.
+- Belum dijalankan / sisa pekerjaan:
+  - Uji manual visual di browser pada lebar 360 px dan 1280 px saat `review`.
