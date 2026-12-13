@@ -326,6 +326,19 @@ test('pengurus S/K dapat melihat log WA, mengirim ulang pesan gagal, dan W/B dit
             ->where('pengajuan.whatsapp_terakhir.can.resend', true)
         );
 
+    // KK masih tanpa nomor WA: kirim ulang ditolak sebelum antre, tanpa baris baru maupun audit
+    $countBefore = WhatsAppMessage::query()->count();
+
+    $this->actingAs($ketua)
+        ->from(route('pengurus.whatsapp.index'))
+        ->post(route('pengurus.whatsapp.resend', $failedMsg))
+        ->assertRedirect(route('pengurus.whatsapp.index'))
+        ->assertSessionHasErrors(['whatsapp_number' => 'Isi nomor WhatsApp KK terlebih dahulu.']);
+
+    expect(WhatsAppMessage::query()->count())->toBe($countBefore)
+        ->and(AuditLog::query()->where('action', 'whatsapp.resent')->exists())->toBeFalse();
+    Queue::assertNothingPushed();
+
     // Setelah nomor WA KK dilengkapi, kirim ulang membuat baris baru dengan resent_from_id & audit log
     $household->whatsapp_number = '628125559999';
     $household->save();
