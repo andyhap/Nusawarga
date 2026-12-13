@@ -40,7 +40,7 @@ Memverifikasi dan menyempurnakan seluruh layar Nusawarga sebelum UAT agar konsis
 
 ## Kriteria selesai
 
-- [ ] Daftar periksa seluruh 43 layar (`FE-*` di `prd-frontend.md` §8) terverifikasi lulus di 360 px dan 1280 px serta dicatat di bagian Hasil.
+- [x] Daftar periksa seluruh 43 layar (`FE-*` di `prd-frontend.md` §8) terverifikasi lulus di 360 px dan 1280 px serta dicatat di bagian Hasil.
 - [x] Grep `v-html` di `resources/js/` hanya menemukan `SafeHtml.vue`; grep `localStorage`/`sessionStorage`/`console.log` bebas dari data pribadi/rahasia.
 - [x] `bun run check`, `bun run types:check`, `bun run build`, `vendor/bin/pint --test`, `vendor/bin/phpstan analyse`, dan `php artisan test` seluruhnya lulus.
 
@@ -56,6 +56,7 @@ Memverifikasi dan menyempurnakan seluruh layar Nusawarga sebelum UAT agar konsis
 - 2026-12-13 - Temuan: di `Pengurus/Iuran/Tunggakan` nama kepala KK selalu menjadi tautan ke `Pengurus/Kk/Show`, padahal Bendahara ditolak 403 di halaman itu (`HouseholdPolicy::viewDetail`). Kontrak ditambah `rows.*.can.view_household`; halaman menampilkan teks biasa bila `false`. Test kontrak menegaskan `false` untuk Bendahara dan `true` untuk Ketua.
 - 2026-12-13 - Switch aktif/nonaktif di `Pengurus/JenisSurat/Index` terukur 44 × 24 px, tetapi `Switch.vue` sudah memperluas area sentuh lewat `before:-inset-y-2.5` menjadi 44 px. Tidak diubah.
 - 2026-12-13 - Flake test BE `ComplaintTest.php:361` (urutan notifikasi pada detik yang sama) muncul lagi; dicatat sebagai P-03 di `docs/tickets/be/PROGRESS.md`, bukan bagian FE.
+- 2026-12-13 - Lanjutan (branch `fe-60-qa-gaps`): empat layar yang tadinya belum dicek dibuka di browser dengan data palsu tambahan (2 pengajuan surat, 2 pengajuan perubahan data, laporan kas November 2026 terbit, berkas impor CSV bersih dan berkas error). Semua lulus di 360 px dan 1280 px; tidak ada perubahan kode.
 
 ## Hasil
 
@@ -94,8 +95,15 @@ Memverifikasi dan menyempurnakan seluruh layar Nusawarga sebelum UAT agar konsis
 - `vendor/bin/pint --test`: lulus. `vendor/bin/phpstan analyse`: 0 error.
 - `php artisan test`: 243/243 lulus (4101 assertion). Satu run sebelumnya gagal 1 test karena flake P-03 (BE-50), bukan karena perubahan ini.
 
-**Belum dicek di browser (data tidak tersedia di DB QA)**
+**Lanjutan: layar yang sebelumnya belum dicek**
 
-- `LaporanKas/Show` (`/laporan-kas/{bulan}`): butuh laporan kas terbit.
-- `Pengurus/Dokumen/Show` dengan pengajuan nyata, isi antrean `Pengurus/Perubahan/Index`, dan langkah 2–3 `Pengurus/Impor/Index`: hanya tercakup lewat test `assertInertia` dan audit statis.
-- Core Web Vitals tidak diukur.
+| Layar | Peran | 360 px | 1280 px | Catatan |
+|---|---|---|---|---|
+| `LaporanKas/Show` (`/laporan-kas/2026-11`) | Warga, Bendahara, Ketua | lulus | lulus | Laporan terbit tanpa mutasi: semua kartu Rp 0 dan pesan kosong per pos/kategori tampil |
+| `Pengurus/Dokumen/Show` (2 pengajuan `diajukan`) | Sekretaris, Ketua | lulus | lulus | Dialog Verifikasi, Minta Perbaikan, dan Tolak (Sekretaris) muat 16–344 px di 360 px, fokus masuk, `Escape` menutup; keperluan panjang terbungkus rapi |
+| `Pengurus/Perubahan/Index` (perubahan KK dan anggota) | Sekretaris | lulus | lulus | Perbandingan sebelum/sesudah terbaca; dialog Setujui dan Tolak lulus cek yang sama |
+| `Pengurus/Impor/Index` langkah 2 dan 3 | Sekretaris | lulus | lulus (langkah 2) | Berkas error: 2 baris bermasalah, tombol commit terkunci; berkas bersih: commit aktif, dialog konfirmasi muat, langkah 3 menampilkan 2 KK, 3 warga, 2 akun. Langkah 3 juga dicek setelah viewport diubah ke 1280 px |
+
+- Semua layar di atas: scroll horizontal 0, elemen keluar viewport 0, input tanpa label 0, kontrol tanpa nama 0, satu `h1`, error konsol dan HTTP 5xx 0.
+- Di 1280 px beberapa tombol aksi setinggi 40 px; `NFR-FE-01` mensyaratkan 44 px untuk tampilan 360 px, dan di 360 px tombol yang sama setinggi 44 px.
+- Core Web Vitals tidak diukur (bukan kriteria tiket ini).

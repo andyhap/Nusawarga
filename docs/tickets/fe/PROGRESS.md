@@ -2,7 +2,7 @@
 
 Papan kerja FE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md), spesifikasi visual dan layar ada di [../../prd-frontend.md](../../prd-frontend.md), dan kontrak props/form ada di [../../system-design/pages.md](../../system-design/pages.md).
 
-Terakhir diperbarui: 2026-12-13 — FE-60 selesai dikerjakan (audit QA browser 360 px / 1280 px); seluruh 32 tiket FE menunggu review.
+Terakhir diperbarui: 2026-12-13 — FE-60 dilengkapi (empat layar yang tersisa dicek di browser); daftar Berikutnya dikosongkan karena seluruh 32 tiket FE menunggu review.
 
 ## Ringkasan
 
@@ -18,19 +18,7 @@ Terakhir diperbarui: 2026-12-13 — FE-60 selesai dikerjakan (audit QA browser 3
 
 ## Berikutnya
 
-Urutan yang disarankan. Ambil baris teratas yang semua dependensi FE-nya terpenuhi dan kontrak halamannya di `pages.md` sudah `final` (seluruh kontrak `BE-10` s.d. `BE-53` sudah selesai di `main`; `FE-01`..`FE-04`, `FE-10`..`FE-17`, `FE-20`..`FE-24`, dan `FE-30`..`FE-32` sedang `review`).
-
-1. [FE-33](FE-33-cash-book.md) *(menunggu FE-02, FE-03, FE-04)*
-2. [FE-34](FE-34-monthly-cash-reports.md) *(menunggu FE-33)*
-3. [FE-40](FE-40-bansos.md) *(menunggu FE-02, FE-03, FE-04)*
-4. [FE-41](FE-41-home-announcements.md) *(menunggu FE-02, FE-03)*
-5. [FE-42](FE-42-events-contacts-statistics.md) *(menunggu FE-02, FE-03, FE-04)*
-6. [FE-43](FE-43-manage-information.md) *(menunggu FE-41, FE-42)*
-7. [FE-50](FE-50-complaints.md) *(menunggu FE-02, FE-03, FE-04)*
-8. [FE-51](FE-51-resident-inventory.md) *(menunggu FE-02, FE-03, FE-04)*
-9. [FE-52](FE-52-manage-inventory-loans.md) *(menunggu FE-51)*
-10. [FE-53](FE-53-event-documentation.md) *(menunggu FE-42)*
-11. [FE-54](FE-54-ketua-dashboard.md) *(menunggu FE-02, FE-03, FE-42)*
+— (semua tiket FE sudah dikerjakan dan menunggu review)
 
 ## Menunggu review
 
@@ -67,7 +55,7 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensi FE-nya terpenu
 | [FE-52](FE-52-manage-inventory-loans.md) | 2026-12-13 | Uji antrian peminjaman (Setujui, Tolak alasan wajib, Batalkan, Dipinjam, Dikembalikan + kondisi) dan CRUD barang di 360 px / 1280 px |
 | [FE-53](FE-53-event-documentation.md) | 2026-12-13 | Uji unggah/hapus foto dokumentasi kegiatan dan lightbox keyboard (`Escape`/panah) pada `/kegiatan/{id}` di 360 px / 1280 px |
 | [FE-54](FE-54-ketua-dashboard.md) | 2026-12-13 | Uji KPI Dashboard Ketua RT, persetujuan prioritas, kartu status surat, dan grafik statistik di 360 px / 1280 px |
-| [FE-60](FE-60-responsive-accessibility-qa.md) | 2026-12-13 | Hasil crawl 101 layar per peran + 57 dialog di 360 px / 1280 px, perbaikan tautan detail KK di Tunggakan (`can.view_household`), dan 3 layar yang belum dicek di browser (lihat Hasil) |
+| [FE-60](FE-60-responsive-accessibility-qa.md) | 2026-12-13 | Hasil crawl 101 layar per peran + 57 dialog di 360 px / 1280 px, perbaikan tautan detail KK di Tunggakan (`can.view_household`), dan cek lanjutan laporan kas terbit, detail surat pengurus, antrean perubahan, serta langkah 2–3 impor (lihat Hasil) |
 
 ## Selesai
 
