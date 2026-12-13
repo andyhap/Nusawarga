@@ -49,6 +49,7 @@ Menampilkan status iuran transparan bagi warga untuk KK-nya sendiri, menyediakan
 ## Log kerja
 
 - 2026-12-13 — Mengimplementasikan `resources/js/pages/Iuran/Index.vue` (`IuranIndexProps`), `resources/js/pages/Pengurus/Iuran/Tunggakan.vue` (`PengurusIuranTunggakanProps`), serta mengganti placeholder slot `billing-start-control` di `resources/js/pages/Pengurus/Kk/Show.vue` dengan kontrol dan dialog `PUT /pengurus/kk/{household}/mulai-tagihan` dan menghapus komentar banner dekoratif `// -----`.
+- 2026-12-14 - Uji E2E: bulan sebelum tarif pertama berlaku tampil "Belum" di `/iuran` karena BE mengirim `belum`. Diperbaiki di BE (P-05 / PR #40) menjadi `tidak_ditagih`; FE sudah menampilkan "Tidak Ditagih" tanpa perubahan.
 
 ## Hasil
 

@@ -46,6 +46,7 @@ Menampilkan buku kas rinci dengan saldo per pos bagi pengurus (Sekretaris, Benda
 ## Log kerja
 
 - 2026-12-13 - Mengimplementasikan `resources/js/pages/Pengurus/Kas/Index.vue` sesuai kontrak `PengurusKasIndexProps`: kartu metrik saldo total, saldo per pos, ringkasan bulan terpilih dengan indikator **Bulan Terkunci**, toolbar filter (bulan, pos dengan sentinel `semua`/`umum`, arah, kategori dengan sentinel `semua`), tabel & kartu mobile append-only (tanpa edit/hapus), tautan nota, serta dialog Catat Transaksi Kas (`forceFormData: true` + `focusFirstError`) untuk mode manual dan entri pembalik.
+- 2026-12-14 - Uji E2E di DB dev: entri pembalik dari buku kas gagal HTTP 500 karena `SELECT … FOR UPDATE` butuh hak `UPDATE` yang tidak dimiliki role aplikasi. Diperbaiki di BE (P-04 / PR #39); FE tidak berubah.
 
 ## Hasil
 

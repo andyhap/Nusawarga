@@ -49,6 +49,7 @@ Menghadirkan halaman Beranda `/` yang informatif dan hangat bagi warga (ringkasa
 ## Log kerja
 
 - 2026-12-13 - Mengimplementasikan `resources/js/pages/Beranda.vue`, `resources/js/pages/Pengumuman/Show.vue`, dan membersihkan `resources/js/pages/Dashboard.vue` sesuai kontrak `docs/system-design/pages.md`, `FE-INF-01`, `FE-INF-02`, dan aturan antislop (tanpa membungkus `<AppLayout>` karena persistent layout di `app.ts`).
+- 2026-12-14 - Uji E2E: ringkasan kartu pengumuman di Beranda menggabungkan kata antarparagraf/butir daftar dan menampilkan `&amp;` mentah. Diperbaiki di BE (P-06 / PR #41); FE tidak berubah.
 
 ## Hasil
 

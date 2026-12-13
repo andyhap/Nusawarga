@@ -51,6 +51,7 @@ Menyediakan alur pencatatan pembayaran iuran dan keringanan yang cepat di HP unt
 ## Log kerja
 
 - 2026-12-13 — Mengimplementasikan `resources/js/pages/Pengurus/Iuran/Pembayaran.vue` sesuai kontrak `PengurusIuranPembayaranProps`: alur cepat pencatatan KK + jenis iuran + kisi bulan (`cell.selectable`, `cell.rate_amount` dari server, target sentuh `min-h-11`), mode Pembayaran Normal (`tunai`/`transfer`) dan Keringanan (`Rp 0`, catatan wajib, payload `method: 'tunai'`), alert error tanggal bulan terkunci (`errors.paid_on`), serta riwayat `DataTable` dengan filter KK/jenis/bulan/status, penanda `KK Sendiri`, detail pembatalan, dan dialog Batalkan pembayaran (audit-safe + entri kas pembalik + switch opsional pencatatan pengganti).
+- 2026-12-14 - Uji E2E 360 px: pemicu "Pilih KK Aktif" dan filter "Kartu Keluarga" melebar keluar kartu saat nilai terpilih panjang. Diperbaiki di `SelectTrigger.vue` (`min-w-0`), PF-01 / PR #43. Alur catat pembayaran 2 bulan, dialog konfirmasi, dan penolakan tanggal di bulan terkunci lulus.
 
 ## Hasil
 

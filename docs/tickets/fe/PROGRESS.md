@@ -2,7 +2,7 @@
 
 Papan kerja FE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md), spesifikasi visual dan layar ada di [../../prd-frontend.md](../../prd-frontend.md), dan kontrak props/form ada di [../../system-design/pages.md](../../system-design/pages.md).
 
-Terakhir diperbarui: 2026-12-13 — FE-60 dilengkapi (empat layar yang tersisa dicek di browser); daftar Berikutnya dikosongkan karena seluruh 32 tiket FE menunggu review.
+Terakhir diperbarui: 2026-12-14 — Uji end-to-end data dummy di DB dev (lihat Log kerja FE-60); perbaikan PF-01 dicatat.
 
 ## Ringkasan
 
@@ -75,7 +75,7 @@ Temuan setelah sebuah tiket `done`: bug tampilan, celah aksesibilitas, ketidakse
 
 | ID | Dari tiket | Masalah | Prioritas | Status | Tiket/commit |
 |---|---|---|---|---|---|
-| — | | | | | |
+| PF-01 | FE-31, FE-04 | `SelectTrigger` tanpa `min-w-0`: di 360 px pemicu Select dengan nilai terpilih panjang (Pembayaran Iuran: "Pilih KK Aktif", filter "Kartu Keluarga") melebar keluar kartu dan terpotong. Ditemukan saat uji E2E data dummy 2026-12-14 | sedang | `review` | PR #43 |
 
 Prioritas: `tinggi` (keamanan/privasi, alur utama macet, atau memblokir tiket lain) · `sedang` · `rendah`.
 
