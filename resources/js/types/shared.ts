@@ -69,3 +69,38 @@ export interface SharedProps {
     };
     errors: Record<string, string>;
 }
+
+export type StatusModule =
+    | 'surat'
+    | 'tarif'
+    | 'pembayaran'
+    | 'laporan_kas'
+    | 'pengaduan'
+    | 'peminjaman'
+    | 'perubahan_data'
+    | 'bansos'
+    | 'kk'
+    | 'anggota'
+    | 'whatsapp'
+    | 'kondisi_barang';
+
+export interface DataTableColumn {
+    key: string;
+    label: string;
+    align?: 'left' | 'center' | 'right';
+    class?: string;
+    headerClass?: string;
+    hideOnMobile?: boolean;
+}
+
+export interface RichTextPlaceholder {
+    key: string;
+    label: string;
+}
+
+export interface ExistingUploadFile {
+    id: string;
+    name: string;
+    sizeLabel?: string;
+    url?: string;
+}

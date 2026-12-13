@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-30](../be/BE-30-dues-types-rates.md) |
 | Mencakup | FE-IUR-04, FR-IUR-01, FR-IUR-02 |
 | Kontrak halaman | `Pengurus/Iuran/Jenis` (`docs/system-design/pages.md`) |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE (`antislop`) |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -36,9 +36,9 @@ Memungkinkan Bendahara mengelola jenis iuran serta mengajukan draf tarif bulanan
 
 ## Kriteria selesai
 
-- [ ] Seluruh nominal memakai `Money` / `MoneyInput` dan bulan memakai `MonthLabel`.
-- [ ] Tarif `disetujui` tidak pernah menampilkan tombol edit/hapus, dan aksi Setujui/Tolak murni mengikuti `can.*` dengan `ConfirmDialog`.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Seluruh nominal memakai `Money` / `MoneyInput` dan bulan memakai `MonthLabel`.
+- [x] Tarif `disetujui` tidak pernah menampilkan tombol edit/hapus, dan aksi Setujui/Tolak murni mengikuti `can.*` dengan `ConfirmDialog`.
+- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(`bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` 243/243 lulus; verifikasi visual browser 360 px & 1280 px menyusul saat review)*
 
 ## Test / verifikasi wajib
 
@@ -47,8 +47,10 @@ Memungkinkan Bendahara mengelola jenis iuran serta mengajukan draf tarif bulanan
 
 ## Log kerja
 
-<!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13 - Mengimplementasikan `resources/js/pages/Pengurus/Iuran/Jenis.vue` (`FE-IUR-04`) tanpa pembungkus `<AppLayout>` (memakai persistent layout dari `app.ts`): header dengan `<MonthLabel :value="props.current_month" />`, tombol **Tambah Jenis Iuran** dan **Ajukan Tarif Baru** sesuai `props.can.*`, banner amber saat `props.pending_rates_total > 0`, `<EmptyState>`, kartu per jenis iuran dengan status aktif/nonaktif dan kotak `current_rate`, dialog tambah/ubah jenis iuran (`Switch` `is_active`), daftar riwayat & usulan tarif responsif (kartu `md:hidden` + tabel `hidden md:block`) dengan `Money`, `MonthLabel`, `StatusBadge`, `DateLabel`, dialog ajukan/ubah draf tarif (`MoneyInput` + `<Input type="month">` + `focusFirstError`), serta `<ConfirmDialog>` untuk Hapus Draf, Setujui, dan Tolak (`decision_note` wajib) murni mengikuti `rate.can.*`.
 
 ## Hasil
 
-<!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+- **File berubah:** `resources/js/pages/Pengurus/Iuran/Jenis.vue`, `docs/tickets/fe/FE-30-dues-types-rates.md`.
+- **Pemeriksaan dijalankan:** `bun run check` (lulus), `bun run types:check` (`vue-tsc --noEmit`, lulus), `bun run build` (`vp build` 4,39 detik, lulus), `php artisan test` (243/243 tests, 4087 assertions lulus termasuk `DuesTypesAndRatesTest`), serta pemindaian statis nol em dash, nol `dark:`, nol `v-html`, nol `localStorage`/`console.log`, dan nol `<AppLayout>`.
+- **Sisa pekerjaan:** Uji visual/interaktif di browser pada lebar 360 px & 1280 px saat review.

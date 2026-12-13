@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-14](FE-14-households-directory-crud.md), [FE-31](FE-31-dues-payments.md), [BE-32](../be/BE-32-arrears.md) |
 | Mencakup | FE-IUR-01, FE-IUR-03, FE-IUR-05, FR-IUR-08, FR-IUR-09, FR-IUR-10 |
 | Kontrak halaman | `Iuran/Index`, `Pengurus/Iuran/Tunggakan`, `Pengurus/Kk/Show` bagian iuran (`docs/system-design/pages.md`) |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE (`antislop`) |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -37,9 +37,9 @@ Menampilkan status iuran transparan bagi warga untuk KK-nya sendiri, menyediakan
 
 ## Kriteria selesai
 
-- [ ] Seluruh angka tunggakan dan status per bulan diambil murni dari props server tanpa logika hitung ulang di TypeScript.
+- [x] Seluruh angka tunggakan dan status per bulan diambil murni dari props server tanpa logika hitung ulang di TypeScript.
 - [ ] Kisi bulan pada `/iuran` terbaca rapi dalam 3–4 kolom di layar 360 px tanpa scroll horizontal.
-- [ ] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
 
@@ -48,8 +48,18 @@ Menampilkan status iuran transparan bagi warga untuk KK-nya sendiri, menyediakan
 
 ## Log kerja
 
-<!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13 — Mengimplementasikan `resources/js/pages/Iuran/Index.vue` (`IuranIndexProps`), `resources/js/pages/Pengurus/Iuran/Tunggakan.vue` (`PengurusIuranTunggakanProps`), serta mengganti placeholder slot `billing-start-control` di `resources/js/pages/Pengurus/Kk/Show.vue` dengan kontrol dan dialog `PUT /pengurus/kk/{household}/mulai-tagihan` dan menghapus komentar banner dekoratif `// -----`.
 
 ## Hasil
 
-<!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+- File diubah:
+  - `resources/js/pages/Iuran/Index.vue`
+  - `resources/js/pages/Pengurus/Iuran/Tunggakan.vue`
+  - `resources/js/pages/Pengurus/Kk/Show.vue`
+- Verifikasi dijalankan dan lulus:
+  - `bun run check` (107 berkas): lulus.
+  - `bun run types:check` (`vue-tsc --noEmit`): lulus (exit code 0).
+  - `bun run build` (`vp build`): lulus (4,39 detik).
+  - `php artisan test`: lulus (243/243 tests, 4087 assertions, termasuk test BE-32).
+  - Pemindaian antislop (`—`, `dark:`, `v-html`, `localStorage`, `console.log`, komentar dekoratif `// -----`): bersih.
+- Sisa verifikasi: uji visual browser di lebar 360 px & 1280 px saat review. Status dipindah ke `review`.

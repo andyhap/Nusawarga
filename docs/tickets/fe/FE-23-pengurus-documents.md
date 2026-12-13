@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-21](../be/BE-21-document-requests-flow.md), [BE-22](../be/BE-22-document-pdf.md) |
 | Mencakup | FE-DOK-04, FE-DOK-05, FR-DOK-07, FR-DOK-08, FR-DOK-09, FR-DOK-12, FR-DOK-15 |
 | Kontrak halaman | `Pengurus/Dokumen/Index`, `Pengurus/Dokumen/Show` (`docs/system-design/pages.md`) |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE (`antislop`) |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -38,9 +38,9 @@ Memungkinkan Sekretaris dan Ketua RT memproses antrian surat dari HP maupun lapt
 
 ## Kriteria selesai
 
-- [ ] Seluruh aksi transisi status mengikuti flag `can.*` dari server dan memakai `ConfirmDialog` (dengan alasan wajib untuk Perlu Perbaikan dan Tolak).
+- [x] Seluruh aksi transisi status mengikuti flag `can.*` dari server dan memakai `ConfirmDialog` (dengan alasan wajib untuk Perlu Perbaikan dan Tolak).
 - [ ] Ketua RT dapat meninjau dan menyetujui pengajuan surat dengan nyaman dari layar HP 360 px; Sekretaris dapat memeriksa lampiran dan mencetak PDF dengan lancar di 1280 px.
-- [ ] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
 
@@ -49,8 +49,20 @@ Memungkinkan Sekretaris dan Ketua RT memproses antrian surat dari HP maupun lapt
 
 ## Log kerja
 
-<!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13 - Mengimplementasikan ulang `resources/js/pages/Pengurus/Dokumen/Index.vue` (`FE-DOK-04`) tanpa `<AppLayout>` (mengandalkan persistent layout `app.ts`), dengan bar filter status horizontal yang membungkus rapi di 360 px (`perlu_tindakan`, `diajukan`, `perlu_perbaikan`, `diverifikasi`, `disetujui`, `dicetak`, `siap_diambil`, `diambil` berlabel `Selesai`, `ditolak`, `semua` dengan badge `props.status_counts[key] ?? 0`), pencarian `q` (`GET /pengurus/surat` sambil mempertahankan `status`), serta `<DataTable>` responsif (`empty-title="Tidak ada pengajuan surat pada filter ini"`), kartu mobile khusus, badge `Salinan` & `Diteruskan RW/Desa`, `printed_count`, `<StatusBadge>`, `<DateLabel>`, dan tautan `Periksa / Detail` (`min-h-11`).
+- 2026-12-13 - Mengimplementasikan ulang `resources/js/pages/Pengurus/Dokumen/Show.vue` (`FE-DOK-05`) tanpa `<AppLayout>`, mencakup tombol kembali ke `/pengurus/surat`, header status + nomor surat + persetujuan Ketua + jumlah cetak, banner amber `is_own_household`, panel tindakan yang seluruhnya dikontrol `props.can.*` (`verify`, `request_revision`, `approve`, `reject`, `preview`, `print` lewat `window.open(..., '_blank', 'noopener')` + `router.reload({ only: ['pengajuan', 'can'] })`, `mark_ready`, `mark_picked_up`, dan `<Dialog>` catatan opsional untuk `mark_forwarded_to_rw`), profil pemohon & KK (`MaskedId`, tautan ke `/pengurus/kk/{household}`, badge/keterangan snapshot saat disetujui, label dari `@/lib/warga-labels`), rincian pengajuan & lampiran unduh aman, kartu status WhatsApp terakhir + `ConfirmDialog` kirim ulang (`wa.can.resend`), dan `<Timeline>` status `surat`.
 
 ## Hasil
 
-<!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+- **File berubah:**
+  - `resources/js/pages/Pengurus/Dokumen/Index.vue`
+  - `resources/js/pages/Pengurus/Dokumen/Show.vue`
+  - `docs/tickets/fe/FE-23-pengurus-documents.md`
+- **Pemeriksaan dijalankan:**
+  - `bun run check` (`vp check`, 107 berkas) — lulus (0 warning, 0 error).
+  - `bun run types:check` (`vue-tsc --noEmit`) — lulus (exit code 0).
+  - `bun run build` (`vp build`) — lulus (4,39 detik).
+  - `php artisan test` — lulus penuh (243/243 tests, 4087 assertions, termasuk `DocumentRequestFlowTest` dan `DocumentPdfAndCopyTest`).
+  - Pemindaian statis nol em dash (`U+2014`), nol `dark:`, nol `v-html`, nol `localStorage`/`sessionStorage`/`console.log`, nol `<AppLayout>`, dan nol komentar dekoratif — bersih.
+- **Sisa pekerjaan:**
+  - Uji visual/interaktif langsung di browser pada lebar 360 px dan 1280 px saat review.

@@ -1,22 +1,77 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
-import { reactive } from 'vue';
+import { Head, router } from '@inertiajs/vue3';
+import { RotateCcw, Search } from '@lucide/vue';
+import { computed, reactive, watch } from 'vue';
+import { DataTable, DateLabel } from '@/components/shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { index as auditIndex } from '@/routes/pengurus/audit';
 import type { PengurusAuditIndexProps } from '@/types/pages/Audit';
+import type { DataTableColumn } from '@/types/shared';
+
+const ALL_MODULES_SENTINEL = 'semua modul';
 
 const props = defineProps<PengurusAuditIndexProps>();
 
 const filterForm = reactive({
     date_from: props.filters.date_from,
     date_to: props.filters.date_to,
-    module: props.filters.module,
+    module:
+        props.filters.module !== ''
+            ? props.filters.module
+            : ALL_MODULES_SENTINEL,
     actor: props.filters.actor,
 });
 
-const applyFilters = () => {
+watch(
+    () => props.filters,
+    (next) => {
+        filterForm.date_from = next.date_from;
+        filterForm.date_to = next.date_to;
+        filterForm.module =
+            next.module !== '' ? next.module : ALL_MODULES_SENTINEL;
+        filterForm.actor = next.actor;
+    },
+    { deep: true },
+);
+
+const hasActiveFilters = computed(
+    () =>
+        props.filters.date_from !== '' ||
+        props.filters.date_to !== '' ||
+        props.filters.module !== '' ||
+        props.filters.actor !== '',
+);
+
+const emptyTitle = computed(() =>
+    hasActiveFilters.value
+        ? 'Catatan audit tidak ditemukan'
+        : 'Belum ada catatan audit',
+);
+
+const emptyDescription = computed(() =>
+    hasActiveFilters.value
+        ? 'Tidak ada catatan audit yang sesuai dengan filter tanggal, modul, atau pelaku saat ini.'
+        : 'Aktivitas penting pada sistem akan tercatat secara otomatis di halaman ini.',
+);
+
+const auditColumns: DataTableColumn[] = [
+    { key: 'occurred_at', label: 'Waktu' },
+    { key: 'actor', label: 'Pelaku' },
+    { key: 'action', label: 'Modul & Aksi' },
+    { key: 'subject', label: 'Objek' },
+    { key: 'detail', label: 'Perubahan' },
+];
+
+function applyFilters(): void {
     const query: Record<string, string> = {};
 
     if (filterForm.date_from !== '') {
@@ -27,7 +82,10 @@ const applyFilters = () => {
         query.date_to = filterForm.date_to;
     }
 
-    if (filterForm.module !== '') {
+    if (
+        filterForm.module !== '' &&
+        filterForm.module !== ALL_MODULES_SENTINEL
+    ) {
         query.module = filterForm.module;
     }
 
@@ -39,12 +97,12 @@ const applyFilters = () => {
         preserveState: true,
         replace: true,
     });
-};
+}
 
-const resetFilters = () => {
+function resetFilters(): void {
     filterForm.date_from = '';
     filterForm.date_to = '';
-    filterForm.module = '';
+    filterForm.module = ALL_MODULES_SENTINEL;
     filterForm.actor = '';
 
     router.get(
@@ -55,325 +113,332 @@ const resetFilters = () => {
             replace: true,
         },
     );
-};
+}
 
-const formatDateTime = (iso: string): string => {
-    const date = new Date(iso);
-
-    if (Number.isNaN(date.getTime())) {
-        return iso;
-    }
-
-    return new Intl.DateTimeFormat('id-ID', {
-        dateStyle: 'medium',
-        timeStyle: 'medium',
-        timeZone: 'Asia/Makassar',
-    }).format(date);
-};
+function formatPayload(payload: Record<string, unknown>): string {
+    return JSON.stringify(payload, null, 2);
+}
 </script>
 
 <template>
     <Head title="Audit Log" />
 
-    <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-6">
+    <div class="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6">
         <div>
-            <h1 class="text-xl font-semibold">Audit Log</h1>
-            <p class="mt-1 text-sm text-muted-foreground">
+            <h1
+                class="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl"
+            >
+                Audit Log
+            </h1>
+            <p class="mt-1 text-sm text-slate-600">
                 Catatan aktivitas sistem yang hanya dapat dibaca oleh Ketua RT.
             </p>
         </div>
 
-        <form
-            @submit.prevent="applyFilters"
-            class="grid grid-cols-1 gap-3 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end"
+        <DataTable
+            :items="logs"
+            :columns="auditColumns"
+            row-key="id"
+            :empty-title="emptyTitle"
+            :empty-description="emptyDescription"
         >
-            <div class="grid gap-1.5">
-                <Label for="audit-date-from">Dari Tanggal</Label>
-                <Input
-                    id="audit-date-from"
-                    v-model="filterForm.date_from"
-                    type="date"
-                />
-            </div>
-
-            <div class="grid gap-1.5">
-                <Label for="audit-date-to">Sampai Tanggal</Label>
-                <Input
-                    id="audit-date-to"
-                    v-model="filterForm.date_to"
-                    type="date"
-                />
-            </div>
-
-            <div class="grid gap-1.5">
-                <Label for="audit-module">Modul</Label>
-                <select
-                    id="audit-module"
-                    v-model="filterForm.module"
-                    class="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+            <template #toolbar>
+                <form
+                    class="rounded-2xl border border-slate-200 bg-white p-4"
+                    @submit.prevent="applyFilters"
                 >
-                    <option value="">Semua modul</option>
-                    <option
-                        v-for="mod in available_modules"
-                        :key="mod"
-                        :value="mod"
+                    <div
+                        class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] xl:items-end"
                     >
-                        {{ mod }}
-                    </option>
-                </select>
-            </div>
+                        <div class="grid gap-1.5">
+                            <Label
+                                for="audit-date-from"
+                                class="text-sm font-medium text-slate-900"
+                            >
+                                Dari Tanggal
+                            </Label>
+                            <Input
+                                id="audit-date-from"
+                                v-model="filterForm.date_from"
+                                type="date"
+                                class="min-h-11 rounded-xl"
+                            />
+                        </div>
 
-            <div class="grid gap-1.5">
-                <Label for="audit-actor">Pelaku</Label>
-                <Input
-                    id="audit-actor"
-                    v-model="filterForm.actor"
-                    type="text"
-                    placeholder="username atau artisan"
-                />
-            </div>
+                        <div class="grid gap-1.5">
+                            <Label
+                                for="audit-date-to"
+                                class="text-sm font-medium text-slate-900"
+                            >
+                                Sampai Tanggal
+                            </Label>
+                            <Input
+                                id="audit-date-to"
+                                v-model="filterForm.date_to"
+                                type="date"
+                                class="min-h-11 rounded-xl"
+                            />
+                        </div>
 
-            <div class="flex flex-wrap gap-2">
-                <Button type="submit" class="min-h-9 flex-1">Terapkan</Button>
+                        <div class="grid gap-1.5">
+                            <Label
+                                for="audit-module"
+                                class="text-sm font-medium text-slate-900"
+                            >
+                                Modul
+                            </Label>
+                            <Select v-model="filterForm.module">
+                                <SelectTrigger
+                                    id="audit-module"
+                                    class="min-h-11 w-full rounded-xl bg-white"
+                                >
+                                    <SelectValue placeholder="Semua modul" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem :value="ALL_MODULES_SENTINEL">
+                                        Semua modul
+                                    </SelectItem>
+                                    <SelectItem
+                                        v-for="mod in available_modules"
+                                        :key="mod"
+                                        :value="mod"
+                                    >
+                                        {{ mod }}
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div class="grid gap-1.5">
+                            <Label
+                                for="audit-actor"
+                                class="text-sm font-medium text-slate-900"
+                            >
+                                Pelaku
+                            </Label>
+                            <div class="relative">
+                                <Search
+                                    class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400"
+                                    aria-hidden="true"
+                                />
+                                <Input
+                                    id="audit-actor"
+                                    v-model="filterForm.actor"
+                                    type="search"
+                                    placeholder="Cari username atau pelaku"
+                                    class="min-h-11 rounded-xl pl-9"
+                                />
+                            </div>
+                        </div>
+
+                        <div
+                            class="flex flex-wrap gap-2 sm:col-span-2 sm:justify-end xl:col-span-1"
+                        >
+                            <Button
+                                type="submit"
+                                class="min-h-11 flex-1 rounded-xl bg-[#047857] text-white hover:bg-[#065F46] sm:flex-initial"
+                            >
+                                Terapkan
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                class="min-h-11 gap-1.5 rounded-xl border-slate-200"
+                                @click="resetFilters"
+                            >
+                                <RotateCcw class="size-4" aria-hidden="true" />
+                                <span>Reset</span>
+                            </Button>
+                        </div>
+                    </div>
+                </form>
+            </template>
+
+            <template #empty-action>
                 <Button
+                    v-if="hasActiveFilters"
                     type="button"
                     variant="outline"
-                    class="min-h-9"
+                    class="min-h-11 rounded-xl border-slate-200"
                     @click="resetFilters"
                 >
-                    Reset
+                    Reset Filter
                 </Button>
-            </div>
-        </form>
+            </template>
 
-        <div
-            v-if="logs.data.length === 0"
-            class="rounded-lg border p-6 text-center text-sm text-muted-foreground"
-        >
-            Belum ada catatan audit yang sesuai dengan filter.
-        </div>
+            <template #cell-occurred_at="{ row }">
+                <DateLabel
+                    :value="row.occurred_at"
+                    class="text-xs whitespace-nowrap text-slate-700"
+                />
+            </template>
 
-        <div v-else class="flex flex-col gap-3">
-            <!-- Tampilan kartu untuk layar kecil -->
-            <div class="flex flex-col gap-3 md:hidden">
-                <article
-                    v-for="item in logs.data"
-                    :key="item.id"
-                    class="rounded-lg border p-4 text-sm"
+            <template #cell-actor="{ row }">
+                <div class="min-w-0">
+                    <p class="font-medium text-slate-900">
+                        {{ row.actor_label ?? 'Sistem' }}
+                    </p>
+                    <p
+                        v-if="row.ip"
+                        class="font-mono text-xs break-all text-slate-500"
+                    >
+                        {{ row.ip }}
+                    </p>
+                </div>
+            </template>
+
+            <template #cell-action="{ row }">
+                <div class="flex flex-col items-start gap-1">
+                    <span
+                        class="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700"
+                    >
+                        {{ row.module || '-' }}
+                    </span>
+                    <span
+                        class="font-mono text-xs font-medium break-all text-slate-900"
+                    >
+                        {{ row.action }}
+                    </span>
+                </div>
+            </template>
+
+            <template #cell-subject="{ row }">
+                <div
+                    v-if="row.subject_type || row.subject_id"
+                    class="min-w-0 text-xs break-all text-slate-800"
                 >
-                    <div class="flex items-start justify-between gap-2">
-                        <span class="font-mono font-medium">{{
-                            item.action
-                        }}</span>
+                    <span v-if="row.subject_type">{{ row.subject_type }}</span>
+                    <span
+                        v-if="row.subject_id"
+                        class="font-mono text-slate-600"
+                    >
+                        #{{ row.subject_id }}
+                    </span>
+                </div>
+                <span v-else class="text-xs text-slate-500">-</span>
+            </template>
+
+            <template #cell-detail="{ row }">
+                <details
+                    v-if="row.before || row.after"
+                    class="max-w-md rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs"
+                >
+                    <summary
+                        class="flex min-h-8 cursor-pointer items-center font-medium text-[#047857]"
+                    >
+                        Lihat perubahan
+                    </summary>
+                    <div class="mt-2 min-w-0 space-y-2">
+                        <div v-if="row.before" class="min-w-0">
+                            <p class="font-medium text-slate-600">Sebelum</p>
+                            <pre
+                                class="mt-1 max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-white p-2 font-mono text-[11px] break-all whitespace-pre-wrap text-slate-800"
+                                >{{ formatPayload(row.before) }}</pre>
+                        </div>
+                        <div v-if="row.after" class="min-w-0">
+                            <p class="font-medium text-slate-600">Sesudah</p>
+                            <pre
+                                class="mt-1 max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-white p-2 font-mono text-[11px] break-all whitespace-pre-wrap text-slate-800"
+                                >{{ formatPayload(row.after) }}</pre>
+                        </div>
+                    </div>
+                </details>
+                <span v-else class="text-xs text-slate-500">-</span>
+            </template>
+
+            <template #mobile-card="{ row }">
+                <div class="min-w-0 space-y-3">
+                    <div
+                        class="flex flex-wrap items-start justify-between gap-2"
+                    >
                         <span
-                            class="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                            class="font-mono text-xs font-semibold break-all text-slate-900"
                         >
-                            {{ item.module }}
+                            {{ row.action }}
+                        </span>
+                        <span
+                            class="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700"
+                        >
+                            {{ row.module || '-' }}
                         </span>
                     </div>
-                    <dl class="mt-2 grid gap-1 text-xs text-muted-foreground">
-                        <div>
-                            <dt class="inline font-medium text-foreground">
-                                Waktu:
-                            </dt>
-                            <dd class="inline">
-                                {{ formatDateTime(item.occurred_at) }} WITA
+
+                    <dl class="grid gap-1.5 text-xs text-slate-600">
+                        <div class="flex flex-wrap items-baseline gap-1.5">
+                            <dt class="font-medium text-slate-500">Waktu:</dt>
+                            <dd class="text-slate-900">
+                                <DateLabel :value="row.occurred_at" />
                             </dd>
                         </div>
-                        <div>
-                            <dt class="inline font-medium text-foreground">
-                                Pelaku:
-                            </dt>
-                            <dd class="inline">
-                                {{ item.actor_label ?? 'sistem' }}
+
+                        <div class="flex flex-wrap items-baseline gap-1.5">
+                            <dt class="font-medium text-slate-500">Pelaku:</dt>
+                            <dd class="font-medium break-all text-slate-900">
+                                {{ row.actor_label ?? 'Sistem' }}
                             </dd>
                         </div>
-                        <div v-if="item.subject_type || item.subject_id">
-                            <dt class="inline font-medium text-foreground">
-                                Objek:
-                            </dt>
-                            <dd class="inline break-all">
-                                {{ item.subject_type ?? '-' }}
-                                <span v-if="item.subject_id"
-                                    >#{{ item.subject_id }}</span
+
+                        <div
+                            v-if="row.ip"
+                            class="flex flex-wrap items-baseline gap-1.5"
+                        >
+                            <dt class="font-medium text-slate-500">IP:</dt>
+                            <dd class="font-mono break-all text-slate-700">
+                                {{ row.ip }}
+                            </dd>
+                        </div>
+
+                        <div class="flex flex-wrap items-baseline gap-1.5">
+                            <dt class="font-medium text-slate-500">Objek:</dt>
+                            <dd class="break-all text-slate-800">
+                                <template
+                                    v-if="row.subject_type || row.subject_id"
                                 >
+                                    <span v-if="row.subject_type">{{
+                                        row.subject_type
+                                    }}</span>
+                                    <span
+                                        v-if="row.subject_id"
+                                        class="font-mono text-slate-600"
+                                    >
+                                        #{{ row.subject_id }}
+                                    </span>
+                                </template>
+                                <span v-else class="text-slate-500">-</span>
                             </dd>
-                        </div>
-                        <div v-if="item.ip">
-                            <dt class="inline font-medium text-foreground">
-                                IP:
-                            </dt>
-                            <dd class="inline font-mono">{{ item.ip }}</dd>
                         </div>
                     </dl>
+
                     <details
-                        v-if="item.before || item.after"
-                        class="mt-2 rounded bg-muted/50 p-2 text-xs"
+                        v-if="row.before || row.after"
+                        class="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs"
                     >
-                        <summary class="cursor-pointer font-medium">
+                        <summary
+                            class="flex min-h-11 cursor-pointer items-center font-medium text-[#047857]"
+                        >
                             Lihat perubahan
                         </summary>
-                        <div class="mt-2 flex flex-col gap-2">
-                            <div v-if="item.before">
-                                <p class="font-medium text-muted-foreground">
+                        <div class="mt-2 min-w-0 space-y-2">
+                            <div v-if="row.before" class="min-w-0">
+                                <p class="font-medium text-slate-600">
                                     Sebelum
                                 </p>
                                 <pre
-                                    class="mt-1 overflow-x-auto font-mono text-[11px]"
-                                    >{{
-                                        JSON.stringify(item.before, null, 2)
-                                    }}</pre>
+                                    class="mt-1 max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-white p-2 font-mono text-[11px] break-all whitespace-pre-wrap text-slate-800"
+                                    >{{ formatPayload(row.before) }}</pre>
                             </div>
-                            <div v-if="item.after">
-                                <p class="font-medium text-muted-foreground">
+                            <div v-if="row.after" class="min-w-0">
+                                <p class="font-medium text-slate-600">
                                     Sesudah
                                 </p>
                                 <pre
-                                    class="mt-1 overflow-x-auto font-mono text-[11px]"
-                                    >{{
-                                        JSON.stringify(item.after, null, 2)
-                                    }}</pre>
+                                    class="mt-1 max-w-full overflow-x-auto rounded-lg border border-slate-200 bg-white p-2 font-mono text-[11px] break-all whitespace-pre-wrap text-slate-800"
+                                    >{{ formatPayload(row.after) }}</pre>
                             </div>
                         </div>
                     </details>
-                </article>
-            </div>
-
-            <!-- Tampilan tabel untuk desktop -->
-            <div class="hidden overflow-x-auto rounded-lg border md:block">
-                <table class="w-full text-left text-sm">
-                    <thead class="border-b bg-muted/40 text-xs uppercase">
-                        <tr>
-                            <th class="px-4 py-3 font-medium">Waktu (WITA)</th>
-                            <th class="px-4 py-3 font-medium">Pelaku</th>
-                            <th class="px-4 py-3 font-medium">Aksi</th>
-                            <th class="px-4 py-3 font-medium">Objek</th>
-                            <th class="px-4 py-3 font-medium">Detail</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y">
-                        <tr v-for="item in logs.data" :key="item.id">
-                            <td class="px-4 py-3 text-xs whitespace-nowrap">
-                                {{ formatDateTime(item.occurred_at) }}
-                            </td>
-                            <td class="px-4 py-3">
-                                <div class="font-medium">
-                                    {{ item.actor_label ?? 'sistem' }}
-                                </div>
-                                <div
-                                    v-if="item.ip"
-                                    class="font-mono text-xs text-muted-foreground"
-                                >
-                                    {{ item.ip }}
-                                </div>
-                            </td>
-                            <td class="px-4 py-3">
-                                <div class="font-mono text-xs font-medium">
-                                    {{ item.action }}
-                                </div>
-                                <div class="text-xs text-muted-foreground">
-                                    {{ item.module }}
-                                </div>
-                            </td>
-                            <td class="px-4 py-3 text-xs">
-                                <span v-if="item.subject_type">
-                                    {{ item.subject_type }}
-                                </span>
-                                <span
-                                    v-if="item.subject_id"
-                                    class="font-mono text-muted-foreground"
-                                >
-                                    #{{ item.subject_id }}
-                                </span>
-                                <span
-                                    v-if="
-                                        !item.subject_type && !item.subject_id
-                                    "
-                                    class="text-muted-foreground"
-                                >
-                                    -
-                                </span>
-                            </td>
-                            <td class="px-4 py-3 text-xs">
-                                <details v-if="item.before || item.after">
-                                    <summary
-                                        class="cursor-pointer font-medium text-primary"
-                                    >
-                                        Perubahan
-                                    </summary>
-                                    <div
-                                        class="mt-2 flex max-w-md flex-col gap-2"
-                                    >
-                                        <div v-if="item.before">
-                                            <p
-                                                class="font-medium text-muted-foreground"
-                                            >
-                                                Sebelum
-                                            </p>
-                                            <pre
-                                                class="mt-1 overflow-x-auto rounded bg-muted p-2 font-mono text-[11px]"
-                                                >{{
-                                                    JSON.stringify(
-                                                        item.before,
-                                                        null,
-                                                        2,
-                                                    )
-                                                }}</pre>
-                                        </div>
-                                        <div v-if="item.after">
-                                            <p
-                                                class="font-medium text-muted-foreground"
-                                            >
-                                                Sesudah
-                                            </p>
-                                            <pre
-                                                class="mt-1 overflow-x-auto rounded bg-muted p-2 font-mono text-[11px]"
-                                                >{{
-                                                    JSON.stringify(
-                                                        item.after,
-                                                        null,
-                                                        2,
-                                                    )
-                                                }}</pre>
-                                        </div>
-                                    </div>
-                                </details>
-                                <span v-else class="text-muted-foreground"
-                                    >-</span
-                                >
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div
-                class="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground"
-            >
-                <p>
-                    Halaman {{ logs.meta.current_page }} dari
-                    {{ logs.meta.last_page }} (total {{ logs.meta.total }}
-                    catatan)
-                </p>
-                <div class="flex gap-2">
-                    <Link
-                        v-if="logs.links.prev"
-                        :href="logs.links.prev"
-                        preserve-state
-                        class="inline-flex min-h-9 items-center rounded-md border px-3 text-sm font-medium text-foreground hover:bg-muted"
-                    >
-                        Sebelumnya
-                    </Link>
-                    <Link
-                        v-if="logs.links.next"
-                        :href="logs.links.next"
-                        preserve-state
-                        class="inline-flex min-h-9 items-center rounded-md border px-3 text-sm font-medium text-foreground hover:bg-muted"
-                    >
-                        Berikutnya
-                    </Link>
                 </div>
-            </div>
-        </div>
+            </template>
+        </DataTable>
     </div>
 </template>

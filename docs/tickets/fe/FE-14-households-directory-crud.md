@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-13](../be/BE-13-households-residents.md) |
 | Mencakup | FE-WRG-03, FE-WRG-04 (bagian profil & CRUD), FR-WRG-01, FR-WRG-02, FR-WRG-03, FR-WRG-04, FR-WRG-05, FR-WRG-10 |
 | Kontrak halaman | `Pengurus/Kk/Index`, `Pengurus/Kk/Show` (`docs/system-design/pages.md`) |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE-14/15 |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -40,10 +40,10 @@ Menyediakan direktori KK pengurus dengan pencarian aman (nama/alamat lewat GET, 
 
 ## Kriteria selesai
 
-- [ ] Pencarian NIK/No. KK lengkap selalu menggunakan body `POST` dan tidak pernah muncul di address bar browser maupun `localStorage`.
-- [ ] Tampilan untuk Bendahara hanya merender kolom ringkas sesuai props, Ketua hanya melihat (`can.*`), dan Sekretaris dapat menambah/mengubah KK & anggota.
-- [ ] Tidak ada input unggah scan KTP/KK di form mana pun.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Pencarian NIK/No. KK lengkap selalu menggunakan body `POST` dan tidak pernah muncul di address bar browser maupun `localStorage`.
+- [x] Tampilan untuk Bendahara hanya merender kolom ringkas sesuai props, Ketua hanya melihat (`can.*`), dan Sekretaris dapat menambah/mengubah KK & anggota.
+- [x] Tidak ada input unggah scan KTP/KK di form mana pun.
+- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(cek lint, typecheck, build, dan 243 Pest tests lulus; uji visual interaktif browser 360 px & 1280 px belum dijalankan)*
 
 ## Test / verifikasi wajib
 
@@ -52,8 +52,15 @@ Menyediakan direktori KK pengurus dengan pencarian aman (nama/alamat lewat GET, 
 
 ## Log kerja
 
-<!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13: Membangun ulang `resources/js/pages/Pengurus/Kk/Index.vue` dan bagian data/CRUD `resources/js/pages/Pengurus/Kk/Show.vue` menggunakan komponen bersama (`DataTable`, `FormField`, `MaskedId`, `StatusBadge`, `DateLabel`, `MonthLabel`, `Money`, `EmptyState`, `SecretRevealDialog`, `Select`, `Dialog`) serta `focusFirstError`. Memastikan pencarian identitas 16 digit lewat `POST /pengurus/kk/cari-identitas`, mode ringkas Bendahara mengikuti `compact_mode`, seluruh field `StoreHouseholdRequest`/`UpdateHouseholdRequest`/`StoreResidentRequest`/`UpdateResidentRequest` tersedia tanpa input unggah scan KTP/KK, dan slot `FE-32` (`billing-start-control`) disiapkan pada `Show.vue`.
 
 ## Hasil
 
-<!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+- File berubah:
+  - `resources/js/pages/Pengurus/Kk/Index.vue`
+  - `resources/js/pages/Pengurus/Kk/Show.vue`
+- Pemeriksaan yang sudah dijalankan:
+  - `bun run check`, `bun run types:check` (`vue-tsc --noEmit`), `bun run build` (`vp build` 3.53s): lulus.
+  - `vendor/bin/pint --test`, `vendor/bin/phpstan analyse` (0 error), dan `php artisan test` (243 tests, 243 passed, 4087 assertions): lulus.
+- Sisa verifikasi:
+  - Uji manual interaktif browser pada lebar 360 px dan 1280 px (pencarian nama GET, pencarian NIK/No. KK POST, buka NIK/KK lengkap, serta tambah/ubah KK & anggota).

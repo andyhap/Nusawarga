@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-31](../be/BE-31-dues-payments.md) |
 | Mencakup | FE-IUR-02, FR-IUR-03, FR-IUR-04, FR-IUR-05, FR-IUR-06, FR-IUR-07 |
 | Kontrak halaman | `Pengurus/Iuran/Pembayaran` (`docs/system-design/pages.md`) |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE (`antislop`) |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -39,9 +39,9 @@ Menyediakan alur pencatatan pembayaran iuran dan keringanan yang cepat di HP unt
 ## Kriteria selesai
 
 - [ ] Kisi pemilihan bulan sangat mudah disentuh di layar HP 360 px (target sentuh ≥ 44 px) tanpa scroll horizontal.
-- [ ] Bulan yang sudah aktif (`bayar`/`keringanan`) terkunci dari pemilihan ulang; mode Keringanan mewajibkan catatan; aksi Batalkan mewajibkan alasan di `ConfirmDialog`.
-- [ ] UI memakai istilah baku ("Batalkan", "Keringanan", "Lunas") sesuai `prd-frontend.md` §6.
-- [ ] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Bulan yang sudah aktif (`bayar`/`keringanan`) terkunci dari pemilihan ulang; mode Keringanan mewajibkan catatan; aksi Batalkan mewajibkan alasan di dialog konfirmasi.
+- [x] UI memakai istilah baku ("Batalkan", "Keringanan", "Lunas") sesuai `prd-frontend.md` §6.
+- [x] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
 
@@ -50,8 +50,16 @@ Menyediakan alur pencatatan pembayaran iuran dan keringanan yang cepat di HP unt
 
 ## Log kerja
 
-<!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13 — Mengimplementasikan `resources/js/pages/Pengurus/Iuran/Pembayaran.vue` sesuai kontrak `PengurusIuranPembayaranProps`: alur cepat pencatatan KK + jenis iuran + kisi bulan (`cell.selectable`, `cell.rate_amount` dari server, target sentuh `min-h-11`), mode Pembayaran Normal (`tunai`/`transfer`) dan Keringanan (`Rp 0`, catatan wajib, payload `method: 'tunai'`), alert error tanggal bulan terkunci (`errors.paid_on`), serta riwayat `DataTable` dengan filter KK/jenis/bulan/status, penanda `KK Sendiri`, detail pembatalan, dan dialog Batalkan pembayaran (audit-safe + entri kas pembalik + switch opsional pencatatan pengganti).
 
 ## Hasil
 
-<!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+- File diubah: `resources/js/pages/Pengurus/Iuran/Pembayaran.vue`.
+- Verifikasi dijalankan dan lulus:
+  - `bun run check` (107 berkas): lulus.
+  - `bun run types:check` (`vue-tsc --noEmit`): lulus (exit code 0).
+  - `bun run build` (`vp build`): lulus (4,39 detik).
+  - `php artisan test`: lulus (243/243 tests, 4087 assertions, termasuk test BE-31).
+  - Pemindaian antislop (`—`, `dark:`, `v-html`, `localStorage`, `console.log`, komentar dekoratif, istilah "Void"/"Hapus" pada UI): bersih.
+- Sisa verifikasi: uji visual/interaktif browser di lebar 360 px & 1280 px saat review.
+- Catatan: Dialog Batalkan memakai `<Dialog>` (selaras gaya `ConfirmDialog`) agar dapat menampung switch dan field opsional "Catat pembayaran pengganti sekaligus" sambil tetap mewajibkan `void_reason`. Status dipindah ke `review`.
