@@ -25,7 +25,7 @@ final class ResidentImportWorkbookWriter
                 '6408010101850001',
                 'Budi Contoh',
                 'kepala_keluarga',
-                'Sangatta',
+                'Kota Contoh',
                 '1985-01-01',
                 'L',
                 'islam',

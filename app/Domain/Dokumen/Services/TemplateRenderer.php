@@ -71,7 +71,7 @@ final class TemplateRenderer
         $values = [
             'nama' => 'Budi Santoso',
             'nik' => '6408010101900001',
-            'ttl' => 'Sangatta, 01 Januari 1990',
+            'ttl' => 'Kota Contoh, 01 Januari 1990',
             'jenis_kelamin' => 'Laki-laki',
             'agama' => 'Islam',
             'status_perkawinan' => 'Kawin',

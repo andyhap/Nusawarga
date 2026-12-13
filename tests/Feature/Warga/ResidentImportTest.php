@@ -521,3 +521,57 @@ test('token kredensial kedaluwarsa setelah 30 menit dan dibersihkan scheduler', 
         Date::setTestNow();
     }
 });
+
+test('KK hasil impor memakai bawaan alamat dari NUSAWARGA_DEFAULT_*', function (): void {
+    Storage::fake('local');
+    config()->set('nusawarga.household_defaults', [
+        'rt' => '005',
+        'rw' => '002',
+        'village' => 'Desa Uji Dummy',
+        'district' => 'Kecamatan Uji Dummy',
+        'regency' => 'Kabupaten Uji Dummy',
+        'province' => 'Provinsi Uji Dummy',
+        'postal_code' => null,
+    ]);
+
+    $this->actingAs(userWithRole(Role::Sekretaris));
+    $before = Household::query()->max('id') ?? 0;
+
+    $this->post('/pengurus/impor/commit', [
+        'file' => makeImportXlsx(validSampleImportRows()),
+    ])->assertRedirect(route('pengurus.impor.index'))->assertSessionHas('success');
+
+    $imported = Household::query()->where('id', '>', $before)->get();
+    expect($imported)->toHaveCount(2);
+    foreach ($imported as $household) {
+        expect($household->only(['rt', 'rw', 'village', 'district', 'regency', 'province', 'postal_code']))->toBe([
+            'rt' => '005',
+            'rw' => '002',
+            'village' => 'Desa Uji Dummy',
+            'district' => 'Kecamatan Uji Dummy',
+            'regency' => 'Kabupaten Uji Dummy',
+            'province' => 'Provinsi Uji Dummy',
+            'postal_code' => null,
+        ]);
+    }
+});
+
+test('impor ditolak dengan pesan jelas bila bawaan alamat KK belum diatur di env', function (): void {
+    Storage::fake('local');
+    config()->set('nusawarga.household_defaults.village', null);
+    config()->set('nusawarga.household_defaults.province', '  ');
+
+    $this->actingAs(userWithRole(Role::Sekretaris));
+    $householdsBefore = Household::query()->count();
+    $batchesBefore = ResidentImportBatch::query()->count();
+
+    foreach (['/pengurus/impor/validasi', '/pengurus/impor/commit'] as $endpoint) {
+        $this->from(route('pengurus.impor.index'))
+            ->post($endpoint, ['file' => makeImportXlsx(validSampleImportRows())])
+            ->assertRedirect(route('pengurus.impor.index'))
+            ->assertSessionHasErrors(['file' => 'Bawaan alamat KK belum diatur di server. Isi NUSAWARGA_DEFAULT_VILLAGE, NUSAWARGA_DEFAULT_PROVINCE di .env, lalu ulangi impor.']);
+    }
+
+    expect(Household::query()->count())->toBe($householdsBefore)
+        ->and(ResidentImportBatch::query()->count())->toBe($batchesBefore);
+});

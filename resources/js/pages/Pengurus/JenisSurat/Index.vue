@@ -820,7 +820,7 @@ function submitSettings(): void {
                                     name="letter_number_format"
                                     type="text"
                                     maxlength="60"
-                                    placeholder="{seq:3}/{kode}/RT66/{bulan_romawi}/{tahun}"
+                                    placeholder="{seq:3}/{kode}/RT01/{bulan_romawi}/{tahun}"
                                     class="font-mono"
                                     :disabled="
                                         !props.can.update_settings ||
@@ -948,7 +948,7 @@ function submitSettings(): void {
                                         name="rt_name"
                                         type="text"
                                         maxlength="60"
-                                        placeholder="RT 66"
+                                        placeholder="RT 01"
                                         :disabled="
                                             !props.can.update_settings ||
                                             settingsForm.processing
@@ -1004,7 +1004,7 @@ function submitSettings(): void {
                                         name="kelurahan_name"
                                         type="text"
                                         maxlength="100"
-                                        placeholder="Desa Sangatta Utara"
+                                        placeholder="Desa Contoh"
                                         :disabled="
                                             !props.can.update_settings ||
                                             settingsForm.processing
@@ -1032,7 +1032,7 @@ function submitSettings(): void {
                                         name="kecamatan_name"
                                         type="text"
                                         maxlength="100"
-                                        placeholder="Kecamatan Sangatta Utara"
+                                        placeholder="Kecamatan Contoh"
                                         :disabled="
                                             !props.can.update_settings ||
                                             settingsForm.processing
@@ -1060,7 +1060,7 @@ function submitSettings(): void {
                                         name="kabupaten_name"
                                         type="text"
                                         maxlength="100"
-                                        placeholder="Kabupaten Kutai Timur"
+                                        placeholder="Kabupaten Contoh"
                                         :disabled="
                                             !props.can.update_settings ||
                                             settingsForm.processing
@@ -1141,7 +1141,7 @@ function submitSettings(): void {
                                     name="pickup_instructions"
                                     rows="4"
                                     maxlength="500"
-                                    placeholder="Contoh: Ambil surat di Sekretariat RT 66 setiap Senin-Jumat pukul 19.00-21.00 WITA."
+                                    placeholder="Contoh: Ambil surat di Sekretariat RT setiap Senin-Jumat pukul 19.00-21.00 WITA."
                                     :disabled="
                                         !props.can.update_settings ||
                                         settingsForm.processing

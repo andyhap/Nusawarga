@@ -6,6 +6,16 @@ Format entri: tanggal, keputusan, alasan singkat, dokumen yang terdampak.
 
 ---
 
+## 2026-12-14 — Bawaan alamat KK dari `NUSAWARGA_DEFAULT_*`
+
+- RT, RW, desa/kelurahan, kecamatan, kabupaten/kota, provinsi, dan kode pos bawaan untuk KK hasil impor dan isi awal form tambah KK dibaca dari `NUSAWARGA_DEFAULT_RT`, `_RW`, `_VILLAGE`, `_DISTRICT`, `_REGENCY`, `_PROVINCE`, dan `_POSTAL_CODE` (`config('nusawarga.household_defaults')`, service `HouseholdDefaults`). Tidak ada nilai cadangan di kode.
+- Bila salah satu nilai wajib (semua kecuali kode pos) kosong, validasi dan commit impor ditolak dengan pesan yang menyebut variabel yang belum diisi; tidak ada batch atau KK yang dibuat. Form tambah KK tetap bisa dipakai dengan isian kosong yang diisi manual.
+- `Pengurus/Kk/Index` mendapat prop `household_defaults`. Contoh data di templat impor dan pratinjau surat serta placeholder form tidak lagi memakai nama wilayah RT 66.
+- Tetap: default kolom DB `households.rt`/`rw` (`066`/`001`) dari migrasi awal tidak dipakai aplikasi dan tidak diubah agar tidak perlu migrasi; nilai awal `AppSettings` dan templat surat seeder tetap contoh RT 66 dan diubah lewat Pengaturan Surat.
+- Alasan: nilai wilayah ditulis dua kali di kode (impor dan form), sehingga RT lain harus mengubah kode.
+- `.env.example` dan contoh env deploy hanya berisi contoh netral untuk nilai wilayah (`RT 01 Desa Contoh`, `Desa Contoh`, `Kecamatan Contoh`, `Kabupaten Contoh`, `Provinsi Contoh`, kode pos `00000`); nilai RT 66 sebenarnya diisi di `.env` server.
+- Terdampak: `config/nusawarga.php`, `.env.example`, contoh env deploy, `phpunit.xml`, `ResidentImportSchema`, `ValidateResidentImport`, `CommitResidentImport`, `HouseholdController`, `Pengurus/Kk/Index.vue`, `system-design/pages.md`, `system-design/integrations.md` §4, `system-design/operations.md` §5, `system-design/data-model.md` (`households`), `runbooks/deploy-vps.md`, `README.md`.
+
 ## 2026-12-14 — Label wilayah RT hanya dari `NUSAWARGA_RT_LABEL`
 
 - Label wilayah (header, teks halaman, notifikasi laporan kas terbit, awalan pesan WA `[Nusawarga {rt_label}]`, dan kalimat pembuka templat awal jenis surat baru) hanya dibaca dari `NUSAWARGA_RT_LABEL` lewat `config('nusawarga.rt_label')`. Nilai cadangan bila tidak diisi adalah `RT` generik, bukan `RT 66 Sangatta Utara`. Middleware dan FE tidak punya label cadangan sendiri; FE memakai `useRtLabel()`.

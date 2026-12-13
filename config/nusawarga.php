@@ -4,6 +4,17 @@ return [
     // Label wilayah di header, teks halaman, dan pesan WA. Atur per instalasi lewat .env.
     'rt_label' => env('NUSAWARGA_RT_LABEL', 'RT'),
 
+    // Bawaan alamat KK untuk impor warga dan form tambah KK. Wajib diisi per instalasi.
+    'household_defaults' => [
+        'rt' => env('NUSAWARGA_DEFAULT_RT'),
+        'rw' => env('NUSAWARGA_DEFAULT_RW'),
+        'village' => env('NUSAWARGA_DEFAULT_VILLAGE'),
+        'district' => env('NUSAWARGA_DEFAULT_DISTRICT'),
+        'regency' => env('NUSAWARGA_DEFAULT_REGENCY'),
+        'province' => env('NUSAWARGA_DEFAULT_PROVINCE'),
+        'postal_code' => env('NUSAWARGA_DEFAULT_POSTAL_CODE'),
+    ],
+
     'auth' => [
         'pengurus_idle_timeout_minutes' => (int) env('PENGURUS_IDLE_TIMEOUT_MINUTES', 480),
     ],

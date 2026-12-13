@@ -206,17 +206,18 @@ Beberapa variabel penting di `.env`:
 | `DATA_ENCRYPTION_KEY_PREVIOUS` | Kunci lama sementara saat menjalankan rotasi kunci (`nusawarga:crypto:rotate`). |
 | `BLIND_INDEX_KEY` | Kunci HMAC-SHA256 untuk indeks pencarian eksak NIK dan No. KK. |
 | `DB_USERNAME` / `DB_MIGRATE_USERNAME` | Pemisahan akun runtime (tanpa DDL) dan akun migrasi/test. |
-| `NUSAWARGA_RT_LABEL` | Label wilayah RT di header, teks halaman, notifikasi, dan pesan WhatsApp (contoh `RT 66 Sangatta Utara`; bila kosong hanya tampil `RT`). |
+| `NUSAWARGA_DEFAULT_RT`, `_RW`, `_VILLAGE`, `_DISTRICT`, `_REGENCY`, `_PROVINCE`, `_POSTAL_CODE` | Bawaan alamat KK untuk impor warga dan form tambah KK. Semua kecuali kode pos wajib diisi; tanpa itu impor ditolak. |
+| `NUSAWARGA_RT_LABEL` | Label wilayah RT di header, teks halaman, notifikasi, dan pesan WhatsApp (contoh `RT 01 Desa Contoh`; bila kosong hanya tampil `RT`). |
 | `APP_TIMEZONE` | Zona waktu tampilan (bawaan `Asia/Makassar` / WITA). |
 | `WHATSAPP_DRIVER` | Driver pengiriman WhatsApp (`log` untuk lokal). |
 | `TRUSTED_PROXIES`, `TRUST_CLOUDFLARE_HEADERS`, `APP_FORCE_HTTPS` | Pengaturan reverse proxy dan skema HTTPS di production. |
 | `BACKUP_ARCHIVE_PASSWORD`, `R2_*` | Enkripsi arsip ZIP AES-256 dan kredensial bucket Cloudflare R2. |
 
 Untuk menggunakan Nusawarga di RT lain:
-1. Atur `NUSAWARGA_RT_LABEL` (misalnya `RT 05 Kelurahan Merdeka`) dan `APP_TIMEZONE` (misalnya `Asia/Jakarta` untuk WIB atau `Asia/Jayapura` untuk WIT) di `.env`.
+1. Atur `NUSAWARGA_RT_LABEL` (misalnya `RT 05 Kelurahan Merdeka`), bawaan alamat `NUSAWARGA_DEFAULT_*`, dan `APP_TIMEZONE` (misalnya `Asia/Jakarta` untuk WIB atau `Asia/Jayapura` untuk WIT) di `.env`.
 2. Setelah login sebagai Ketua RT atau Sekretaris, buka menu **Pengaturan Surat** di `/pengurus/jenis-surat` untuk memperbarui nama RT/RW, kelurahan, kecamatan, kabupaten, alamat kop surat, format nomor surat, dan instruksi pengambilan surat.
 3. Sesuaikan 5 jenis surat awal serta templatnya sesuai format resmi RT setempat.
-4. Catatan: label di header, teks halaman, notifikasi, dan pesan WhatsApp sepenuhnya mengikuti `NUSAWARGA_RT_LABEL`. Nilai awal data (Pengaturan Surat, templat 5 jenis surat bawaan, serta desa/kecamatan bawaan saat impor dan tambah KK) masih berisi contoh RT 66 Sangatta Utara; ubah lewat langkah 2–3, sedangkan desa/kecamatan bawaan impor ada di `app/Domain/Warga/Services/ResidentImportSchema.php`.
+4. Catatan: label di header, teks halaman, notifikasi, dan pesan WhatsApp sepenuhnya mengikuti `NUSAWARGA_RT_LABEL`. Bawaan alamat KK saat impor dan tambah KK mengikuti `NUSAWARGA_DEFAULT_*`. Nilai awal Pengaturan Surat dan templat 5 jenis surat bawaan masih berisi contoh RT 66 Sangatta Utara; ubah lewat langkah 2–3.
 
 ## Pengujian dan Kualitas Kode
 

@@ -73,6 +73,7 @@ Mengikuti standar deployment VPS (`1 Linux user rootless per environment`, bind 
    - `TRUSTED_PROXIES=*`, `TRUST_CLOUDFLARE_HEADERS=true`
    - `SESSION_SECURE_COOKIE=true`
    - `APP_MAINTENANCE_DRIVER=cache`, `APP_MAINTENANCE_STORE=database`
+   - `NUSAWARGA_RT_LABEL` dan `NUSAWARGA_DEFAULT_*` (RT, RW, desa, kecamatan, kabupaten, provinsi, kode pos) terisi sesuai wilayah RT; tanpa bawaan alamat, impor warga ditolak
 
 5. **Pasang file Quadlet** (chmod `640`) ke `/home/nusawarga/.config/containers/systemd/`:
    - `nusawarga.network`
@@ -141,7 +142,7 @@ Untuk VPS Linux dengan Docker Engine + Compose plugin, Nginx host, dan Certbot L
 1. Siapkan VPS (Ubuntu 24.04 LTS, user non-root + SSH key, UFW buka `22/80/443`, `unattended-upgrades`, Docker Engine + Compose plugin, Nginx + Certbot).
 2. Arahkan DNS record A domain `<domain>` (dan `staging.<domain>` bila dipakai) ke IP VPS.
 3. Clone repo ke `/opt/nusawarga` (dan direktori terpisah `/opt/nusawarga-staging` bila menjalankan staging di VPS yang sama).
-4. Salin `deploy/docker/env.prod.example` ke `.env` (`chmod 600 .env`) dan isi seluruh nilai rahasia.
+4. Salin `deploy/docker/env.prod.example` ke `.env` (`chmod 600 .env`), isi seluruh nilai rahasia, dan sesuaikan `NUSAWARGA_RT_LABEL` serta `NUSAWARGA_DEFAULT_*` dengan wilayah RT.
 5. Pasang konfigurasi Nginx host dari `deploy/docker/nginx-host.conf.example` ke `/etc/nginx/sites-available/nusawarga.conf`, aktifkan symlink, lalu terbitkan sertifikat TLS:
    ```bash
    sudo certbot --nginx -d nusawarga.example.com

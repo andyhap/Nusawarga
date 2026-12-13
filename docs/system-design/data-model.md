@@ -96,8 +96,8 @@ Tabel bawaan Laravel (driver `database`). `sessions.user_id` dipakai untuk menca
 | kk_number_bidx | char(64) **unik** | HMAC-SHA256 dari No. KK yang dinormalisasi |
 | kk_number_last4 | char(4) | Untuk tampilan termasking |
 | address | text | Alamat bebas + nomor rumah |
-| rt, rw | varchar(3) | Default `066` dan RW setempat |
-| village, district, regency, province, postal_code | varchar | Kelurahan s.d. kode pos |
+| rt, rw | varchar(3) | Default kolom `066`/`001` dari migrasi awal, tidak dipakai aplikasi: nilai awal KK impor dan form tambah KK dari `NUSAWARGA_DEFAULT_RT`/`_RW` |
+| village, district, regency, province, postal_code | varchar | Kelurahan s.d. kode pos; nilai awal dari `NUSAWARGA_DEFAULT_*` (lihat `operations.md` §5) |
 | residency_status | varchar CHECK (`tetap`,`pendatang`) | |
 | whatsapp_number | varchar(16) null | E.164 tanpa `+`, mis. `62812…` |
 | registered_on | date | Tanggal KK tercatat di RT 66 |

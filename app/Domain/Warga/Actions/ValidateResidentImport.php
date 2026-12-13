@@ -5,6 +5,7 @@ namespace App\Domain\Warga\Actions;
 use App\Domain\Warga\Enums\ResidentImportBatchStatus;
 use App\Domain\Warga\Models\ResidentImportBatch;
 use App\Domain\Warga\Services\EncryptedImportStorage;
+use App\Domain\Warga\Services\HouseholdDefaults;
 use App\Domain\Warga\Services\ResidentImportFileReader;
 use App\Domain\Warga\Services\ResidentImportSchema;
 use App\Domain\Warga\Services\ResidentImportValidator;
@@ -24,10 +25,13 @@ final class ValidateResidentImport
         private readonly ResidentImportFileReader $fileReader,
         private readonly ResidentImportValidator $validator,
         private readonly EncryptedImportStorage $storage,
+        private readonly HouseholdDefaults $householdDefaults,
     ) {}
 
     public function handle(UploadedFile $file, User $actor): ValidatedResidentImport
     {
+        $this->householdDefaults->requireForImport();
+
         try {
             $inspected = $this->fileReader->inspectUploadedFile($file);
             $parsed = $this->fileReader->readFromBytes($inspected['bytes'], $inspected['format']);

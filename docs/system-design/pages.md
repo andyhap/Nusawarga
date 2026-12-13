@@ -375,6 +375,10 @@ export interface HouseholdListRow {
 export interface PengurusKkIndexProps {
   households: Paginated<HouseholdListRow>;
   compact_mode: boolean;        // true khusus Bendahara (tanpa S/K)
+  household_defaults: {         // isi awal form tambah KK, dari NUSAWARGA_DEFAULT_* (null bila belum diatur)
+    rt: string | null; rw: string | null; village: string | null; district: string | null;
+    regency: string | null; province: string | null; postal_code: string | null;
+  };
   filters: {
     q: string;
     status: 'semua' | 'aktif' | 'pindah' | 'nonaktif';

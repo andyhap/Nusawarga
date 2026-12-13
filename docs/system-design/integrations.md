@@ -76,7 +76,8 @@ Jumlah notifikasi yang belum dibaca dibagikan lewat prop Inertia. Notifikasi ber
   - Duplikat di dalam file dan terhadap database (lewat blind index).
   - Tepat satu kepala keluarga per KK.
   - Nilai enum yang sah.
+  - Bawaan alamat KK sudah diatur di server: RT, RW, desa/kelurahan, kecamatan, kabupaten/kota, dan provinsi dari `NUSAWARGA_DEFAULT_*` (kode pos opsional). Bila ada yang kosong, Tahap 1 dan Tahap 2 ditolak dengan pesan yang menyebut variabelnya, tanpa membuat batch atau KK.
 
   Hasilnya ditampilkan sebagai laporan per baris tanpa menulis ke database.
-- **Tahap 2 — Commit:** satu transaksi untuk semua KK, akun KK, dan peran `warga`. Sandi sementara dibuat untuk setiap akun.
+- **Tahap 2 — Commit:** satu transaksi untuk semua KK, akun KK, dan peran `warga`. Kolom RT, RW, desa s.d. kode pos setiap KK diisi dari `NUSAWARGA_DEFAULT_*` karena templat tidak memuat kolom wilayah. Sandi sementara dibuat untuk setiap akun.
 - **Hasil:** file kredensial `.xlsx` (username + sandi sementara) hanya bisa diunduh **sekali**, dalam 30 menit, oleh Sekretaris yang menjalankan impor. File disimpan terenkripsi dengan `FieldEncrypter` dan dihapus setelah diunduh atau kedaluwarsa (dibersihkan scheduler). Impor tercatat di audit (jumlah baris, tanpa isi).

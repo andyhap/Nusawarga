@@ -7,6 +7,7 @@ use App\Domain\Warga\Models\Resident;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Inertia\Testing\AssertableInertia as Assert;
 
 /**
  * @param  array<string, mixed>  $overrides
@@ -266,3 +267,31 @@ test('peran selain sekretaris ditolak mengubah atau menambah kk dan anggota', fu
     $this->post("/pengurus/kk/{$household->public_id}/anggota", validResidentPayload())->assertForbidden();
     $this->put("/pengurus/anggota/{$resident->public_id}", validResidentPayload(['nik' => '']))->assertForbidden();
 })->with('roles.non_sekretaris');
+
+test('form tambah KK menerima bawaan alamat dari NUSAWARGA_DEFAULT_* lewat props', function (): void {
+    config()->set('nusawarga.household_defaults', [
+        'rt' => '005',
+        'rw' => '002',
+        'village' => 'Desa Uji Dummy',
+        'district' => 'Kecamatan Uji Dummy',
+        'regency' => 'Kabupaten Uji Dummy',
+        'province' => 'Provinsi Uji Dummy',
+        'postal_code' => '',
+    ]);
+
+    asSekretaris();
+
+    $this->get(route('pengurus.kk.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Pengurus/Kk/Index')
+            ->where('household_defaults', [
+                'rt' => '005',
+                'rw' => '002',
+                'village' => 'Desa Uji Dummy',
+                'district' => 'Kecamatan Uji Dummy',
+                'regency' => 'Kabupaten Uji Dummy',
+                'province' => 'Provinsi Uji Dummy',
+                'postal_code' => null,
+            ]));
+});

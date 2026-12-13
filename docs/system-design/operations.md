@@ -88,11 +88,13 @@ Panduan operasional lengkap (termasuk setup awal, rollback, dan checklist) ada d
 | `TRUSTED_PROXIES`, `TRUST_CLOUDFLARE_HEADERS`, `APP_FORCE_HTTPS` | Konfigurasi reverse proxy & skema HTTPS (kosong/`false` di lokal; `TRUSTED_PROXIES=*`, `TRUST_CLOUDFLARE_HEADERS=true`, `APP_FORCE_HTTPS=true` di balik Cloudflare Tunnel + Traefik) |
 | `DB_*` (`app`, `migrate`, `backup`) | Kredensial role database terpisah; di Podman, `migrate.env` dan `scheduler.env` terpisah dari `app.env` |
 | `WHATSAPP_*` | Kredensial provider |
+| `NUSAWARGA_RT_LABEL` | Label wilayah RT di header, teks halaman, notifikasi, dan pesan WA (cadangan `RT` bila kosong) |
+| `NUSAWARGA_DEFAULT_RT`, `_RW`, `_VILLAGE`, `_DISTRICT`, `_REGENCY`, `_PROVINCE`, `_POSTAL_CODE` | Bawaan alamat KK untuk impor warga dan form tambah KK; semua kecuali kode pos wajib, tanpa itu impor ditolak |
 | `BACKUP_ARCHIVE_PASSWORD` | Password zip AES-256 backup |
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_ENDPOINT`, `R2_REGION`, `R2_BACKUP_PREFIX` | Disk backup Cloudflare R2 khusus aplikasi (`https://<account_id>.r2.cloudflarestorage.com`, region `auto`, bucket terpisah dari backup infra VPS) |
 | `BACKUP_NOTIFICATION_CHANNELS`, `BACKUP_NOTIFICATION_MAIL_TO` | Opsional; kosong/log-only secara bawaan, dapat diarahkan ke `mail` (mis. SMTP Resend) |
 
-- `.env` hanya ada di VPS (izin `600`, direktori `700`). `.env.example` di repo berisi placeholder palsu.
+- `.env` hanya ada di VPS (izin `600`, direktori `700`). `.env.example` di repo berisi placeholder palsu untuk semua rahasia dan kredensial; nilai wilayah per instalasi (`NUSAWARGA_RT_LABEL`, `NUSAWARGA_DEFAULT_*`) berisi contoh netral (`RT 01 Desa Contoh`, `Desa Contoh`, dan seterusnya) yang wajib diganti dengan wilayah RT sebenarnya di `.env` server.
 - Kunci dibuat dengan `php artisan nusawarga:crypto:generate-keys`.
 - **Kunci `APP_KEY`, `DATA_ENCRYPTION_KEY`, `BLIND_INDEX_KEY`, dan `BACKUP_ARCHIVE_PASSWORD` disimpan juga di pengelola kata sandi tim (mis. Bitwarden) yang dipegang PM dan Hikmal**, terpisah dari lokasi backup. Kehilangan kunci berarti kehilangan data.
 - Staging memakai kunci yang berbeda dari production.
