@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 2 — Minggu 10–12 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-42](FE-42-events-contacts-statistics.md), [BE-53](../be/BE-53-dashboard.md) |
 | Mencakup | FE-DSB-01, FR-DSB-01, FR-DSB-02, FR-DSB-03 |
@@ -35,9 +35,9 @@ Menyajikan ringkasan eksekutif satu layar yang bersih dan cepat dipindai di HP b
 
 ## Kriteria selesai
 
-- [ ] Seluruh kartu metrik, tautan cepat persetujuan, dan ringkasan surat/statistik tampil bersih sesuai palet `#F1F5F9` / `#FFFFFF` / `#047857` dan sangat nyaman dibaca Ketua RT di layar HP 360 px maupun laptop 1280 px.
+- [x] Seluruh kartu metrik, tautan cepat persetujuan, dan ringkasan surat/statistik tampil bersih sesuai palet `#F1F5F9` / `#FFFFFF` / `#047857` dan sangat nyaman dibaca Ketua RT di layar HP 360 px maupun laptop 1280 px.
 - [x] Tidak ada perhitungan ulang bisnis di sisi klien.
-- [ ] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
 
@@ -52,6 +52,7 @@ Menyajikan ringkasan eksekutif satu layar yang bersih dan cepat dipindai di HP b
   - 4 kartu KPI (`grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4`): Saldo Kas Saat Ini (`<Money>` + chip `cash_by_post` + tautan `/pengurus/kas`), % KK Lunas bulan berjalan (`#047857` + subteks `paid_households` dari `eligible_households` KK + tautan `/pengurus/iuran/tunggakan`), Total Tunggakan (`<Money>` + KK & bulan hingga `as_of_month` + tautan `/pengurus/iuran/tunggakan`), dan Penduduk Aktif (`total_households.display` KK / `total_residents.display` jiwa + tautan `/pengurus/kk`).
   - Ringkasan Pengajuan Surat per Status untuk 8 status (`diajukan`, `perlu_perbaikan`, `diverifikasi`, `disetujui`, `dicetak`, `siap_diambil`, `diambil`, `ditolak`) dalam `grid-cols-2 sm:grid-cols-4 gap-3`, masing-masing `<Link :href="'/pengurus/surat?status=' + status">` dengan `<StatusBadge module="surat" :status="status" />` dan angka dari server.
   - Ringkasan Statistik Penduduk (`props.statistics`): kartu komposisi domisili yang menghormati `.display` dan `is_suppressed`, komponen `<StatBarChart>` dari `@/components/shared/StatBarChart.vue` untuk jenis kelamin dan kelompok umur, serta tautan ke `/statistik`.
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

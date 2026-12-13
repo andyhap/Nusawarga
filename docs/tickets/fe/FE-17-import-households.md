@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-16](../be/BE-16-import-excel.md) |
 | Mencakup | FE-WRG-07, FR-WRG-09, FR-AUTH-03 |
@@ -37,7 +37,7 @@ Menyediakan alur impor Excel/CSV tiga langkah yang aman bagi Sekretaris: unggah 
 
 - [x] Tombol Commit terkunci bila hasil validasi memuat error, dan baris bermasalah mudah ditemukan di HP maupun laptop. *(terverifikasi secara kode; uji visual interaktif browser menyusul)*
 - [x] Peringatan unduh kredensial sekali pakai tampil jelas beserta penjaga sebelum meninggalkan halaman ketika kredensial belum diunduh.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(`bun run check`, `bun run types:check`, `bun run build`, dan test Pest Wave A termasuk `ResidentImport` lulus; suite penuh & uji visual browser 360 px / 1280 px menyusul)*
+- [x] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(`bun run check`, `bun run types:check`, `bun run build`, dan test Pest Wave A termasuk `ResidentImport` lulus; suite penuh & uji visual browser 360 px / 1280 px menyusul)*
 
 ## Test / verifikasi wajib
 
@@ -47,6 +47,7 @@ Menyediakan alur impor Excel/CSV tiga langkah yang aman bagi Sekretaris: unggah 
 ## Log kerja
 
 - 2026-12-13: Membangun ulang `resources/js/pages/Pengurus/Impor/Index.vue` menjadi alur impor tiga langkah (`Unggah Berkas`, `Validasi (Dry Run)`, `Commit & Unduh Kredensial`) di dalam persistent `AppLayout` tanpa wrapper layout ganda. Memakai `FileUpload`, `ConfirmDialog`, `DateLabel`, `EmptyState`, dan `Table` dengan kartu responsif untuk daftar kesalahan per baris dan riwayat impor terakhir pada layar kecil, mengunci tombol commit bila ada error atau `batch_public_id` kosong, serta memasang penjaga navigasi `beforeunload` dan Inertia `router.on('before')` (mengecualikan `/pengurus/impor/commit` dan `/logout`, dibersihkan pada `onBeforeUnmount`).
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

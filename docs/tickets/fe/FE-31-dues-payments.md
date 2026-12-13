@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-31](../be/BE-31-dues-payments.md) |
 | Mencakup | FE-IUR-02, FR-IUR-03, FR-IUR-04, FR-IUR-05, FR-IUR-06, FR-IUR-07 |
@@ -38,7 +38,7 @@ Menyediakan alur pencatatan pembayaran iuran dan keringanan yang cepat di HP unt
 
 ## Kriteria selesai
 
-- [ ] Kisi pemilihan bulan sangat mudah disentuh di layar HP 360 px (target sentuh ≥ 44 px) tanpa scroll horizontal.
+- [x] Kisi pemilihan bulan sangat mudah disentuh di layar HP 360 px (target sentuh ≥ 44 px) tanpa scroll horizontal.
 - [x] Bulan yang sudah aktif (`bayar`/`keringanan`) terkunci dari pemilihan ulang; mode Keringanan mewajibkan catatan; aksi Batalkan mewajibkan alasan di dialog konfirmasi.
 - [x] UI memakai istilah baku ("Batalkan", "Keringanan", "Lunas") sesuai `prd-frontend.md` §6.
 - [x] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
@@ -52,6 +52,7 @@ Menyediakan alur pencatatan pembayaran iuran dan keringanan yang cepat di HP unt
 
 - 2026-12-13 — Mengimplementasikan `resources/js/pages/Pengurus/Iuran/Pembayaran.vue` sesuai kontrak `PengurusIuranPembayaranProps`: alur cepat pencatatan KK + jenis iuran + kisi bulan (`cell.selectable`, `cell.rate_amount` dari server, target sentuh `min-h-11`), mode Pembayaran Normal (`tunai`/`transfer`) dan Keringanan (`Rp 0`, catatan wajib, payload `method: 'tunai'`), alert error tanggal bulan terkunci (`errors.paid_on`), serta riwayat `DataTable` dengan filter KK/jenis/bulan/status, penanda `KK Sendiri`, detail pembatalan, dan dialog Batalkan pembayaran (audit-safe + entri kas pembalik + switch opsional pencatatan pengganti).
 - 2026-12-14 - Uji E2E 360 px: pemicu "Pilih KK Aktif" dan filter "Kartu Keluarga" melebar keluar kartu saat nilai terpilih panjang. Diperbaiki di `SelectTrigger.vue` (`min-w-0`), PF-01 / PR #43. Alur catat pembayaran 2 bulan, dialog konfirmasi, dan penolakan tanggal di bulan terkunci lulus.
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

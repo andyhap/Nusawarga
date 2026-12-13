@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-40](../be/BE-40-bansos.md) |
 | Mencakup | FE-BNS-01, FE-BNS-02, FR-BNS-01, FR-BNS-02, FR-BNS-03, FR-BNS-04, FR-BNS-05 |
@@ -38,7 +38,7 @@ Memungkinkan Sekretaris dan Ketua mengelola program bansos beserta kriterianya, 
 ## Kriteria selesai
 
 - [x] Tidak ada perhitungan skor kelayakan otomatis di UI; status ditetapkan manual oleh Sekretaris/Ketua bersama checklist kriteria.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
 
@@ -49,6 +49,7 @@ Memungkinkan Sekretaris dan Ketua mengelola program bansos beserta kriterianya, 
 
 - 2026-12-13 - Mengimplementasikan `resources/js/pages/Pengurus/Bansos/Program.vue` (`FE-BNS-01`) dan `resources/js/pages/Pengurus/Bansos/Kelayakan.vue` (`FE-BNS-02`) sesuai kontrak `PengurusBansosProgramProps` / `PengurusBansosKelayakanProps`, FormRequest backend, dan aturan layout Inertia tanpa pembungkus `<AppLayout>` di halaman.
 - 2026-12-13 - Memastikan status kelayakan dipilih manual lewat dropdown tanpa perhitungan skor/status otomatis di klien, kriteria lama tetap mempertahankan `public_id` saat edit (hanya baris baru yang dapat dihapus), target sentuh minimal `min-h-11`, tanpa `dark:`, tanpa `v-html`, dan tanpa em dash.
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

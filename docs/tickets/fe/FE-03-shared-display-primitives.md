@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 0 — Fondasi |
 | Bergantung pada | [FE-01](FE-01-theme-light-cleanup.md) |
 | Mencakup | FE-ERR-01, NFR-FE-03, NFR-FE-04, NFR-FE-05, NFR-FE-06, NFR-FE-07 |
@@ -53,6 +53,7 @@ Menyediakan seluruh komponen tampilan bersama (`StatusBadge`, `Money`, `MonthLab
 - 2026-12-13 - Melengkapi tipe shared helper di `resources/js/types/shared.ts` selaras dengan `pages.md`, memoles `resources/js/pages/Error.vue` (`FE-ERR-01`) dengan kartu putih di atas `#F1F5F9` dan tombol `#047857`, serta membangun `status.ts`, `format.ts`, `warga-labels.ts`, dan seluruh komponen tampilan dasar (`StatusBadge`, `Money`, `MonthLabel`, `DateLabel`, `MaskedId`, `EmptyState`, `Timeline`, `SafeHtml`, `SecretRevealDialog`).
 - 2026-12-13 - `SecretRevealDialog.vue` ikut ditambahkan di `components/shared/` karena memantau `flash.secret` sekali tampil (dengan tombol salin + umpan balik `Tersalin`).
 - 2026-12-13 - Seluruh label, placeholder, dan nilai fallback dipastikan bebas karakter em dash (`-` / teks deskriptif) dan `v-html` hanya ada di `SafeHtml.vue`.
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 2 — Minggu 10–12 |
 | Bergantung pada | [FE-51](FE-51-resident-inventory.md), [BE-51](../be/BE-51-inventory.md) |
 | Mencakup | FE-INV-02, FR-INV-01, FR-INV-03, FR-INV-04 |
@@ -40,7 +40,7 @@ Memungkinkan Sekretaris dan Ketua mengelola data barang inventaris RT serta memp
 ## Kriteria selesai
 
 - [x] Seluruh aksi transisi peminjaman mengikuti flag `can.*` dari server dan memakai dialog konfirmasi/input yang sesuai.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
 
@@ -51,6 +51,7 @@ Memungkinkan Sekretaris dan Ketua mengelola data barang inventaris RT serta memp
 
 <!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
 - 2026-12-13: Implementasi penuh `Pengurus/Inventaris/Index.vue`: tab Antrian Peminjaman (`status` filter Select tanpa value kosong, `DataTable` dengan tautan peminjam ke `/pengurus/kk/{id}`, alert error bentrok stok/transisi, aksi berbasis `row.can.*` yaitu Setujui, Tolak dengan alasan wajib di `ConfirmDialog`, Batalkan, Tandai Dipinjam, serta dialog Tandai Dikembalikan lengkap dengan `return_condition`, `return_note`, dan `Switch` `update_item_condition`) serta tab Daftar Barang (pencarian `q`, tombol Tambah Barang berbasis `can.create_item`, `DataTable` + dialog Tambah/Ubah Barang `POST`/`PUT`).
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

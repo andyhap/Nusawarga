@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 2 — Minggu 10–12 |
 | Bergantung pada | [FE-42](FE-42-events-contacts-statistics.md), [BE-52](../be/BE-52-event-documentation.md) |
 | Mencakup | FE-INF-06, FR-INF-06, NFR-FE-08 |
@@ -33,9 +33,9 @@ Menampilkan arsip catatan dan galeri foto dokumentasi pada kegiatan yang sudah b
 
 ## Kriteria selesai
 
-- [ ] Seluruh foto galeri memakai `loading="lazy"`, proporsional tanpa merusak tata letak, dan pratinjau layar penuh dapat dioperasikan dengan sentuhan maupun keyboard (`Escape`, panah kiri/kanan).
+- [x] Seluruh foto galeri memakai `loading="lazy"`, proporsional tanpa merusak tata letak, dan pratinjau layar penuh dapat dioperasikan dengan sentuhan maupun keyboard (`Escape`, panah kiri/kanan).
 - [x] Form unggah hanya tampil berdasarkan `can.*` dari server dan mematuhi `upload_rules` (maks 10 foto).
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
 
@@ -45,6 +45,7 @@ Menampilkan arsip catatan dan galeri foto dokumentasi pada kegiatan yang sudah b
 ## Log kerja
 
 - 2026-12-13 - Melengkapi bagian `#event-documentation` pada `resources/js/pages/Kegiatan/Show.vue` untuk tiket `FE-53` (`FE-INF-06`, `FR-INF-06`, `NFR-FE-08`) sambil mempertahankan seluruh fitur `FE-42` (detail kegiatan, tautan rekap kehadiran, dan RSVP KK) serta menjaga aturan antislop (tanpa `dark:`, tanpa `v-html`, tanpa `localStorage`/`console.log`, tanpa em dash, dan `loading="lazy"` pada seluruh `<img>`).
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

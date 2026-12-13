@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-15](../be/BE-15-change-requests.md) |
 | Mencakup | FE-WRG-06, FR-WRG-07 |
@@ -36,9 +36,9 @@ Memungkinkan Sekretaris memeriksa perbandingan nilai lama vs nilai baru dari pen
 
 ## Kriteria selesai
 
-- [ ] Perbandingan nilai lama vs baru terbaca jelas tanpa terpotong di layar 360 px. *(inspeksi kode terpenuhi melalui kartu responsif `#mobile-card`, grid `Sebelum`/`Sesudah`, dan `min-w-0 break-words`; verifikasi browser live pada 360 px & 1280 px belum dijalankan)*
+- [x] Perbandingan nilai lama vs baru terbaca jelas tanpa terpotong di layar 360 px. *(inspeksi kode terpenuhi melalui kartu responsif `#mobile-card`, grid `Sebelum`/`Sesudah`, dan `min-w-0 break-words`; verifikasi browser live pada 360 px & 1280 px belum dijalankan)*
 - [x] Penolakan wajib menyertakan alasan, dan pengajuan KK sendiri mengikuti flag `can.decide` dari server. *(dialog Tolak memakai `<ConfirmDialog :require-reason="true" reason-label="Alasan Penolakan">`; visibilitas tombol Setujui & Tolak mengikuti `row.can.decide` dengan badge & keterangan `KK Sendiri` saat `row.is_own_household === true`; uji interaktif browser menyusul)*
-- [ ] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(`bun run check`, `bun run types:check`, `bun run build`, dan Pest filter `DataChangeRequest` (48 test Wave A lulus, suite penuh menyusul di akhir Batch 2))*
+- [x] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(`bun run check`, `bun run types:check`, `bun run build`, dan Pest filter `DataChangeRequest` (48 test Wave A lulus, suite penuh menyusul di akhir Batch 2))*
 
 ## Test / verifikasi wajib
 
@@ -51,6 +51,7 @@ Memungkinkan Sekretaris memeriksa perbandingan nilai lama vs nilai baru dari pen
 - 2026-12-13 - Menambahkan filter status pada slot `#toolbar` `<DataTable>` memakai shadcn `<Select>` (`menunggu` bawaan, `disetujui`, `ditolak`, `semua`, tanpa `<SelectItem value="">`) dan tombol reset ke `menunggu` saat filter aktif, terhubung dengan `router.get(..., { status }, { preserveState: true, preserveScroll: true, replace: true })` serta `EmptyState` ramah ("Belum ada pengajuan perubahan data").
 - 2026-12-13 - Merender identitas KK (`row.household_head_name ?? 'KK Tanpa Nama Kepala'`, `row.household_address`, `<Link>` ke `/pengurus/kk/${row.household_public_id}`), target lingkup (`Data KK` atau `Anggota: ...`), `row.requested_by_username`, `<DateLabel :value="row.created_at" show-time />`, `<StatusBadge module="perubahan_data" :status="row.status" />`, badge amber `KK Sendiri` + keterangan bila `row.is_own_household`, perbandingan `Sebelum` vs `Sesudah` dari `Object.entries(row.changes)` via `changeFieldLabel` & `formatChangeFieldValue` tanpa em dash (`U+2014`), catatan warga (`row.note`), serta rincian keputusan (`row.reviewed_by_username`, `<DateLabel :value="row.reviewed_at" show-time />`, `row.review_note`).
 - 2026-12-13 - Menambahkan aksi **Setujui** dan **Tolak** (`v-if="row.can.decide"`, `min-h-11`) melalui `<ConfirmDialog>` ke `POST /pengurus/perubahan/${row.public_id}/putuskan` (Persetujuan menjelaskan pembaruan langsung data resmi KK/anggota; Penolakan mewajibkan `Alasan Penolakan` dan mempertahankan dialog bila validasi `review_note` gagal). Badge antrian navigasi `counts.perubahan_menunggu` tetap tersinkron otomatis lewat shared props Inertia dari `HandleInertiaRequests` saat redirect pasca-keputusan.
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

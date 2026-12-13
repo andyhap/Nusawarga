@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-04](FE-04-shared-interactive-components.md), [BE-10](../be/BE-10-auth-accounts.md) |
 | Mencakup | FE-AUTH-01, FE-AUTH-02, FR-AUTH-01, FR-AUTH-02, FR-AUTH-05, FR-AUTH-07 |
@@ -40,7 +40,7 @@ Menyempurnakan layar Login dan Ganti Kata Sandi (yang sudah memiliki versi fungs
 - [x] Tidak ada tombol "Ingat saya", registrasi, atau reset via email di layar Login.
 - [x] Saat `must_change_password === true`, pengguna hanya melihat form Ganti Kata Sandi dan tombol Keluar.
 - [x] Tombol kirim nonaktif saat proses, nilai input non-rahasia tidak hilang saat gagal validasi, dan fokus berpindah ke field error pertama.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(cek lint, typecheck, build, dan 243 Pest tests lulus; uji visual interaktif browser 360 px & 1280 px belum dijalankan)*
+- [x] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(cek lint, typecheck, build, dan 243 Pest tests lulus; uji visual interaktif browser 360 px & 1280 px belum dijalankan)*
 
 ## Test / verifikasi wajib
 
@@ -51,6 +51,7 @@ Menyempurnakan layar Login dan Ganti Kata Sandi (yang sudah memiliki versi fungs
 
 - 2026-12-13: Memperbarui `resources/js/pages/Auth/Login.vue` (`FE-AUTH-01`) menggunakan `useForm`, `FormField`, `PasswordInput`, banner `status` (`role="status"`), fokus otomatis ke field error pertama lewat `focusFirstError`, penanganan HTTP 429 via `onHttpException` agar pesan rate limit tampil di `errors.username` tanpa dialog raw Inertia, placeholder format netral (`Masukkan username akun KK`), serta catatan bantuan menghubungi Sekretaris RT.
 - 2026-12-13: Memperbarui `resources/js/pages/Akun/KataSandi.vue` (`FE-AUTH-02`) dengan kartu `#FFFFFF` (`rounded-2xl border-slate-200`), banner peringatan mode paksa (`role="alert"` saat `must_change_password === true`) yang selaras dengan mode header minimal di `AppLayout.vue`, informasi aturan panjang dari props (`min_password_length` & `max_password_bytes`), serta tiga field `FormField` + `PasswordInput` dengan target sentuh >= 44 px dan `focusFirstError`.
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

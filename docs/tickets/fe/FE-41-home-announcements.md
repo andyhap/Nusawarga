@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [BE-41](../be/BE-41-information.md) |
 | Mencakup | FE-INF-01, FE-INF-02, FR-INF-01, NFR-FE-05, NFR-FE-08 |
@@ -39,7 +39,7 @@ Menghadirkan halaman Beranda `/` yang informatif dan hangat bagi warga (ringkasa
 
 - [x] Konten HTML pengumuman hanya dirender melalui `SafeHtml`, dan semua gambar memakai `loading="lazy"`.
 - [x] Tidak ada lagi halaman placeholder `Dashboard.vue` starter kit yang membingungkan dengan Dashboard Ketua (`/pengurus/dashboard`).
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
 
@@ -50,6 +50,7 @@ Menghadirkan halaman Beranda `/` yang informatif dan hangat bagi warga (ringkasa
 
 - 2026-12-13 - Mengimplementasikan `resources/js/pages/Beranda.vue`, `resources/js/pages/Pengumuman/Show.vue`, dan membersihkan `resources/js/pages/Dashboard.vue` sesuai kontrak `docs/system-design/pages.md`, `FE-INF-01`, `FE-INF-02`, dan aturan antislop (tanpa membungkus `<AppLayout>` karena persistent layout di `app.ts`).
 - 2026-12-14 - Uji E2E: ringkasan kartu pengumuman di Beranda menggabungkan kata antarparagraf/butir daftar dan menampilkan `&amp;` mentah. Diperbaiki di BE (P-06 / PR #41); FE tidak berubah.
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

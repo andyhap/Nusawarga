@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-13](../be/BE-13-households-residents.md), [BE-15](../be/BE-15-change-requests.md) |
 | Mencakup | FE-WRG-01, FE-WRG-02, FR-WRG-07, FR-WRG-08 |
@@ -40,7 +40,7 @@ Memungkinkan warga melihat data KK dan anggota keluarganya sendiri dengan perlin
 
 - [x] No. KK dan NIK selalu tampil termasking secara bawaan dan kembali tersembunyi 30 detik setelah dibuka.
 - [x] Form pengajuan perubahan hanya mengizinkan field allowlist dari props dan menolak pengiriman bila tidak ada nilai yang berubah.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(cek lint, typecheck, build, dan 243 Pest tests lulus; uji visual interaktif browser 360 px & 1280 px belum dijalankan)*
+- [x] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(cek lint, typecheck, build, dan 243 Pest tests lulus; uji visual interaktif browser 360 px & 1280 px belum dijalankan)*
 
 ## Test / verifikasi wajib
 
@@ -52,6 +52,7 @@ Memungkinkan warga melihat data KK dan anggota keluarganya sendiri dengan perlin
 - 2026-12-13 - Mengimplementasikan ulang `resources/js/pages/Keluarga/Show.vue` (`FE-WRG-01`, `FE-WRG-02`) dengan komponen bersama (`MaskedId`, `StatusBadge`, `DateLabel`, `EmptyState`, `FormField`), label baku `@/lib/warga-labels`, serta tema kartu putih bersih `#FFFFFF` (`rounded-2xl border-slate-200`) di atas `#F1F5F9`.
 - 2026-12-13 - Menambahkan dialog `<Dialog>` pengajuan perubahan data yang merender field secara dinamis hanya dari `props.allowlist.household` dan `props.allowlist.resident`, menampilkan nilai saat ini berdampingan dengan input nilai baru (`Input`/`Select`), catatan opsional (`Textarea`), info perubahan NIK/No. KK/nama/tanggal lahir lewat Sekretaris RT, deteksi perubahan ternormalisasi (termasuk normalisasi nomor WhatsApp seperti server) yang menonaktifkan kirim saat belum ada perubahan, pengiriman hanya field yang berubah ke `POST /keluarga/perubahan`, serta penanganan error validasi dengan `focusFirstError`.
 - 2026-12-13 - Memastikan kepatuhan `types/pages/Warga.ts` terhadap `pages.md` §4.1d dan `HouseholdController` / `DataChangeRequestController` tanpa modifikasi tipe, serta memastikan bebas em dash (U+2014), `v-html`, `localStorage`, `sessionStorage`, dan `console.log`.
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 
