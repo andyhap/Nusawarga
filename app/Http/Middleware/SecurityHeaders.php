@@ -31,15 +31,23 @@ class SecurityHeaders
     {
         if (app()->isLocal() && Vite::isRunningHot()) {
             $hotUrl = trim((string) file_get_contents(Vite::hotFile()));
-            $wsUrl = preg_replace('/^http/i', 'ws', $hotUrl) ?? $hotUrl;
+
+            // Plugin Inertia menulis URL CSS dev dengan "localhost", sedangkan file hot memakai "127.0.0.1".
+            $loopbackAlias = match (true) {
+                str_contains($hotUrl, '://127.0.0.1:') => str_replace('://127.0.0.1:', '://localhost:', $hotUrl),
+                str_contains($hotUrl, '://localhost:') => str_replace('://localhost:', '://127.0.0.1:', $hotUrl),
+                default => null,
+            };
+            $hotSources = trim($hotUrl.' '.$loopbackAlias);
+            $wsSources = preg_replace('/\bhttp(s?):\/\//i', 'ws$1://', $hotSources) ?? $hotSources;
 
             return implode('; ', [
                 "default-src 'self'",
-                "img-src 'self' data: blob: {$hotUrl}",
-                "font-src 'self' {$hotUrl}",
-                "style-src 'self' 'unsafe-inline' {$hotUrl}",
-                "script-src 'self' 'unsafe-inline' 'unsafe-eval' {$hotUrl}",
-                "connect-src 'self' {$hotUrl} {$wsUrl}",
+                "img-src 'self' data: blob: {$hotSources}",
+                "font-src 'self' {$hotSources}",
+                "style-src 'self' 'unsafe-inline' {$hotSources}",
+                "script-src 'self' 'unsafe-inline' 'unsafe-eval' {$hotSources}",
+                "connect-src 'self' {$hotSources} {$wsSources}",
                 "frame-ancestors 'none'",
                 "base-uri 'self'",
                 "form-action 'self'",
