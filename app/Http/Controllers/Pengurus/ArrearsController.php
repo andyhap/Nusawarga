@@ -101,6 +101,7 @@ class ArrearsController extends Controller
                 'can' => [
                     'record_payment' => $canRecord,
                     'update_billing_start' => $actor->can('updateBillingStart', $household),
+                    'view_household' => $actor->can('viewDetail', $household),
                 ],
             ];
         });

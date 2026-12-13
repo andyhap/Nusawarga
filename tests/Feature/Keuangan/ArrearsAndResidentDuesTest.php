@@ -304,6 +304,16 @@ test('kontrak halaman Iuran/Index, Pengurus/Iuran/Tunggakan, dan bagian iuran Pe
             ->where('rows.data.0.household_public_id', $household->public_id)
             ->where('rows.data.0.has_self_recorded_payment', true)
             ->where('rows.data.0.can.update_billing_start', true)
+            ->where('rows.data.0.can.view_household', false)
+        );
+
+    $this->actingAs($ketua)
+        ->get(route('pengurus.iuran.tunggakan.index', ['status' => 'menunggak', 'q' => 'Warga Transparan']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Pengurus/Iuran/Tunggakan')
+            ->where('rows.data.0.can.update_billing_start', false)
+            ->where('rows.data.0.can.view_household', true)
         );
 
     // 3. Halaman Pengurus/Kk/Show (Sekretaris melihat dues_summary, can.update_billing_start = false)

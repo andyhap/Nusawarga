@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 2 — Minggu 10–12 |
 | Bergantung pada | Seluruh tiket `FE-10` s.d. `FE-54` |
 | Mencakup | NFR-FE-01, NFR-FE-02, NFR-FE-03, NFR-FE-04, NFR-FE-05, NFR-FE-06, NFR-FE-07, NFR-FE-08 |
 | Kontrak halaman | Semua halaman di `docs/system-design/pages.md` |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE (`antislop`) |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -41,8 +41,8 @@ Memverifikasi dan menyempurnakan seluruh layar Nusawarga sebelum UAT agar konsis
 ## Kriteria selesai
 
 - [ ] Daftar periksa seluruh 43 layar (`FE-*` di `prd-frontend.md` §8) terverifikasi lulus di 360 px dan 1280 px serta dicatat di bagian Hasil.
-- [ ] Grep `v-html` di `resources/js/` hanya menemukan `SafeHtml.vue`; grep `localStorage`/`sessionStorage`/`console.log` bebas dari data pribadi/rahasia.
-- [ ] `bun run check`, `bun run types:check`, `bun run build`, `vendor/bin/pint --test`, `vendor/bin/phpstan analyse`, dan `php artisan test` seluruhnya lulus.
+- [x] Grep `v-html` di `resources/js/` hanya menemukan `SafeHtml.vue`; grep `localStorage`/`sessionStorage`/`console.log` bebas dari data pribadi/rahasia.
+- [x] `bun run check`, `bun run types:check`, `bun run build`, `vendor/bin/pint --test`, `vendor/bin/phpstan analyse`, dan `php artisan test` seluruhnya lulus.
 
 ## Test / verifikasi wajib
 
@@ -50,8 +50,52 @@ Memverifikasi dan menyempurnakan seluruh layar Nusawarga sebelum UAT agar konsis
 
 ## Log kerja
 
-<!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13 - Preview browser T3 tidak bisa dibuka (host tanpa library Chromium dan tanpa sudo). QA dijalankan dengan Chromium headless 131 (Playwright) di folder scratchpad, library diambil lewat `apt-get download` tanpa memasang ke sistem. Tidak ada dependensi proyek atau lockfile yang berubah.
+- 2026-12-13 - Server QA memakai DB disposable `nusawarga_test` (dikosongkan ulang oleh `php artisan test`) berisi data palsu: 14 KK `Kepala Contoh n`, akun `qa_warga`, `qa_sekretaris`, `qa_bendahara`, `qa_ketua`, dan `qa_baru` (wajib ganti sandi). DB dev `nusawarga` tidak disentuh.
+- 2026-12-13 - Crawl otomatis per peran dari menu dan tautan halaman, tiap layar dibuka di 360 × 780 dan 1280 × 900: cek scroll horizontal, elemen keluar viewport, target sentuh < 44 px, input tanpa label, kontrol tanpa nama aksesibel, `<img>` tanpa `alt`, jumlah `h1`, error konsol, dan HTTP ≥ 500.
+- 2026-12-13 - Temuan: di `Pengurus/Iuran/Tunggakan` nama kepala KK selalu menjadi tautan ke `Pengurus/Kk/Show`, padahal Bendahara ditolak 403 di halaman itu (`HouseholdPolicy::viewDetail`). Kontrak ditambah `rows.*.can.view_household`; halaman menampilkan teks biasa bila `false`. Test kontrak menegaskan `false` untuk Bendahara dan `true` untuk Ketua.
+- 2026-12-13 - Switch aktif/nonaktif di `Pengurus/JenisSurat/Index` terukur 44 × 24 px, tetapi `Switch.vue` sudah memperluas area sentuh lewat `before:-inset-y-2.5` menjadi 44 px. Tidak diubah.
+- 2026-12-13 - Flake test BE `ComplaintTest.php:361` (urutan notifikasi pada detik yang sama) muncul lagi; dicatat sebagai P-03 di `docs/tickets/be/PROGRESS.md`, bukan bagian FE.
 
 ## Hasil
 
-<!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+**Perubahan kode**
+
+- `app/Http/Controllers/Pengurus/ArrearsController.php`, `resources/js/types/pages/Keuangan.ts`, `docs/system-design/pages.md` (§ `Pengurus/Iuran/Tunggakan`): flag baru `rows.*.can.view_household`.
+- `resources/js/pages/Pengurus/Iuran/Tunggakan.vue`: tautan detail KK hanya bila `row.can.view_household` (tabel dan kartu mobile).
+- `tests/Feature/Keuangan/ArrearsAndResidentDuesTest.php`: assert flag untuk Bendahara dan Ketua.
+
+**Audit responsif dan aksesibilitas (Chromium headless, 360 px dan 1280 px)**
+
+| Peran | Layar dicek | Scroll horizontal | Elemen keluar viewport | Input tanpa label | Kontrol tanpa nama | Error konsol / HTTP 5xx |
+|---|---|---|---|---|---|---|
+| Warga | 14 + `/keluarga`, `/akun/kata-sandi`, `/dashboard`, `/surat/baru/{id}`, `/surat/{id}` | 0 | 0 | 0 | 0 | 0 |
+| Sekretaris | 32 | 0 | 0 | 0 | 0 | 0 |
+| Bendahara | 19 (setelah perbaikan Tunggakan; sebelumnya 1 tautan berujung 403) | 0 | 0 | 0 | 0 | 0 |
+| Ketua | 36 | 0 | 0 | 0 | 0 | 0 |
+| Tanpa login | `/login`, halaman `Error` 404 (`APP_DEBUG=false`) | 0 | 0 | 0 | 0 | 0 |
+
+- Setiap halaman memiliki tepat satu `h1`; semua `<img>` punya `alt`. Target sentuh < 44 px hanya switch jenis surat (area sentuh sudah 44 px lewat pseudo-elemen) dan input file tersembunyi 1 × 1.
+- Bottom nav 360 px tidak menutupi elemen terakhir di semua layar Warga dan Ketua setelah digulir ke dasar.
+- 57 dialog dibuka dari tombol aksi di 360 px (tambah, ubah, hapus, reset sandi, nonaktifkan, tanggapi pengaduan, program bansos, pengumuman, dan lainnya): semua muat horizontal (16–344 px), konten panjang bisa digulir, fokus masuk ke dialog, semua input berlabel, dan `Escape` menutup.
+- Alur: login kosong menampilkan 2 penanda error; sandi salah menampilkan "Username atau kata sandi salah."; akun wajib ganti sandi dikunci ke `/akun/kata-sandi` tanpa menu (akses `/iuran` dialihkan); warga mengajukan surat dari dialog pemilih jenis surat sampai halaman detail; form kosong ditahan validasi `required`.
+
+**Audit keamanan browser**
+
+- `v-html` hanya di `components/shared/SafeHtml.vue`.
+- 0 `localStorage`, `sessionStorage`, atau `console.log` di `resources/js`.
+- Tidak ada izin aksi yang diturunkan dari peran: rujukan `roles` hanya untuk menampilkan atau mengubah peran akun yang dikelola di `Pengurus/Akun/Index`.
+- Semua `<img>` konten unggahan memakai `loading="lazy"`; satu-satunya pengecualian adalah pratinjau lokal berkas yang baru dipilih di `FileUpload.vue`.
+- 0 em dash; tidak ada istilah "Submit", "Void", "Admin", atau "Household" di teks UI.
+
+**Perintah cek**
+
+- `bun run check`: lulus (108 file). `bun run types:check`: lulus. `bun run build`: lulus.
+- `vendor/bin/pint --test`: lulus. `vendor/bin/phpstan analyse`: 0 error.
+- `php artisan test`: 243/243 lulus (4101 assertion). Satu run sebelumnya gagal 1 test karena flake P-03 (BE-50), bukan karena perubahan ini.
+
+**Belum dicek di browser (data tidak tersedia di DB QA)**
+
+- `LaporanKas/Show` (`/laporan-kas/{bulan}`): butuh laporan kas terbit.
+- `Pengurus/Dokumen/Show` dengan pengajuan nyata, isi antrean `Pengurus/Perubahan/Index`, dan langkah 2–3 `Pengurus/Impor/Index`: hanya tercakup lewat test `assertInertia` dan audit statis.
+- Core Web Vitals tidak diukur.

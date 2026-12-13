@@ -75,6 +75,7 @@ Temuan setelah sebuah tiket `done`: bug, celah test, utang teknis, atau hasil re
 |---|---|---|---|---|---|
 | P-01 | BE-02 | Stack Docker belum pernah dijalankan: `compose up` + migrate, `GET /up` 200, `app` non-root, skrip init DB, dan tag image belum terverifikasi. Langkah ada di Hasil BE-02 | sedang | `done` (2026-12-12, Docker rootless di workstation: semua langkah Hasil BE-02 lulus tanpa perubahan kode; lihat Log kerja BE-02) | PR #29 |
 | P-02 | BE-02 | `compose.yaml` tidak lolos `bun run check` (format YAML) | sedang | `done` | diperbaiki di branch BE-03 |
+| P-03 | BE-50 | Test `ComplaintTest.php:361` mengurutkan notifikasi dengan `orderBy('created_at')` tanpa pemecah seri; dua notifikasi pada detik yang sama kadang tertukar (`diproses` vs `selesai`), sehingga suite gagal sesekali. Ditemukan saat FE-60 (gagal 1 dari 3 run `--filter=ComplaintTest`). Kode aplikasi tidak terdampak | rendah | `todo` | — |
 
 Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang` · `rendah`.
 

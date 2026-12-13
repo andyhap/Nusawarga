@@ -1715,6 +1715,7 @@ export interface HouseholdArrearsRow {
   can: {
     record_payment: boolean;       // tautan ke /pengurus/iuran/pembayaran?household=...
     update_billing_start: boolean; // PUT /pengurus/kk/{household}/mulai-tagihan (khusus Bendahara)
+    view_household: boolean;       // tautan ke Pengurus/Kk/Show (HouseholdPolicy::viewDetail: Sekretaris/Ketua)
   };
 }
 

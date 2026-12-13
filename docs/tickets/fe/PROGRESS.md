@@ -2,13 +2,13 @@
 
 Papan kerja FE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md), spesifikasi visual dan layar ada di [../../prd-frontend.md](../../prd-frontend.md), dan kontrak props/form ada di [../../system-design/pages.md](../../system-design/pages.md).
 
-Terakhir diperbarui: 2026-12-13 — Batch 4 selesai (FE-50..FE-54) pada `fe-50-54-batch-4`; seluruh 31 tiket fitur Iterasi 1 & 2 menunggu review dan tersisa `FE-60` untuk audit QA browser 360 px / 1280 px.
+Terakhir diperbarui: 2026-12-13 — FE-60 selesai dikerjakan (audit QA browser 360 px / 1280 px); seluruh 32 tiket FE menunggu review.
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 1 | 0 | 31 | 0 | 0 |
+| 0 | 0 | 32 | 0 | 0 |
 
 ## Sedang dikerjakan
 
@@ -31,7 +31,6 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensi FE-nya terpenu
 9. [FE-52](FE-52-manage-inventory-loans.md) *(menunggu FE-51)*
 10. [FE-53](FE-53-event-documentation.md) *(menunggu FE-42)*
 11. [FE-54](FE-54-ketua-dashboard.md) *(menunggu FE-02, FE-03, FE-42)*
-12. [FE-60](FE-60-responsive-accessibility-qa.md) *(menunggu FE-10…FE-54)*
 
 ## Menunggu review
 
@@ -68,6 +67,7 @@ Urutan yang disarankan. Ambil baris teratas yang semua dependensi FE-nya terpenu
 | [FE-52](FE-52-manage-inventory-loans.md) | 2026-12-13 | Uji antrian peminjaman (Setujui, Tolak alasan wajib, Batalkan, Dipinjam, Dikembalikan + kondisi) dan CRUD barang di 360 px / 1280 px |
 | [FE-53](FE-53-event-documentation.md) | 2026-12-13 | Uji unggah/hapus foto dokumentasi kegiatan dan lightbox keyboard (`Escape`/panah) pada `/kegiatan/{id}` di 360 px / 1280 px |
 | [FE-54](FE-54-ketua-dashboard.md) | 2026-12-13 | Uji KPI Dashboard Ketua RT, persetujuan prioritas, kartu status surat, dan grafik statistik di 360 px / 1280 px |
+| [FE-60](FE-60-responsive-accessibility-qa.md) | 2026-12-13 | Hasil crawl 101 layar per peran + 57 dialog di 360 px / 1280 px, perbaikan tautan detail KK di Tunggakan (`can.view_household`), dan 3 layar yang belum dicek di browser (lihat Hasil) |
 
 ## Selesai
 
@@ -126,4 +126,4 @@ Prioritas: `tinggi` (keamanan/privasi, alur utama macet, atau memblokir tiket la
 | [FE-52](FE-52-manage-inventory-loans.md) | Kelola Inventaris dan Antrian Peminjaman Pengurus | FE-INV-02 | 2 | BE-51 | FE-51 | `review` |
 | [FE-53](FE-53-event-documentation.md) | Galeri Dokumentasi Kegiatan | FE-INF-06 | 2 | BE-52 | FE-42 | `review` |
 | [FE-54](FE-54-ketua-dashboard.md) | Dashboard Ketua RT | FE-DSB-01 | 2 | BE-53 | FE-02, FE-03, FE-42 | `review` |
-| [FE-60](FE-60-responsive-accessibility-qa.md) | Audit Responsif (360 px & 1280 px), Aksesibilitas, dan Keamanan UI | Semua | 2 | Semua | FE-10…FE-54 | `todo` |
+| [FE-60](FE-60-responsive-accessibility-qa.md) | Audit Responsif (360 px & 1280 px), Aksesibilitas, dan Keamanan UI | Semua | 2 | Semua | FE-10…FE-54 | `review` |
