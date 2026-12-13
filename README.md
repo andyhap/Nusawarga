@@ -207,7 +207,7 @@ Beberapa variabel penting di `.env`:
 | `BLIND_INDEX_KEY` | Kunci HMAC-SHA256 untuk indeks pencarian eksak NIK dan No. KK. |
 | `DB_USERNAME` / `DB_MIGRATE_USERNAME` | Pemisahan akun runtime (tanpa DDL) dan akun migrasi/test. |
 | `NUSAWARGA_DEFAULT_RT`, `_RW`, `_VILLAGE`, `_DISTRICT`, `_REGENCY`, `_PROVINCE`, `_POSTAL_CODE` | Bawaan alamat KK untuk impor warga dan form tambah KK. Semua kecuali kode pos wajib diisi; tanpa itu impor ditolak. |
-| `NUSAWARGA_RT_LABEL` | Label wilayah RT di header, teks halaman, notifikasi, dan pesan WhatsApp (contoh `RT 66 Sangatta Utara`; bila kosong hanya tampil `RT`). |
+| `NUSAWARGA_RT_LABEL` | Label wilayah RT di header, teks halaman, notifikasi, dan pesan WhatsApp (contoh `RT 01 Desa Contoh`; bila kosong hanya tampil `RT`). |
 | `APP_TIMEZONE` | Zona waktu tampilan (bawaan `Asia/Makassar` / WITA). |
 | `WHATSAPP_DRIVER` | Driver pengiriman WhatsApp (`log` untuk lokal). |
 | `TRUSTED_PROXIES`, `TRUST_CLOUDFLARE_HEADERS`, `APP_FORCE_HTTPS` | Pengaturan reverse proxy dan skema HTTPS di production. |

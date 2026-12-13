@@ -94,7 +94,7 @@ Panduan operasional lengkap (termasuk setup awal, rollback, dan checklist) ada d
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_ENDPOINT`, `R2_REGION`, `R2_BACKUP_PREFIX` | Disk backup Cloudflare R2 khusus aplikasi (`https://<account_id>.r2.cloudflarestorage.com`, region `auto`, bucket terpisah dari backup infra VPS) |
 | `BACKUP_NOTIFICATION_CHANNELS`, `BACKUP_NOTIFICATION_MAIL_TO` | Opsional; kosong/log-only secara bawaan, dapat diarahkan ke `mail` (mis. SMTP Resend) |
 
-- `.env` hanya ada di VPS (izin `600`, direktori `700`). `.env.example` di repo berisi placeholder palsu untuk semua rahasia dan kredensial; nilai non-rahasia per instalasi (`NUSAWARGA_RT_LABEL`, `NUSAWARGA_DEFAULT_*`) berisi contoh RT 66 Sangatta Utara yang diganti bila dipasang untuk RT lain.
+- `.env` hanya ada di VPS (izin `600`, direktori `700`). `.env.example` di repo berisi placeholder palsu untuk semua rahasia dan kredensial; nilai wilayah per instalasi (`NUSAWARGA_RT_LABEL`, `NUSAWARGA_DEFAULT_*`) berisi contoh netral (`RT 01 Desa Contoh`, `Desa Contoh`, dan seterusnya) yang wajib diganti dengan wilayah RT sebenarnya di `.env` server.
 - Kunci dibuat dengan `php artisan nusawarga:crypto:generate-keys`.
 - **Kunci `APP_KEY`, `DATA_ENCRYPTION_KEY`, `BLIND_INDEX_KEY`, dan `BACKUP_ARCHIVE_PASSWORD` disimpan juga di pengelola kata sandi tim (mis. Bitwarden) yang dipegang PM dan Hikmal**, terpisah dari lokasi backup. Kehilangan kunci berarti kehilangan data.
 - Staging memakai kunci yang berbeda dari production.
