@@ -36,7 +36,7 @@ class HomeController extends Controller
 
         $announcementsData = $paginator->getCollection()
             ->map(static function (Announcement $announcement): array {
-                $plain = trim(preg_replace('/\s+/', ' ', strip_tags($announcement->body_html)) ?? '');
+                $plain = self::plainExcerptSource($announcement->body_html);
 
                 return [
                     'public_id' => $announcement->public_id,
@@ -103,5 +103,17 @@ class HomeController extends Controller
                 'upcoming_events_count' => $upcomingEventsCount,
             ],
         ]);
+    }
+
+    /**
+     * Teks polos dari isi HTML: tag blok dan <br> diberi spasi agar kata dari paragraf
+     * atau butir daftar yang berdampingan tidak menyatu, lalu entitas HTML didekode.
+     */
+    private static function plainExcerptSource(string $html): string
+    {
+        $spaced = preg_replace('#<(br|/p|/li|/h[1-6]|/div|/blockquote|/tr|/td|/th)\b[^>]*>#i', '$0 ', $html) ?? $html;
+        $text = html_entity_decode(strip_tags($spaced), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim(preg_replace('/\s+/u', ' ', $text) ?? '');
     }
 }

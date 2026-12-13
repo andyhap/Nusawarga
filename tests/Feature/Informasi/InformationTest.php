@@ -453,3 +453,21 @@ test('statistik penduduk menghitung agregat aktif dan menyembunyikan sel kurang 
 
     Date::setTestNow();
 });
+
+test('ringkasan pengumuman di beranda memisahkan paragraf dan butir daftar serta mendekode entitas HTML', function () {
+    $warga = userWithRole('warga');
+
+    Announcement::query()->create([
+        'title' => 'Kerja Bakti',
+        'body_html' => '<p>Kumpul pukul 07.00 WITA.</p><ul><li>Bawa cangkul</li><li>Sapu &amp; karung</li></ul><p>Baris satu<br>baris dua</p>',
+        'is_pinned' => false,
+        'published_at' => Date::now()->subMinute(),
+    ]);
+
+    $this->actingAs($warga)
+        ->get(route('home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Beranda')
+            ->where('announcements.data.0.excerpt', 'Kumpul pukul 07.00 WITA. Bawa cangkul Sapu & karung Baris satu baris dua'));
+});
