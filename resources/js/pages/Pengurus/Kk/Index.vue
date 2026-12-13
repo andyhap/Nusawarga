@@ -43,6 +43,9 @@ import type {
     ResidencyStatus,
 } from '@/types/pages/Warga';
 import type { DataTableColumn } from '@/types/shared';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 const props = defineProps<PengurusKkIndexProps>();
 
@@ -309,7 +312,7 @@ function formatUsername(row: HouseholdListRow): string {
                     {{
                         props.compact_mode
                             ? 'Daftar ringkas kepala keluarga dan alamat untuk keperluan iuran.'
-                            : 'Kelola Kartu Keluarga dan anggota warga RT 66.'
+                            : `Kelola Kartu Keluarga dan anggota warga ${rtLabel}.`
                     }}
                 </p>
             </div>

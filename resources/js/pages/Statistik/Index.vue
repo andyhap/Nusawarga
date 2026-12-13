@@ -1,18 +1,14 @@
 <script setup lang="ts">
-import { Head, usePage } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { ShieldCheck, Users } from '@lucide/vue';
-import { computed } from 'vue';
 import { DateLabel } from '@/components/shared';
 import StatBarChart from '@/components/shared/StatBarChart.vue';
 import type { StatistikIndexProps } from '@/types/pages/Informasi';
+import { useRtLabel } from '@/lib/rtLabel';
 
 const props = defineProps<StatistikIndexProps>();
 
-const page = usePage();
-
-const rtLabel = computed(
-    () => page.props.app?.rt_label ?? 'RT 66 Sangatta Utara',
-);
+const rtLabel = useRtLabel();
 </script>
 
 <template>

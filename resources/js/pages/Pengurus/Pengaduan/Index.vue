@@ -61,6 +61,9 @@ import type {
     PengurusPengaduanIndexProps,
 } from '@/types/pages/Pengaduan';
 import type { DataTableColumn } from '@/types/shared';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 type StatusFilter = 'semua' | ComplaintStatus;
 type CategoryFilter = 'semua' | ComplaintCategory;
@@ -168,7 +171,7 @@ const emptyTitle = computed(() =>
 const emptyDescription = computed(() =>
     hasActiveFilters.value
         ? 'Ubah atau atur ulang filter status, kategori, dan visibilitas untuk melihat pengaduan lainnya.'
-        : 'Pengaduan yang dikirim oleh warga RT 66 akan tampil di antrian ini untuk ditindaklanjuti.',
+        : `Pengaduan yang dikirim oleh warga ${rtLabel.value} akan tampil di antrian ini untuk ditindaklanjuti.`,
 );
 
 function categoryLabel(category: ComplaintCategory): string {
@@ -362,7 +365,7 @@ const visibilityDialogDescription = computed(() => {
         return `Pengaduan "${visibilityTarget.value.title}" tidak lagi tampil pada tab Pengaduan Publik dan hanya dapat diakses oleh pelapor serta pengurus RT.`;
     }
 
-    return `Pengaduan "${visibilityTarget.value.title}" akan dapat dilihat seluruh warga RT 66 pada tab Pengaduan Publik tanpa identitas pelapor (nama, username, dan alamat KK pelapor tetap disembunyikan).`;
+    return `Pengaduan "${visibilityTarget.value.title}" akan dapat dilihat seluruh warga ${rtLabel.value} pada tab Pengaduan Publik tanpa identitas pelapor (nama, username, dan alamat KK pelapor tetap disembunyikan).`;
 });
 
 const visibilityConfirmLabel = computed(() => {
@@ -720,8 +723,8 @@ onBeforeUnmount(() => {
                 Pengaduan Masuk
             </h1>
             <p class="text-sm text-slate-600">
-                Tindak lanjuti pengaduan warga RT 66, catat tanggapan resmi, dan
-                kelola visibilitas pengaduan publik.
+                Tindak lanjuti pengaduan warga {{ rtLabel }}, catat tanggapan
+                resmi, dan kelola visibilitas pengaduan publik.
             </p>
         </header>
 

@@ -206,7 +206,7 @@ Beberapa variabel penting di `.env`:
 | `DATA_ENCRYPTION_KEY_PREVIOUS` | Kunci lama sementara saat menjalankan rotasi kunci (`nusawarga:crypto:rotate`). |
 | `BLIND_INDEX_KEY` | Kunci HMAC-SHA256 untuk indeks pencarian eksak NIK dan No. KK. |
 | `DB_USERNAME` / `DB_MIGRATE_USERNAME` | Pemisahan akun runtime (tanpa DDL) dan akun migrasi/test. |
-| `NUSAWARGA_RT_LABEL` | Label RT pada header dan judul aplikasi (bawaan `RT 66 Sangatta Utara`). |
+| `NUSAWARGA_RT_LABEL` | Label wilayah RT di header, teks halaman, notifikasi, dan pesan WhatsApp (contoh `RT 66 Sangatta Utara`; bila kosong hanya tampil `RT`). |
 | `APP_TIMEZONE` | Zona waktu tampilan (bawaan `Asia/Makassar` / WITA). |
 | `WHATSAPP_DRIVER` | Driver pengiriman WhatsApp (`log` untuk lokal). |
 | `TRUSTED_PROXIES`, `TRUST_CLOUDFLARE_HEADERS`, `APP_FORCE_HTTPS` | Pengaturan reverse proxy dan skema HTTPS di production. |
@@ -216,7 +216,7 @@ Untuk menggunakan Nusawarga di RT lain:
 1. Atur `NUSAWARGA_RT_LABEL` (misalnya `RT 05 Kelurahan Merdeka`) dan `APP_TIMEZONE` (misalnya `Asia/Jakarta` untuk WIB atau `Asia/Jayapura` untuk WIT) di `.env`.
 2. Setelah login sebagai Ketua RT atau Sekretaris, buka menu **Pengaturan Surat** di `/pengurus/jenis-surat` untuk memperbarui nama RT/RW, kelurahan, kecamatan, kabupaten, alamat kop surat, format nomor surat, dan instruksi pengambilan surat.
 3. Sesuaikan 5 jenis surat awal serta templatnya sesuai format resmi RT setempat.
-4. Catatan: sebagian teks pengantar di beberapa halaman Vue pada `resources/js/pages/` saat ini masih memuat teks bawaan "RT 66" sebagai acuan awal. Anda dapat menggantinya dengan pencarian teks di direktori tersebut bila ingin mengubah seluruh label antar-halaman.
+4. Catatan: label di header, teks halaman, notifikasi, dan pesan WhatsApp sepenuhnya mengikuti `NUSAWARGA_RT_LABEL`. Nilai awal data (Pengaturan Surat, templat 5 jenis surat bawaan, serta desa/kecamatan bawaan saat impor dan tambah KK) masih berisi contoh RT 66 Sangatta Utara; ubah lewat langkah 2–3, sedangkan desa/kecamatan bawaan impor ada di `app/Domain/Warga/Services/ResidentImportSchema.php`.
 
 ## Pengujian dan Kualitas Kode
 

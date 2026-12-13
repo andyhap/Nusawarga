@@ -369,3 +369,13 @@ test('DocumentTypeSeeder mengisi 5 jenis surat awal dan app_settings secara idem
         expect(AppSetting::query()->find($key))->not->toBeNull();
     }
 });
+
+test('templat awal jenis surat baru memakai label RT dari konfigurasi', function () {
+    config()->set('nusawarga.rt_label', 'RT 05 Contoh <Dummy>');
+
+    $type = createSampleDocumentType(code: 'UJI', name: 'Surat Uji Label');
+
+    expect($type->fresh()->currentTemplate?->body_html)
+        ->toContain('Ketua RT 05 Contoh &lt;Dummy&gt;, menerangkan')
+        ->not->toContain('RT 66');
+});

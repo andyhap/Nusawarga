@@ -87,6 +87,7 @@ test('WA hanya dipicu untuk Perlu Perbaikan, Ditolak, dan Siap Diambil serta tid
     Queue::assertNothingPushed();
 
     // Perlu Perbaikan: memicu WA (catatan dengan 16 digit tersanitasi)
+    config()->set('nusawarga.rt_label', 'RT 05 Contoh Dummy');
     $rawNik = $resident->nik;
     $rawKk = $household->kk_number;
     app(RequestDocumentRevision::class)->handle($sekretaris, $request, "Lengkapi alamat untuk NIK {$rawNik}");
@@ -96,6 +97,7 @@ test('WA hanya dipicu untuk Perlu Perbaikan, Ditolak, dan Siap Diambil serta tid
     expect($revisionMsg->template_key)->toBe('dokumen.perlu_perbaikan')
         ->and($revisionMsg->status)->toBe(WhatsAppMessageStatus::Queued)
         ->and($revisionMsg->to_number)->toBe('628125550001')
+        ->and($revisionMsg->body)->toStartWith('[Nusawarga RT 05 Contoh Dummy] Pengajuan ')
         ->and($revisionMsg->body)->toContain('Surat Keterangan Domisili')
         ->and($revisionMsg->body)->toContain('Budi Santoso Dummy')
         ->and($revisionMsg->body)->toContain('PERLU PERBAIKAN')

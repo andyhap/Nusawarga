@@ -51,6 +51,9 @@ import type {
     PengurusEmergencyContactRow,
     PengurusInformasiKontakDaruratProps,
 } from '@/types/pages/Informasi';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 const props = defineProps<PengurusInformasiKontakDaruratProps>();
 
@@ -284,7 +287,7 @@ function confirmDelete(): void {
                 </h1>
                 <p class="text-sm text-slate-600">
                     Kelola nomor penting dan layanan darurat yang tampil bagi
-                    warga RT 66.
+                    warga {{ rtLabel }}.
                 </p>
             </div>
 
@@ -563,7 +566,7 @@ function confirmDelete(): void {
                         <DialogDescription class="text-slate-600">
                             {{
                                 isEditing
-                                    ? 'Perbarui informasi kontak darurat RT 66.'
+                                    ? `Perbarui informasi kontak darurat ${rtLabel}.`
                                     : 'Kontak baru akan langsung terlihat di halaman Kontak Darurat warga.'
                             }}
                         </DialogDescription>

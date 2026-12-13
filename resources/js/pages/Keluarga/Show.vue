@@ -59,6 +59,9 @@ import type {
     ResidentAllowlistField,
     ResidentItem,
 } from '@/types/pages/Warga';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 defineOptions({
     layout: {
@@ -441,7 +444,7 @@ function getFieldHint(field: ChangeAllowlistField): string | undefined {
             </h1>
             <p class="text-sm leading-relaxed text-slate-600">
                 Data Kartu Keluarga, anggota keluarga, dan riwayat pengajuan
-                perubahan data Anda di RT 66.
+                perubahan data Anda di {{ rtLabel }}.
             </p>
         </header>
 

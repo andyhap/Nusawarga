@@ -52,6 +52,9 @@ import type {
     PengurusKasIndexProps,
 } from '@/types/pages/Keuangan';
 import type { DataTableColumn } from '@/types/shared';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 const ALL_SENTINEL = 'semua';
 const UMUM_SENTINEL = 'umum';
@@ -496,7 +499,7 @@ function submitEntry(): void {
                     Buku Kas
                 </h1>
                 <p class="text-sm text-slate-600">
-                    Catatan mutasi kas RT 66 yang bersifat permanen
+                    Catatan mutasi kas {{ rtLabel }} yang bersifat permanen
                     (append-only) beserta saldo per pos dan bukti nota.
                 </p>
             </div>
@@ -1021,7 +1024,7 @@ function submitEntry(): void {
                             {{
                                 isReversalMode
                                     ? 'Entri pembalik akan membalik nominal dan arah transaksi asal secara permanen tanpa menghapus catatan lama.'
-                                    : 'Catat pemasukan atau pengeluaran manual ke buku kas RT 66.'
+                                    : `Catat pemasukan atau pengeluaran manual ke buku kas ${rtLabel}.`
                             }}
                         </DialogDescription>
                     </DialogHeader>

@@ -23,6 +23,14 @@ test('halaman login dirender sesuai kontrak Auth/Login dan shared props', functi
             ->where('flash.secret', null));
 });
 
+test('label RT di shared props diambil dari konfigurasi NUSAWARGA_RT_LABEL', function () {
+    config()->set('nusawarga.rt_label', 'RT 05 Contoh Dummy');
+
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('app.rt_label', 'RT 05 Contoh Dummy'));
+});
+
 test('pengguna dapat login dengan username secara case-insensitive dan tercatat di audit', function () {
     $user = User::factory()->warga()->create([
         'username' => 'budi.santoso',

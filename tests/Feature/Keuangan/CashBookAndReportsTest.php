@@ -307,9 +307,12 @@ test('alur laporan bulanan berurutan, kunci bulan di DB, tolak membuka kunci, da
     Queue::assertPushedOn('notifications', SendCashReportPublishedNotifications::class, static fn ($job): bool => $job->cashReportId === $octReport->id);
 
     // Jalankan job secara langsung -> hanya akun aktif menerima CashReportPublished
+    config()->set('nusawarga.rt_label', 'RT 05 Contoh Dummy');
     (new SendCashReportPublishedNotifications($octReport->id))->handle();
     expect($wargaAktif->notifications()->where('type', CashReportPublished::class)->count())->toBe(1)
-        ->and($wargaNonaktif->notifications()->count())->toBe(0);
+        ->and($wargaNonaktif->notifications()->count())->toBe(0)
+        ->and($wargaAktif->notifications()->where('type', CashReportPublished::class)->first()->data['body'])
+        ->toContain('Laporan kas RT 05 Contoh Dummy periode');
 
     // Sekarang Bendahara boleh mengajukan 2026-11 (urutan terpenuhi)
     $this->actingAs($bendahara);

@@ -33,6 +33,9 @@ import type {
     ResidentInventoryLoanItem,
 } from '@/types/pages/Inventaris';
 import type { DataTableColumn } from '@/types/shared';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 const props = defineProps<InventarisIndexProps>();
 
@@ -119,7 +122,7 @@ const catalogEmptyTitle = computed(() =>
 const catalogEmptyDescription = computed(() =>
     hasCatalogSearch.value
         ? 'Tidak ada barang yang cocok dengan kata kunci pencarian Anda.'
-        : 'Barang inventaris RT 66 yang aktif dan dapat dipinjam akan tampil di sini.',
+        : `Barang inventaris ${rtLabel.value} yang aktif dan dapat dipinjam akan tampil di sini.`,
 );
 
 const hasCatalogPagination = computed(
@@ -300,8 +303,8 @@ function confirmCancelLoan(): void {
                 Inventaris RT
             </h1>
             <p class="text-sm text-slate-600">
-                Cek ketersediaan barang inventaris RT 66 per tanggal dan pantau
-                pengajuan peminjaman Anda.
+                Cek ketersediaan barang inventaris {{ rtLabel }} per tanggal dan
+                pantau pengajuan peminjaman Anda.
             </p>
         </header>
 

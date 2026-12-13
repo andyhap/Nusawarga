@@ -47,7 +47,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'app' => [
                 'name' => (string) config('app.name', 'Nusawarga'),
-                'rt_label' => (string) config('nusawarga.rt_label', 'RT 66 Sangatta Utara'),
+                'rt_label' => (string) config('nusawarga.rt_label'),
             ],
             'auth' => [
                 'user' => $user !== null ? [

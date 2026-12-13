@@ -58,6 +58,9 @@ import type {
     PengurusInformasiPengumumanProps,
 } from '@/types/pages/Informasi';
 import type { DataTableColumn, ExistingUploadFile } from '@/types/shared';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 const props = defineProps<PengurusInformasiPengumumanProps>();
 
@@ -476,7 +479,7 @@ function confirmDelete(): void {
                 </h1>
                 <p class="text-sm text-slate-600">
                     Buat, jadwalkan, sematkan, dan perbarui pengumuman resmi
-                    untuk warga RT 66.
+                    untuk warga {{ rtLabel }}.
                 </p>
             </div>
 

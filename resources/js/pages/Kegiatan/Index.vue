@@ -15,6 +15,9 @@ import type {
     KegiatanIndexProps,
     UpcomingEventItem,
 } from '@/types/pages/Informasi';
+import { useRtLabel } from '@/lib/rtLabel';
+
+const rtLabel = useRtLabel();
 
 type ScopeValue = 'mendatang' | 'selesai' | 'semua';
 
@@ -334,7 +337,8 @@ function goToPage(url: string | null): void {
                     Kegiatan Warga
                 </h1>
                 <p class="text-sm text-slate-600">
-                    Jadwal kegiatan RT 66 serta konfirmasi kehadiran warga.
+                    Jadwal kegiatan {{ rtLabel }} serta konfirmasi kehadiran
+                    warga.
                 </p>
             </div>
 
