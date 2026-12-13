@@ -6,6 +6,12 @@ Format entri: tanggal, keputusan, alasan singkat, dokumen yang terdampak.
 
 ---
 
+## 2026-12-13 — Kirim ulang WA ke KK tanpa nomor ditolak
+
+- Bila KK tidak punya nomor WhatsApp (dan pesan asal juga tanpa nomor), kirim ulang ditolak dengan pesan validasi "Isi nomor WhatsApp KK terlebih dahulu." dan tidak membuat baris pesan baru maupun audit. Nomor yang ada tetapi tidak valid tetap dicatat sebagai baris `failed`.
+- Alasan: hasil uji e2e FE-60; setiap klik sebelumnya menambah baris `failed` yang sama tanpa informasi baru.
+- Terdampak: `system-design/pages.md` (Pengurus/WhatsApp/Index, aksi kirim ulang), `ResendWhatsAppMessage`, `Pengurus/WhatsApp/Index.vue`, `Pengurus/Dokumen/Show.vue`.
+
 ## 2026-12-13 — Label total tunggakan iuran: "tagihan"
 
 - **Label "tagihan":** angka `total_arrears_months` menjumlahkan bulan × jenis iuran, jadi UI menampilkannya sebagai "N tagihan belum lunas" (Iuran Saya, Tunggakan, Detail KK). Hitungan per jenis iuran tetap "N bulan". Kontrak data tidak berubah.

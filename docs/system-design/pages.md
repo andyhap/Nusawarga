@@ -1038,7 +1038,7 @@ Aksi:
 
 | Aksi | Route | Body | Hasil |
 |---|---|---|---|
-| Kirim ulang | `POST /pengurus/whatsapp/{whatsappMessage}/kirim-ulang` | — | S/K, hanya untuk status `failed` (selain `failed` → 403). Membuat baris baru dengan `resent_from_id`, menjadwalkan job di queue `notifications` (atau gagal langsung jika nomor WA kosong/tidak valid), mencatat audit `whatsapp.resent`, redirect kembali + `flash.success` / `flash.error` |
+| Kirim ulang | `POST /pengurus/whatsapp/{whatsappMessage}/kirim-ulang` | — | S/K, hanya untuk status `failed` (selain `failed` → 403). Membuat baris baru dengan `resent_from_id`, menjadwalkan job di queue `notifications` (atau gagal langsung jika nomor WA tidak valid). Bila KK tidak punya nomor WA, ditolak validasi `whatsapp_number` "Isi nomor WhatsApp KK terlebih dahulu." tanpa baris baru, mencatat audit `whatsapp.resent`, redirect kembali + `flash.success` / `flash.error` |
 
 ### 4.2o `Pengurus/Bansos/Program` — `GET /pengurus/bansos/program` (FE-BNS-01, BE-40)
 

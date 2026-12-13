@@ -309,9 +309,10 @@ function handleConfirmSubmit({ reason }: { reason: string }): void {
                 onSuccess: () => {
                     confirmKind.value = null;
                 },
-                onError: () => {
+                onError: (errors) => {
                     confirmKind.value = null;
                     actionError.value =
+                        Object.values(errors)[0] ??
                         'Gagal menjadwalkan kirim ulang pesan WhatsApp.';
                 },
             },

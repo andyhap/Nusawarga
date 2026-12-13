@@ -2,6 +2,7 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { RotateCcw, Send } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import { toast } from 'vue-sonner';
 import {
     ConfirmDialog,
     DataTable,
@@ -160,8 +161,12 @@ function confirmResend(): void {
             onSuccess: () => {
                 resendTarget.value = null;
             },
-            onError: () => {
+            onError: (errors) => {
                 resendTarget.value = null;
+                toast.error(
+                    Object.values(errors)[0] ??
+                        'Gagal menjadwalkan kirim ulang pesan WhatsApp.',
+                );
             },
         },
     );

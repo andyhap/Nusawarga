@@ -5,6 +5,7 @@ namespace App\Domain\Notifikasi\Actions;
 use App\Domain\Notifikasi\Enums\WhatsAppMessageStatus;
 use App\Domain\Notifikasi\Models\WhatsAppMessage;
 use App\Domain\Shared\Audit\AuditLogger;
+use App\Domain\Warga\Services\WhatsAppNumberNormalizer;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -26,9 +27,17 @@ final class ResendWhatsAppMessage
 
         $original->loadMissing(['household', 'related']);
 
-        return DB::transaction(function () use ($actor, $original): WhatsAppMessage {
-            $targetNumber = $original->household->whatsapp_number ?: $original->to_number;
+        $targetNumber = $original->household->whatsapp_number ?: $original->to_number;
 
+        // Tanpa nomor, kirim ulang hanya akan menambah baris failed yang sama.
+        $normalized = WhatsAppNumberNormalizer::normalize($targetNumber);
+        if ($normalized === null || $normalized === '') {
+            throw ValidationException::withMessages([
+                'whatsapp_number' => 'Isi nomor WhatsApp KK terlebih dahulu.',
+            ]);
+        }
+
+        return DB::transaction(function () use ($actor, $original, $targetNumber): WhatsAppMessage {
             $resent = $this->queueWhatsAppMessage->handle(
                 household: $original->household,
                 templateKey: $original->template_key,
