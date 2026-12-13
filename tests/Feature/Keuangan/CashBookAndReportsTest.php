@@ -156,11 +156,21 @@ test('bendahara mencatat entri kas manual dengan nota terenkripsi, saldo otomati
     /** @var CashEntry $outEntry */
     $outEntry = CashEntry::query()->where('direction', CashDirection::Keluar->value)->firstOrFail();
 
+    // Role aplikasi tidak punya hak UPDATE pada cash_entries, jadi pembalik tidak boleh memakai SELECT ... FOR UPDATE
+    $lockingQueries = [];
+    DB::listen(function ($query) use (&$lockingQueries): void {
+        if (preg_match('/"cash_entries".*for (update|share|no key update|key share)/is', $query->sql) === 1) {
+            $lockingQueries[] = $query->sql;
+        }
+    });
+
     $this->post(route('pengurus.kas.store'), [
         'entry_date' => '2026-12-12',
         'reverses_entry_public_id' => $outEntry->public_id,
         'description' => 'Koreksi batal beli gerobak',
     ])->assertSessionHas('success');
+
+    expect($lockingQueries)->toBe([]);
 
     // Pembalik ganda ditolak
     $this->post(route('pengurus.kas.store'), [
