@@ -338,6 +338,7 @@ test('alur status pengaduan, tanggapan wajib, foto penyelesaian, dan notifikasi 
     expect($complaint->status)->toBe(ComplaintStatus::Diproses);
 
     // Ketua menyelesaikan pengaduan dengan foto penyelesaian (diproses -> selesai)
+    $this->travel(1)->minutes();
     $this->actingAs($ketua)
         ->post(route('pengurus.pengaduan.status', ['complaint' => $complaint->public_id]), [
             'status' => ComplaintStatus::Selesai->value,
@@ -358,7 +359,7 @@ test('alur status pengaduan, tanggapan wajib, foto penyelesaian, dan notifikasi 
         ->assertSessionHasErrors('status');
 
     // Pelapor menerima 2 notifikasi in-app ComplaintUpdated dan 0 pesan WhatsApp
-    $notifications = $pelapor['user']->notifications()->orderBy('created_at')->get();
+    $notifications = $pelapor['user']->notifications()->reorder('created_at')->get();
     expect($notifications)->toHaveCount(2);
     expect($notifications[0]->type)->toBe(ComplaintUpdated::class);
     expect($notifications[0]->data['kind'])->toBe('complaint_updated');
