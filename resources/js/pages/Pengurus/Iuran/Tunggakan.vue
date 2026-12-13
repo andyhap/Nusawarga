@@ -483,11 +483,15 @@ function submitBillingStart(): void {
                 <div class="space-y-1">
                     <div class="flex flex-wrap items-center gap-1.5">
                         <Link
+                            v-if="row.can.view_household"
                             :href="kkShow(row.household_public_id).url"
                             class="inline-flex min-h-11 items-center font-semibold text-[#047857] underline-offset-4 hover:underline"
                         >
                             {{ row.head_name }}
                         </Link>
+                        <span v-else class="font-semibold text-slate-900">
+                            {{ row.head_name }}
+                        </span>
                         <span
                             v-if="row.has_self_recorded_payment"
                             class="inline-flex items-center rounded-full border border-amber-200 bg-amber-100 px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-amber-800"
@@ -599,11 +603,18 @@ function submitBillingStart(): void {
                         <div class="min-w-0 space-y-1">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <Link
+                                    v-if="row.can.view_household"
                                     :href="kkShow(row.household_public_id).url"
                                     class="inline-flex min-h-11 items-center text-sm font-semibold text-[#047857] underline-offset-4 hover:underline"
                                 >
                                     {{ row.head_name }}
                                 </Link>
+                                <span
+                                    v-else
+                                    class="text-sm font-semibold break-words text-slate-900"
+                                >
+                                    {{ row.head_name }}
+                                </span>
                                 <span
                                     v-if="row.has_self_recorded_payment"
                                     class="inline-flex items-center rounded-full border border-amber-200 bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800"
