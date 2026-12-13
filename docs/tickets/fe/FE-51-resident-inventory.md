@@ -2,13 +2,13 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `todo` |
+| Status | `review` |
 | Iterasi | Iterasi 2 — Minggu 10–12 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-51](../be/BE-51-inventory.md) |
 | Mencakup | FE-INV-01, FR-INV-01, FR-INV-02, FR-INV-03, FR-INV-04 |
 | Kontrak halaman | `Inventaris/Index`, `Inventaris/Show` (`docs/system-design/pages.md`) |
-| Dikerjakan oleh | — |
-| Mulai / selesai | — / — |
+| Dikerjakan oleh | Agent FE (`antislop`) |
+| Mulai / selesai | 2026-12-13 / 2026-12-13 |
 
 ## Tujuan
 
@@ -35,8 +35,8 @@ Memungkinkan warga memeriksa barang inventaris RT beserta ketersediaannya per ta
 
 ## Kriteria selesai
 
-- [ ] Ketersediaan unit ditampilkan dari data server tanpa mengandalkan validasi stok semata di klien; error bentrok jadwal tampil ramah.
-- [ ] Tombol Batalkan hanya muncul saat `loan.can.cancel === true` dan melewati `ConfirmDialog`.
+- [x] Ketersediaan unit ditampilkan dari data server tanpa mengandalkan validasi stok semata di klien; error bentrok jadwal tampil ramah.
+- [x] Tombol Batalkan hanya muncul saat `loan.can.cancel === true` dan melewati `ConfirmDialog`.
 - [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
@@ -47,7 +47,17 @@ Memungkinkan warga memeriksa barang inventaris RT beserta ketersediaannya per ta
 ## Log kerja
 
 <!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
+- 2026-12-13: Implementasi penuh `Inventaris/Index.vue` (tab Katalog Barang dengan filter `q` dan rentang tanggal `start_date`/`end_date`, kartu katalog responsif + paginasi, tab Peminjaman Saya dengan `DataTable` + `ConfirmDialog` pembatalan berbasis `loan.can.cancel`) dan `Inventaris/Show.vue` (ringkasan unit dari server, cek ketersediaan tanggal, daftar jadwal terpakai tanpa identitas peminjam, serta form `POST /peminjaman` tanpa penguncian stok di klien dan penanganan error server via `focusFirstError`).
 
 ## Hasil
 
 <!-- file penting, perintah cek + hasil, asumsi, sisa pekerjaan -->
+- File diubah: `resources/js/pages/Inventaris/Index.vue`, `resources/js/pages/Inventaris/Show.vue`.
+- Verifikasi dijalankan:
+  - `bun run check` (`vp check`, 108 berkas): lulus (0 warning, 0 lint error).
+  - `bun run types:check` (`vue-tsc --noEmit`): lulus (exit code 0).
+  - `bun run build` (`vp build`): lulus (6,04 detik).
+  - `vendor/bin/pint --test` & `vendor/bin/phpstan analyse`: lulus (0 error).
+  - `php artisan test`: lulus penuh (**243/243 tests**, 4087 assertions, termasuk `BE-51` Inventaris).
+  - Audit statis antislop: bersih.
+- Sisa pekerjaan: uji visual/interaksi di viewport 360 px dan 1280 px saat `review` / `FE-60`.
