@@ -24,7 +24,7 @@ it('attaches security headers to responses without HSTS outside production', fun
         ->and($csp)->toContain("script-src 'self'");
 });
 
-it('allows the Vite dev server for fonts in the local hot-reload CSP', function (): void {
+it('allows the Vite dev server (127.0.0.1 and localhost) in the local hot-reload CSP', function (): void {
     $hotFile = tempnam(sys_get_temp_dir(), 'vite-hot');
     file_put_contents($hotFile, 'http://127.0.0.1:5173');
     Vite::useHotFile($hotFile);
@@ -34,7 +34,9 @@ it('allows the Vite dev server for fonts in the local hot-reload CSP', function 
         $csp = $this->get('/login')->headers->get('Content-Security-Policy');
 
         expect($csp)->toContain("font-src 'self' http://127.0.0.1:5173")
-            ->and($csp)->toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval' http://127.0.0.1:5173");
+            ->and($csp)->toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval' http://127.0.0.1:5173 http://localhost:5173")
+            ->and($csp)->toContain("style-src 'self' 'unsafe-inline' http://127.0.0.1:5173 http://localhost:5173")
+            ->and($csp)->toContain('connect-src \'self\' http://127.0.0.1:5173 http://localhost:5173 ws://127.0.0.1:5173 ws://localhost:5173');
     } finally {
         app()->detectEnvironment(fn (): string => 'testing');
         unlink($hotFile);
