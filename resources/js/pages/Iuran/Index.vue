@@ -193,7 +193,7 @@ function handleYearChange(value: unknown): void {
                                 </template>
                                 <template v-else>
                                     {{ props.summary.total_arrears_months }}
-                                    bulan belum lunas
+                                    tagihan belum lunas
                                 </template>
                             </h2>
                             <p

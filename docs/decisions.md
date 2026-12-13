@@ -12,6 +12,12 @@ Format entri: tanggal, keputusan, alasan singkat, dokumen yang terdampak.
 - Alasan: hasil uji e2e FE-60; setiap klik sebelumnya menambah baris `failed` yang sama tanpa informasi baru.
 - Terdampak: `system-design/pages.md` (Pengurus/WhatsApp/Index, aksi kirim ulang), `ResendWhatsAppMessage`, `Pengurus/WhatsApp/Index.vue`, `Pengurus/Dokumen/Show.vue`.
 
+## 2026-12-13 — Label total tunggakan iuran: "tagihan"
+
+- **Label "tagihan":** angka `total_arrears_months` menjumlahkan bulan × jenis iuran, jadi UI menampilkannya sebagai "N tagihan belum lunas" (Iuran Saya, Tunggakan, Detail KK). Hitungan per jenis iuran tetap "N bulan". Kontrak data tidak berubah.
+- Alasan: hasil uji e2e FE-60; angka "bulan" menyesatkan bila KK punya lebih dari satu jenis iuran.
+- Terdampak: `system-design/pages.md` (Iuran Saya, Tunggakan, Detail KK), `Iuran/Index.vue`, `Pengurus/Iuran/Tunggakan.vue`, `Pengurus/Kk/Show.vue`.
+
 ## 2026-12-12 — Deployment universal (Docker Compose + Podman Quadlet), VPS awal, dan backup R2 terpisah
 
 - **Dua konfigurasi deploy sejajar (universal):** repo menyediakan konfigurasi deploy **Docker Compose** (`compose.prod.yaml` + template Nginx host/Let's Encrypt) dan **Podman rootless + Quadlet** (`deploy/podman/` + template router Traefik) yang memakai satu `Dockerfile` dan satu image GHCR (`ghcr.io/<owner>/nusawarga-app` & `ghcr.io/<owner>/nusawarga-web`), agar bisa dijalankan baik di VPS Podman pribadi maupun VPS Docker standar.
