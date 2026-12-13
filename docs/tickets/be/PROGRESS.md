@@ -2,7 +2,7 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-12 — Fase repositori BE-60 (deploy universal Docker + Podman Quadlet, GHCR, proxy) dan BE-61 (backup R2 terenkripsi AES-256) selesai dan menunggu review; eksekusi langsung ke VPS menyusul.
+Terakhir diperbarui: 2026-12-14 — Uji end-to-end data dummy di DB dev: temuan P-04…P-07 dicatat dengan PR perbaikan masing-masing.
 
 ## Ringkasan
 
@@ -76,6 +76,10 @@ Temuan setelah sebuah tiket `done`: bug, celah test, utang teknis, atau hasil re
 | P-01 | BE-02 | Stack Docker belum pernah dijalankan: `compose up` + migrate, `GET /up` 200, `app` non-root, skrip init DB, dan tag image belum terverifikasi. Langkah ada di Hasil BE-02 | sedang | `done` (2026-12-12, Docker rootless di workstation: semua langkah Hasil BE-02 lulus tanpa perubahan kode; lihat Log kerja BE-02) | PR #29 |
 | P-02 | BE-02 | `compose.yaml` tidak lolos `bun run check` (format YAML) | sedang | `done` | diperbaiki di branch BE-03 |
 | P-03 | BE-50 | Test `ComplaintTest.php:361` mengurutkan notifikasi dengan `orderBy('created_at')` tanpa pemecah seri; dua notifikasi pada detik yang sama kadang tertukar (`diproses` vs `selesai`), sehingga suite gagal sesekali. Ditemukan saat FE-60 (gagal 1 dari 3 run `--filter=ComplaintTest`). Kode aplikasi tidak terdampak | rendah | `done` (2026-12-13: relasi `notifications()` bawaan Laravel sudah `latest()`, jadi query test menjadi `created_at desc, created_at asc`; diganti `reorder('created_at')` dan waktu dimajukan 1 menit sebelum transisi kedua; 9/9 run `--filter=ComplaintTest` lulus) | branch `p-03-complaint-test-order` |
+| P-04 | BE-33 | Entri pembalik kas (`reverses_entry_public_id`) gagal HTTP 500 di DB dev/VPS: `RecordCashEntry` memakai `SELECT … FOR UPDATE` pada `cash_entries`, padahal role `nusawarga_app` tidak punya hak `UPDATE` (append-only). Test tidak menangkap karena berjalan sebagai role migrate. Ditemukan saat uji E2E data dummy 2026-12-14 | tinggi | `review` (kunci dihapus, indeks unik `reverses_entry_id` menahan pembalik ganda; test memastikan tanpa query penguncian) | PR #39 |
+| P-05 | BE-32 | `Iuran/Index` mengirim `belum` untuk bulan sebelum tarif pertama berlaku, padahal `ArrearsCalculator` tidak menagihnya | sedang | `review` (status `tidak_ditagih`, kontrak `pages.md` diperbarui) | PR #40 |
+| P-06 | BE-41 | Ringkasan pengumuman Beranda: kata antarparagraf menyatu dan entitas HTML tampil mentah | rendah | `review` | PR #41 |
+| P-07 | BE-04 | CSP mode hot-reload lokal tanpa `font-src` origin Vite: font ditolak dan konsol penuh galat CSP saat `composer run dev` | rendah | `review` (CSP produksi tidak berubah) | PR #42 |
 
 Prioritas: `tinggi` (keamanan, data salah, atau memblokir tiket lain) · `sedang` · `rendah`.
 
