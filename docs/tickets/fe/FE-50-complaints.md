@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 2 — Minggu 10–12 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-50](../be/BE-50-complaints.md) |
 | Mencakup | FE-ADU-01, FE-ADU-02, FR-ADU-01, FR-ADU-02, FR-ADU-03, NFR-FE-08 |
@@ -40,7 +40,7 @@ Memungkinkan warga mengirim dan melacak pengaduan lingkungan (serta melihat peng
 
 - [x] Pengaduan publik tidak pernah merender nama atau KK pelapor bagi warga lain.
 - [x] Perubahan status oleh pengurus selalu mewajibkan isian tanggapan, dan foto laporan/penyelesaian memakai `loading="lazy"`.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
 
@@ -52,6 +52,7 @@ Memungkinkan warga mengirim dan melacak pengaduan lingkungan (serta melihat peng
 - 2026-12-13 - Mengimplementasikan `Pengaduan/Index.vue` (tab Pengaduan Saya & Pengaduan Publik, filter status & kategori, dialog Kirim Pengaduan dengan `FileUpload` + `focusFirstError`, serta tampilan tanpa identitas pelapor).
 - 2026-12-13 - Mengimplementasikan `Pengaduan/Show.vue` (detail laporan, galeri foto `aspect-[4/3]` dengan `loading="lazy"`, dialog pratinjau ringan keyboard `ArrowLeft`/`ArrowRight`/`Escape` dengan pembersihan `onBeforeUnmount`, serta linimasa riwayat tanggapan + foto penyelesaian).
 - 2026-12-13 - Mengimplementasikan `Pengurus/Pengaduan/Index.vue` (filter status, kategori, dan visibilitas, info pelapor + tautan ke profil KK, dialog Ubah Status & Tanggapi dengan transisi dari `allowed_next_statuses`, `response` wajib, dan foto penyelesaian opsional, serta `ConfirmDialog` untuk toggle publik/privat).
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

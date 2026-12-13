@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-33](../be/BE-33-cash-book-reports.md) |
 | Mencakup | FE-KAS-01, FR-KAS-01, FR-KAS-02, FR-KAS-03, FR-KAS-05 |
@@ -36,7 +36,7 @@ Menampilkan buku kas rinci dengan saldo per pos bagi pengurus (Sekretaris, Benda
 
 - [x] Tidak ada tombol edit atau hapus pada entri kas; saldo total dan saldo per pos hanya merender nilai dari server.
 - [x] Form entri kas manual menangani unggah nota dan error bulan terkunci dengan pesan bahasa Indonesia yang jelas.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
 
@@ -47,6 +47,7 @@ Menampilkan buku kas rinci dengan saldo per pos bagi pengurus (Sekretaris, Benda
 
 - 2026-12-13 - Mengimplementasikan `resources/js/pages/Pengurus/Kas/Index.vue` sesuai kontrak `PengurusKasIndexProps`: kartu metrik saldo total, saldo per pos, ringkasan bulan terpilih dengan indikator **Bulan Terkunci**, toolbar filter (bulan, pos dengan sentinel `semua`/`umum`, arah, kategori dengan sentinel `semua`), tabel & kartu mobile append-only (tanpa edit/hapus), tautan nota, serta dialog Catat Transaksi Kas (`forceFormData: true` + `focusFirstError`) untuk mode manual dan entri pembalik.
 - 2026-12-14 - Uji E2E di DB dev: entri pembalik dari buku kas gagal HTTP 500 karena `SELECT … FOR UPDATE` butuh hak `UPDATE` yang tidak dimiliki role aplikasi. Diperbaiki di BE (P-04 / PR #39); FE tidak berubah.
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

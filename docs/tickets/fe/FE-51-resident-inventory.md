@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 2 — Minggu 10–12 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-51](../be/BE-51-inventory.md) |
 | Mencakup | FE-INV-01, FR-INV-01, FR-INV-02, FR-INV-03, FR-INV-04 |
@@ -37,7 +37,7 @@ Memungkinkan warga memeriksa barang inventaris RT beserta ketersediaannya per ta
 
 - [x] Ketersediaan unit ditampilkan dari data server tanpa mengandalkan validasi stok semata di klien; error bentrok jadwal tampil ramah.
 - [x] Tombol Batalkan hanya muncul saat `loan.can.cancel === true` dan melewati `ConfirmDialog`.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
 
@@ -48,6 +48,7 @@ Memungkinkan warga memeriksa barang inventaris RT beserta ketersediaannya per ta
 
 <!-- tanggal — apa yang dikerjakan / keputusan kecil / hambatan -->
 - 2026-12-13: Implementasi penuh `Inventaris/Index.vue` (tab Katalog Barang dengan filter `q` dan rentang tanggal `start_date`/`end_date`, kartu katalog responsif + paginasi, tab Peminjaman Saya dengan `DataTable` + `ConfirmDialog` pembatalan berbasis `loan.can.cancel`) dan `Inventaris/Show.vue` (ringkasan unit dari server, cek ketersediaan tanggal, daftar jadwal terpakai tanpa identitas peminjam, serta form `POST /peminjaman` tanpa penguncian stok di klien dan penanganan error server via `focusFirstError`).
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

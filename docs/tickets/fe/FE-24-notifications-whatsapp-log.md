@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-23](../be/BE-23-whatsapp-notifications.md) |
 | Mencakup | FE-AUTH-03, FE-DOK-09, FR-NTF-01, FR-NTF-02, FR-NTF-03, FR-NTF-04, FR-NTF-05 |
@@ -36,7 +36,7 @@ Menampilkan pusat notifikasi in-app bagi semua pengguna serta layar pemantauan d
 
 - [x] Menandai notifikasi telah dibaca langsung menurunkan angka badge lonceng di header `AppLayout` (POST `/notifikasi/{id}/dibaca` & `/notifikasi/dibaca-semua` memicu reload props shared Inertia).
 - [x] Pesan WhatsApp berstatus `failed` menampilkan alasan kegagalan dan tombol Kirim Ulang sesuai flag `can.*`.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px (terverifikasi di kode/typecheck; verifikasi visual browser langsung belum dijalankan); `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px (terverifikasi di kode/typecheck; verifikasi visual browser langsung belum dijalankan); `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
 
@@ -46,6 +46,7 @@ Menampilkan pusat notifikasi in-app bagi semua pengguna serta layar pemantauan d
 ## Log kerja
 
 - 2026-12-13 — Membangun ulang [Notifikasi.vue](resources/js/pages/Akun/Notifikasi.vue) (`AkunNotifikasiProps`: filter `semua`/`belum_dibaca`, tombol Tandai Semua Dibaca sesuai `can.mark_all_read`, kartu belum dibaca beraksen `#047857`, navigasi `item.url` dengan auto-mark-read, pagination, dan `EmptyState`) serta [Index.vue](resources/js/pages/Pengurus/WhatsApp/Index.vue) (`PengurusWhatsAppIndexProps`: kartu ringkasan `queued`/`sent`/`failed`, filter status, `DataTable` responsif dengan `StatusBadge` modul `whatsapp`, pesan dapat diperluas, kotak alasan gagal `last_error`, tautan pengajuan terkait, dan `ConfirmDialog` Kirim Ulang sesuai `can.resend`). Dicek bebas em dash (`U+2014`), bebas `dark:`, dan bebas `v-html`; `vue-tsc --noEmit` lulus (format final & build/test menyusul pada verifikasi Wave A).
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

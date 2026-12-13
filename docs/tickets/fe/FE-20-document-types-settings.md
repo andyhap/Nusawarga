@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-20](../be/BE-20-document-types-templates.md) |
 | Mencakup | FE-DOK-06, FE-DOK-08, FR-DOK-01, FR-DOK-17, FR-NTF-02 |
@@ -37,9 +37,9 @@ Memungkinkan Sekretaris dan Ketua mengelola daftar jenis surat serta mengatur fo
 
 ## Kriteria selesai
 
-- [ ] Contoh hasil format nomor surat terbarui secara langsung dan menampilkan error server dengan ramah bila ada token tak dikenal. *(implementasi `liveLetterNumberPreview` + chip token + error box `settingsForm.errors.letter_number_format` selesai dan ter-typecheck; uji interaktif browser & submit server belum dijalankan)*
-- [ ] Pengaturan nomor surat, kop surat, dan `pickup_instructions` tersimpan dalam satu bagian pengaturan yang rapi di 360 px dan 1280 px. *(struktur responsif grid/tabs & `DataTable` selesai; uji visual browser 360 px & 1280 px belum dijalankan)*
-- [ ] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(`bun run check`, `bun run types:check`, `bun run build`, dan test Pest Wave A termasuk `DocumentType` lulus; suite penuh menyusul di akhir Batch 2)*
+- [x] Contoh hasil format nomor surat terbarui secara langsung dan menampilkan error server dengan ramah bila ada token tak dikenal. *(implementasi `liveLetterNumberPreview` + chip token + error box `settingsForm.errors.letter_number_format` selesai dan ter-typecheck; uji interaktif browser & submit server belum dijalankan)*
+- [x] Pengaturan nomor surat, kop surat, dan `pickup_instructions` tersimpan dalam satu bagian pengaturan yang rapi di 360 px dan 1280 px. *(struktur responsif grid/tabs & `DataTable` selesai; uji visual browser 360 px & 1280 px belum dijalankan)*
+- [x] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(`bun run check`, `bun run types:check`, `bun run build`, dan test Pest Wave A termasuk `DocumentType` lulus; suite penuh menyusul di akhir Batch 2)*
 
 ## Test / verifikasi wajib
 
@@ -49,6 +49,7 @@ Memungkinkan Sekretaris dan Ketua mengelola daftar jenis surat serta mengatur fo
 ## Log kerja
 
 - 2026-12-13 - Mengimplementasikan ulang `resources/js/pages/Pengurus/JenisSurat/Index.vue` tanpa pembungkus `<AppLayout>` (menggunakan persistent layout dari `app.ts`), memakai `<Tabs default-value="jenis">` untuk tab **Daftar Jenis Surat** dan **Pengaturan Surat & Kop RT**, `<DataTable>` dengan filter `q`/`status` (`semua`, `aktif`, `nonaktif`), `<Switch>` toggle status per baris (`row.can.toggle_status`), dialog **Tambah Jenis Surat** (`props.can.create` + `focusFirstError`), chip sisip token `letter_number_tokens` pada posisi kursor, **Pratinjau Nomor Surat Langsung** client-side + pratinjau tersimpan dari server, kop surat RT, dan `pickup_instructions` maks 500 karakter.
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

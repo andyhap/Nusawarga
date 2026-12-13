@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-30](../be/BE-30-dues-types-rates.md) |
 | Mencakup | FE-IUR-04, FR-IUR-01, FR-IUR-02 |
@@ -38,7 +38,7 @@ Memungkinkan Bendahara mengelola jenis iuran serta mengajukan draf tarif bulanan
 
 - [x] Seluruh nominal memakai `Money` / `MoneyInput` dan bulan memakai `MonthLabel`.
 - [x] Tarif `disetujui` tidak pernah menampilkan tombol edit/hapus, dan aksi Setujui/Tolak murni mengikuti `can.*` dengan `ConfirmDialog`.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(`bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` 243/243 lulus; verifikasi visual browser 360 px & 1280 px menyusul saat review)*
+- [x] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(`bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` 243/243 lulus; verifikasi visual browser 360 px & 1280 px menyusul saat review)*
 
 ## Test / verifikasi wajib
 
@@ -48,6 +48,7 @@ Memungkinkan Bendahara mengelola jenis iuran serta mengajukan draf tarif bulanan
 ## Log kerja
 
 - 2026-12-13 - Mengimplementasikan `resources/js/pages/Pengurus/Iuran/Jenis.vue` (`FE-IUR-04`) tanpa pembungkus `<AppLayout>` (memakai persistent layout dari `app.ts`): header dengan `<MonthLabel :value="props.current_month" />`, tombol **Tambah Jenis Iuran** dan **Ajukan Tarif Baru** sesuai `props.can.*`, banner amber saat `props.pending_rates_total > 0`, `<EmptyState>`, kartu per jenis iuran dengan status aktif/nonaktif dan kotak `current_rate`, dialog tambah/ubah jenis iuran (`Switch` `is_active`), daftar riwayat & usulan tarif responsif (kartu `md:hidden` + tabel `hidden md:block`) dengan `Money`, `MonthLabel`, `StatusBadge`, `DateLabel`, dialog ajukan/ubah draf tarif (`MoneyInput` + `<Input type="month">` + `focusFirstError`), serta `<ConfirmDialog>` untuk Hapus Draf, Setujui, dan Tolak (`decision_note` wajib) murni mengikuti `rate.can.*`.
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

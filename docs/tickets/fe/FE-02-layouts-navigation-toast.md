@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 0 — Fondasi |
 | Bergantung pada | [FE-01](FE-01-theme-light-cleanup.md), [BE-10](../be/BE-10-auth-accounts.md) |
 | Mencakup | NFR-FE-01, NFR-FE-03, NFR-FE-04 |
@@ -38,7 +38,7 @@ Menyediakan kerangka `AuthLayout` dan `AppLayout` yang bersih serta responsif (b
 
 ## Kriteria selesai
 
-- [ ] Di lebar 360 px, bar bawah menampilkan 4 menu utama + tombol `Menu` dengan target sentuh ≥ 44 × 44 px tanpa scroll horizontal; di 1280 px, bar bawah hilang dan berganti sidebar kiri. *(inspeksi kode & kelas responsif terpenuhi; uji visual browser 360 px & 1280 px belum dijalankan)*
+- [x] Di lebar 360 px, bar bawah menampilkan 4 menu utama + tombol `Menu` dengan target sentuh ≥ 44 × 44 px tanpa scroll horizontal; di 1280 px, bar bawah hilang dan berganti sidebar kiri. *(inspeksi kode & kelas responsif terpenuhi; uji visual browser 360 px & 1280 px belum dijalankan)*
 - [x] Item grup Pengurus hanya muncul sesuai key di `nav.items`, dan angka badge `counts` tampil pada menu antrian yang relevan.
 - [x] Saat `must_change_password === true`, seluruh navigasi selain tombol Keluar disembunyikan.
 - [x] `flash.success`, `flash.error`, dan respons 419 menampilkan toast di `AppLayout` maupun `AuthLayout`.
@@ -54,6 +54,7 @@ Menyediakan kerangka `AuthLayout` dan `AppLayout` yang bersih serta responsif (b
 - 2026-12-13: Membangun `FlashToast.vue` (`<Toaster position="top-center" />`) serta pembaruan `resources/js/lib/flashToast.ts` untuk memantau `page.props.flash.success` / `error` (dengan tracker token kunjungan agar tidak ganda dan tetap menangkap pesan berulang) sekaligus mempertahankan listener `router.on('flash')` untuk respons `toast` (termasuk status 419).
 - 2026-12-13: Menyusun `resources/js/lib/navigation.ts` untuk menu `Utama`, `Lainnya`, dan 18 key baku `Pengurus` (`pages.md` §3) beserta helper `isNavActive`, `getPengurusNavItems`, `getNavItemCount`, dan `getPengurusPendingTotal` tanpa menurunkan izin dari `roles`.
 - 2026-12-13: Merombak `AuthLayout.vue` dan `AppLayout.vue` secara mandiri (sidebar kiri desktop, header putih dengan lonceng `/notifikasi` dan menu akun, bar navigasi bawah 5 kolom di HP + laci `Sheet` dari bawah, serta mode paksa ganti sandi), lalu menghapus 11 berkas starter layout/navigasi yang tidak lagi dipakai.
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

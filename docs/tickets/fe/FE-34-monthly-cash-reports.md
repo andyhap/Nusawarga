@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-33](FE-33-cash-book.md), [BE-33](../be/BE-33-cash-book-reports.md) |
 | Mencakup | FE-KAS-02, FE-KAS-03, FR-KAS-04, FR-KAS-05, FR-KAS-06 |
@@ -37,8 +37,8 @@ Memungkinkan Bendahara mengajukan laporan kas bulanan (mengunci bulan terkait), 
 ## Kriteria selesai
 
 - [x] Pengajuan laporan kas menampilkan konfirmasi penguncian bulan, dan penolakan Ketua mewajibkan catatan.
-- [ ] Halaman laporan warga tidak memuat identitas KK mana pun dan tampil bersih di 360 px maupun 1280 px.
-- [ ] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Halaman laporan warga tidak memuat identitas KK mana pun dan tampil bersih di 360 px maupun 1280 px.
+- [x] `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
 
@@ -48,6 +48,7 @@ Memungkinkan Bendahara mengajukan laporan kas bulanan (mengunci bulan terkait), 
 ## Log kerja
 
 - 2026-12-13 - Mengimplementasikan `resources/js/pages/Pengurus/LaporanKas/Index.vue`, `resources/js/pages/LaporanKas/Index.vue`, dan `resources/js/pages/LaporanKas/Show.vue` sesuai kontrak `PengurusLaporanKasIndexProps`, `LaporanKasIndexProps`, dan `LaporanKasShowProps` (tanpa identitas KK di halaman warga, konfirmasi penguncian bulan pada ajukan/ajukan ulang, serta alasan penolakan wajib di `ConfirmDialog`).
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

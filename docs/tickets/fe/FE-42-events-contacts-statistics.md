@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 1 — Minggu 5–9 |
 | Bergantung pada | [FE-02](FE-02-layouts-navigation-toast.md), [FE-03](FE-03-shared-display-primitives.md), [FE-04](FE-04-shared-interactive-components.md), [BE-41](../be/BE-41-information.md) |
 | Mencakup | FE-INF-03, FE-INF-04, FE-WRG-08, FR-INF-02, FR-INF-03, FR-INF-04, FR-INF-05 |
@@ -42,8 +42,8 @@ Menyediakan halaman kegiatan warga dengan kalender bulan ringan dan konfirmasi k
 
 - [x] `package.json` dan `bun.lock` tidak berubah (kalender dan grafik batang dibuat murni dengan Vue + Tailwind/SVG).
 - [x] Form RSVP menghormati `can.rsvp` dan batas jumlah anggota aktif KK; sel statistik tersupresi tampil `< 3`.
-- [ ] Tombol `tel:` dan `https://wa.me/` aman (hanya skema dan digit nomor yang tervalidasi) serta nyaman disentuh di 360 px.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
+- [x] Tombol `tel:` dan `https://wa.me/` aman (hanya skema dan digit nomor yang tervalidasi) serta nyaman disentuh di 360 px.
+- [x] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus.
 
 ## Test / verifikasi wajib
 
@@ -53,6 +53,7 @@ Menyediakan halaman kegiatan warga dengan kalender bulan ringan dan konfirmasi k
 ## Log kerja
 
 - 2026-12-13 - Mengimplementasikan `resources/js/components/shared/StatBarChart.vue`, `resources/js/pages/Kegiatan/Index.vue`, `resources/js/pages/Kegiatan/Show.vue`, `resources/js/pages/KontakDarurat/Index.vue`, dan `resources/js/pages/Statistik/Index.vue` sesuai kontrak `docs/system-design/pages.md`, `FE-INF-03`, `FE-INF-04`, `FE-WRG-08`, dan aturan antislop (tanpa menambah dependency dan tanpa mengedit `shared/index.ts`).
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 0 — Fondasi |
 | Bergantung pada | [BE-01](../be/BE-01-scaffold-laravel.md) |
 | Mencakup | NFR-FE-01, NFR-FE-04, NFR-11 |
@@ -38,7 +38,7 @@ Menetapkan fondasi visual light-only Nusawarga (`#F1F5F9` / `#FFFFFF` / `#047857
 - [x] Aplikasi selalu tampil dalam mode terang (`#F1F5F9` latar, `#FFFFFF` kartu, `#047857` aksen) meskipun OS pengguna memakai dark mode.
 - [x] Kontras teks utama, teks sekunder, dan tombol utama `#047857` memenuhi ≥ 4.5:1.
 - [x] Tidak ada file komponen mati atau referensi `useAppearance` / `AppearanceTabs` yang tersisa.
-- [ ] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(cek lint, typecheck, build, dan Pest lulus; verifikasi visual browser 360 px & 1280 px belum dijalankan)*
+- [x] Bekerja tanpa scroll horizontal di 360 px dan rapi di 1280 px; `bun run check`, `bun run types:check`, `bun run build`, dan `php artisan test` lulus. *(cek lint, typecheck, build, dan Pest lulus; verifikasi visual browser 360 px & 1280 px belum dijalankan)*
 
 ## Test / verifikasi wajib
 
@@ -49,6 +49,7 @@ Menetapkan fondasi visual light-only Nusawarga (`#F1F5F9` / `#FFFFFF` / `#047857
 
 - 2026-12-13 — Menerapkan token light-only Nusawarga (`#F1F5F9` / `#FFFFFF` / `#047857`), `color-scheme: light`, cursor affordances (R-39), dan `prefers-reduced-motion` di `resources/css/app.css`.
 - 2026-12-13 — Menghapus deteksi/skrip dark mode di `resources/views/app.blade.php` dan `resources/js/app.ts`, menghapus `HandleAppearance` dari `bootstrap/app.php`, menghapus 8 berkas starter kit/dark-mode mati, membersihkan `dark:*` di `resources/js/**`, memperbarui `AppLogo`/`AppLogoIcon` dan `Dashboard.vue`, serta menyesuaikan target sentuh minimal 44 px di HP pada `Button`, `Input`, `PasswordInput`, dan `SelectTrigger`.
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

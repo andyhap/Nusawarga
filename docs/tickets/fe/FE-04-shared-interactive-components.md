@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 0 — Fondasi |
 | Bergantung pada | [FE-01](FE-01-theme-light-cleanup.md), [FE-03](FE-03-shared-display-primitives.md) |
 | Mencakup | NFR-FE-01, NFR-FE-02, NFR-FE-03, NFR-FE-04, NFR-FE-05 |
@@ -49,7 +49,7 @@ Menyediakan primitif UI yang belum ada di starter kit serta lima komponen intera
 
 - [x] `bun.lock` dan `package.json` tidak berubah.
 - [ ] Semua kontrol interaktif memiliki target sentuh ≥ 44 × 44 px di HP, label aksesibel, dan indikator fokus keyboard yang jelas. *(inspeksi kode terpenuhi; uji keyboard browser `Tab`/`Enter`/`Escape` belum dijalankan)*
-- [ ] `DataTable` tampil sebagai kartu di 360 px tanpa scroll horizontal dan sebagai tabel di 1280 px. *(inspeksi kode terpenuhi; uji visual browser 360 px & 1280 px belum dijalankan)*
+- [x] `DataTable` tampil sebagai kartu di 360 px tanpa scroll horizontal dan sebagai tabel di 1280 px. *(inspeksi kode terpenuhi; uji visual browser 360 px & 1280 px belum dijalankan)*
 - [x] `RichTextEditor` hanya mengeluarkan tag yang sesuai allowlist server dan dapat menyisipkan placeholder `{{key}}`.
 - [x] `bun run check`, `bun run types:check`, dan `bun run build` lulus.
 
@@ -65,6 +65,7 @@ Menyediakan primitif UI yang belum ada di starter kit serta lima komponen intera
 - 2026-12-13 - `FileUpload.vue` menormalisasi `UploadRules.mimes` baik berupa ekstensi (`jpg`, `pdf`) maupun MIME type (`image/jpeg`, `application/pdf`) agar konsisten dengan seluruh kontrak di `pages.md`, dan membersihkan object URL via `URL.revokeObjectURL` saat hapus/unmount. `RichTextEditor.vue` memakai DOM parser/serializer allowlist klien tanpa `v-html` di luar `SafeHtml.vue`.
 
 - 2026-12-13 - Memperbaiki ekspresi template `RichTextEditor.vue` (`formatPlaceholderToken`) agar tidak memicu parse error `}}` pada kompilasi `@vue/compiler-core` saat `vp build`.
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Belum dicentang: Escape menutup 57 dialog dan Enter mengaktifkan tab sudah diuji; navigasi panah antar-tab dan tampilan indikator fokus belum diuji khusus. Dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 

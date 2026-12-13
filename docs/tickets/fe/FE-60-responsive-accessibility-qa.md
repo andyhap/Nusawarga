@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Iterasi 2 — Minggu 10–12 |
 | Bergantung pada | Seluruh tiket `FE-10` s.d. `FE-54` |
 | Mencakup | NFR-FE-01, NFR-FE-02, NFR-FE-03, NFR-FE-04, NFR-FE-05, NFR-FE-06, NFR-FE-07, NFR-FE-08 |
@@ -61,6 +61,12 @@ Memverifikasi dan menyempurnakan seluruh layar Nusawarga sebelum UAT agar konsis
 - 2026-12-14 - Crawl browser 181 layar (5 akun) di 360 × 780 dan 1280 × 900: semua HTTP 200, tanpa scroll horizontal, tanpa HTTP ≥ 500, dan tanpa page error. Matriks akses HTTP 69 cek (403 untuk halaman peran lain, 404 untuk data KK lain): semua sesuai `authorization.md`. Alur UI yang diuji: login salah/nonaktif, reset sandi + paksa ganti, pengajuan perubahan data, pengajuan surat dengan select + lampiran, verifikasi Sekretaris, tolak (alasan wajib) dan setujui Ketua, pembayaran iuran (termasuk tanggal di bulan terkunci yang ditolak), ajukan ulang laporan kas, peminjaman bentrok unit, pengaduan dengan foto, tanggapan pengaduan, dan kirim ulang WA gagal.
 - 2026-12-14 - Temuan dan perbaikan (satu PR per perbaikan): P-04 entri pembalik kas HTTP 500 untuk role aplikasi (PR #39), P-05 bulan tanpa tarif tampil "Belum" di Iuran Saya (PR #40), P-06 ringkasan pengumuman Beranda kata menyatu dan `&amp;` mentah (PR #41), P-07 CSP hot-reload lokal menolak font Vite (PR #42), dan PF-01 pemicu Select melebar keluar kartu di 360 px (PR #43).
 - 2026-12-14 - Catatan tanpa perubahan: (1) ringkasan Iuran Saya "3 bulan belum lunas" menjumlahkan bulan × jenis iuran, bukan bulan kalender; perlu keputusan label bila dianggap membingungkan. (2) Kirim ulang WA ke KK tanpa nomor membuat baris `failed` baru setiap klik (jejak audit), dengan pesan "nomor WA kosong". (3) Beberapa pesan validasi memakai nama atribut mentah ("applicant resident public id", "is pinned"); tidak terjangkau lewat UI normal.
+- 2026-12-14 - Uji ulang e2e di DB dev setelah PR #39–#44 digabung: crawl 181 layar (5 akun) di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500; cek tambahan per kriteria tercatat di Log kerja FE-60. Kriteria yang tadinya menunggu verifikasi browser dicentang. Dipindah ke `done` atas persetujuan pengguna.
+- 2026-12-14 - Keputusan pengguna atas tiga catatan di atas: (1) label total iuran menjadi "N tagihan belum lunas", hitungan per jenis tetap "bulan" (PF-02, PR #45); (2) kirim ulang WA ke KK tanpa nomor ditolak sebelum antre dengan pesan "Isi nomor WhatsApp KK terlebih dahulu." (P-08, PR #46); (3) nama atribut mentah di pesan validasi dibiarkan dulu dan dicatat sebagai utang rendah (P-10).
+- 2026-12-14 - Uji ulang di DB dev (main + PR #45, #46, #47 digabung di cabang QA lokal): crawl 181 layar di 360 px dan 1280 px tanpa scroll horizontal, error konsol, atau HTTP ≥ 500. Crawl pertama menemukan galat CSP `style-src` di setiap layar mode hot-reload lokal (tautan CSS dev `localhost:5173` vs file hot `127.0.0.1:5173`); diperbaiki di P-09 (PR #47).
+- 2026-12-14 - Cek terarah: label "16 tagihan belum lunas" di Iuran Saya, "N tagihan" di Tunggakan dan Detail KK; Iuran Sosial Jan–Mei "Tidak Ditagih"; pembalik kas lewat UI sukses dan pembalik ganda ditolak 422 "Entri kas ini sudah memiliki entri pembalik."; ringkasan Beranda tanpa kata menyatu; Select Pembayaran muat di 360 px; kirim ulang WA Wawan ditolak dengan pesan di Log WhatsApp (toast) dan Detail Pengajuan, jumlah pesan dan audit tetap.
+- 2026-12-14 - Cek per kriteria tiket: bar bawah 360 px 5 tombol 72 × 56 px dan hilang di 1280 px (FE-02); kisi bulan `/iuran` 3 kolom × 4 baris (FE-32); sel bulan Pembayaran 142 × 70 px (FE-31); laporan kas warga tanpa nama KK (FE-34); tautan `tel:`/`wa.me` tervalidasi 286 × 44 px (FE-42); galeri dokumentasi `loading="lazy"`, panah kanan berpindah foto, `Escape` menutup (FE-53, satu kegiatan dummy lampau ditambahkan untuk uji ini); pratinjau format nomor surat langsung berubah dan token tak dikenal ditolak server tanpa tersimpan (FE-20); chip `{{nama}}` tersisip ke editor dan peringatan perubahan belum disimpan muncul (FE-21); pencarian dan filter status akun (FE-11); Audit Log tanpa tombol ubah dan paginasi jalan di 360 px (FE-12).
+- 2026-12-14 - Semua 32 tiket FE dipindah ke `done` atas persetujuan pengguna.
 
 ## Hasil
 
