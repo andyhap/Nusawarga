@@ -36,8 +36,10 @@ class StoreAnnouncementRequest extends FormRequest
             'title.required' => 'Judul pengumuman wajib diisi.',
             'title.max' => 'Judul pengumuman maksimal 200 karakter.',
             'body_html.required' => 'Isi pengumuman wajib diisi.',
+            'body_html.max' => 'Isi pengumuman maksimal 50.000 karakter.',
             'image.mimes' => 'Gambar pengumuman harus berformat JPG, PNG, atau WebP.',
             'image.max' => 'Ukuran gambar pengumuman maksimal 2 MB.',
+            'is_pinned.boolean' => 'Status semat pengumuman tidak valid.',
             'published_at.date' => 'Tanggal terbit tidak valid.',
             'expires_at.date' => 'Tanggal kedaluwarsa tidak valid.',
         ];

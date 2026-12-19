@@ -2,7 +2,7 @@
 
 Papan kerja BE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md).
 
-Terakhir diperbarui: 2026-12-14 — P-12 (bawaan alamat KK dari `NUSAWARGA_DEFAULT_*`) dipindah ke `done`.
+Terakhir diperbarui: 2026-12-19 — P-10 (label atribut & pesan validasi bahasa Indonesia) siap `review`.
 
 ## Ringkasan
 
@@ -82,7 +82,7 @@ Temuan setelah sebuah tiket `done`: bug, celah test, utang teknis, atau hasil re
 | P-07 | BE-04 | CSP mode hot-reload lokal tanpa `font-src` origin Vite: font ditolak dan konsol penuh galat CSP saat `composer run dev` | rendah | `done` (2026-12-14, digabung; CSP produksi tidak berubah) | PR #42 |
 | P-08 | BE-23 | Kirim ulang WA ke KK tanpa nomor membuat baris `failed` baru setiap klik. Keputusan pengguna 2026-12-14: tolak sebelum antre dengan pesan validasi "Isi nomor WhatsApp KK terlebih dahulu." tanpa baris atau audit baru | rendah | `done` (2026-12-14, digabung dan lulus uji ulang e2e) | PR #46 |
 | P-09 | BE-04 | CSP mode hot-reload lokal: plugin Inertia menulis tautan CSS dev ke `localhost:5173` sedangkan file hot berisi `127.0.0.1:5173`, sehingga stylesheet (mis. `vue-sonner`) ditolak dan konsol penuh galat CSP. Ditemukan saat uji ulang e2e 2026-12-14 | rendah | `done` (2026-12-14, digabung dan lulus uji ulang e2e; CSP produksi tidak berubah) | PR #47 |
-| P-10 | BE-21, BE-41 | Beberapa pesan validasi memakai nama atribut mentah ("applicant resident public id", "is pinned"). Tidak terjangkau lewat UI normal. Keputusan pengguna 2026-12-14: biarkan dulu, catat sebagai utang | rendah | `todo` | — |
+| P-10 | BE-21, BE-41 | Beberapa pesan validasi memakai nama atribut mentah ("applicant resident public id", "is pinned"). Tidak terjangkau lewat UI normal. Keputusan pengguna 2026-12-14: biarkan dulu, catat sebagai utang | rendah | `review` (2026-12-19: label atribut bahasa Indonesia di `lang/id/validation.php` + pesan eksplisit BE-21/BE-41 + test penjaga semua FormRequest) | — |
 | P-11 | BE-01, FE-01 | Label wilayah RT ditulis langsung (`RT 66 Sangatta Utara`/`RT 66`) di default `config/nusawarga.php`, fallback middleware, 5 komponen Vue, ±20 teks halaman, awalan pesan WA, notifikasi laporan kas, dan templat awal jenis surat baru, sehingga `NUSAWARGA_RT_LABEL` tidak berpengaruh penuh; variabel juga belum ada di `.env.example`. Ditemukan pengguna 2026-12-14 | rendah | `done` (2026-12-14, digabung dan lulus uji) | PR #50 |
 | P-12 | BE-13, BE-16 | Bawaan alamat KK (RT, RW, desa, kecamatan, kabupaten, provinsi, kode pos) ditulis langsung di `ResidentImportSchema` dan form tambah KK `Pengurus/Kk/Index.vue`. Kini dari `NUSAWARGA_DEFAULT_*`; impor ditolak bila belum diatur. Diminta pengguna 2026-12-14 | rendah | `done` (2026-12-14, digabung dan lulus uji) | PR #51 |
 

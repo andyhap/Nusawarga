@@ -200,6 +200,18 @@ test('validasi pengajuan menolak pemohon KK lain, anggota nonaktif, field tidak 
     $typeRequired = createDocTypeForFlow(code: 'REQ', attachmentPolicy: AttachmentPolicy::Required);
     $typeNone = createDocTypeForFlow(code: 'NON', attachmentPolicy: AttachmentPolicy::None, withFields: false);
 
+    // Format ULID pemohon & jenis surat tidak valid memakai pesan bahasa Indonesia tanpa nama atribut mentah
+    $this->actingAs($warga1)
+        ->post(route('dokumen.store'), [
+            'document_type_public_id' => 'pendek',
+            'applicant_resident_public_id' => 'bukan-ulid',
+            'purpose' => 'Keperluan uji',
+        ])
+        ->assertSessionHasErrors([
+            'document_type_public_id' => 'Jenis surat tidak valid.',
+            'applicant_resident_public_id' => 'Pemohon tidak valid.',
+        ]);
+
     // Pemohon KK lain ditolak
     $this->actingAs($warga1)
         ->post(route('dokumen.store'), [
