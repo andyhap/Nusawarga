@@ -35,9 +35,14 @@ class ResubmitDocumentRequestRequest extends FormRequest
         return [
             'purpose.required' => 'Keperluan surat wajib diisi.',
             'purpose.max' => 'Keperluan surat maksimal 255 karakter.',
+            'field_values.array' => 'Isian formulir surat tidak valid.',
+            'attachments.array' => 'Daftar lampiran tidak valid.',
             'attachments.max' => 'Maksimal '.DocumentRequestPresenter::MAX_ATTACHMENTS.' file lampiran.',
             'attachments.*.file' => 'Lampiran harus berupa file yang valid.',
             'attachments.*.max' => 'Ukuran setiap lampiran maksimal 2 MB.',
+            'remove_attachment_ids.array' => 'Daftar lampiran yang dihapus tidak valid.',
+            'remove_attachment_ids.*.string' => 'Lampiran yang dihapus tidak valid.',
+            'remove_attachment_ids.*.size' => 'Lampiran yang dihapus tidak valid.',
         ];
     }
 }

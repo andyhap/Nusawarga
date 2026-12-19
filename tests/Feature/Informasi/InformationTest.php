@@ -471,3 +471,36 @@ test('ringkasan pengumuman di beranda memisahkan paragraf dan butir daftar serta
             ->component('Beranda')
             ->where('announcements.data.0.excerpt', 'Kumpul pukul 07.00 WITA. Bawa cangkul Sapu & karung Baris satu baris dua'));
 });
+
+test('validasi pengumuman menolak is_pinned dan remove_image tidak valid dengan pesan bahasa Indonesia', function (): void {
+    [$sekretaris] = makeInfoHouseholdUser('sekretaris.val', 'Sekretaris Val', Role::Sekretaris);
+
+    $this->actingAs($sekretaris)
+        ->post(route('pengurus.pengumuman.store'), [
+            'title' => 'Pengumuman Uji',
+            'body_html' => '<p>Isi pengumuman uji.</p>',
+            'is_pinned' => 'bukan-boolean',
+        ])
+        ->assertSessionHasErrors([
+            'is_pinned' => 'Status semat pengumuman tidak valid.',
+        ]);
+
+    $announcement = Announcement::query()->create([
+        'title' => 'Pengumuman Lama',
+        'body_html' => '<p>Isi lama.</p>',
+        'is_pinned' => false,
+        'published_at' => Date::now()->subMinute(),
+    ]);
+
+    $this->actingAs($sekretaris)
+        ->put(route('pengurus.pengumuman.update', $announcement), [
+            'title' => 'Pengumuman Diubah',
+            'body_html' => '<p>Isi baru.</p>',
+            'is_pinned' => 'ya-tidak',
+            'remove_image' => 'hapus',
+        ])
+        ->assertSessionHasErrors([
+            'is_pinned' => 'Status semat pengumuman tidak valid.',
+            'remove_image' => 'Pilihan hapus gambar tidak valid.',
+        ]);
+});
