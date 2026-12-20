@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | `review` |
+| Status | `done` |
 | Iterasi | Polesan |
 | Bergantung pada | FE-02, FE-03, FE-60 |
 | Mencakup | NFR-FE-01, NFR-FE-03, NFR-FE-04 |
@@ -52,6 +52,7 @@ Ikon menu dan ikon kondisi kosong memberi umpan balik gerak yang halus dan tenan
 - 2026-12-20 — Tiket dibuat atas permintaan pengguna ("animasi ikon sidebar sama EmptyState, sederhana, tidak bikin orang tua pusing"). Tidak ada dokumen yang mengatur animasi sebelumnya; aturan gerak dicatat sebagai keputusan baru.
 - 2026-12-20 — Implementasi hanya kelas Tailwind di `AppLayout.vue` dan `EmptyState.vue`. Grup menu (`ReuseNavGroups`) dipakai sidebar desktop dan sheet "Menu", jadi satu perubahan mencakup keduanya. Sidebar/sheet: ikon geser 2 px ke kanan saat hover dan `focus-visible`, mengecil ke 95% saat ditekan. Bottom nav (termasuk tombol "Menu"): ikon naik 2 px saat hover dan `focus-visible`, mengecil ke 95% saat ditekan; garis penanda aktif di atas item muncul dengan fade 200 ms. `AppLayout` adalah layout persisten Inertia, jadi perpindahan warna ikon dan latar saat item jadi aktif memakai transisi biasa (200 ms `ease-out`). `EmptyState`: kotak ikon `animate-in fade-in-0 zoom-in-90` 200 ms sekali jalan.
 - 2026-12-20 — Varian `hover:` Tailwind v4 hanya aktif di perangkat yang mendukung hover (`@media (hover: hover)`), jadi ikon tidak "tertinggal naik" setelah tap di HP.
+- 2026-12-20 — Disetujui pengguna setelah dicoba di localhost; status `done`.
 
 ## Hasil
 

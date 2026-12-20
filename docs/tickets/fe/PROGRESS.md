@@ -2,13 +2,13 @@
 
 Papan kerja FE. **File ini dan status di tiket harus selalu sama**; ubah keduanya dalam perubahan yang sama. Aturan alur ada di [../README.md](../README.md), spesifikasi visual dan layar ada di [../../prd-frontend.md](../../prd-frontend.md), dan kontrak props/form ada di [../../system-design/pages.md](../../system-design/pages.md).
 
-Terakhir diperbarui: 2026-12-20 — FE-61 `review` (animasi halus ikon navigasi dan EmptyState).
+Terakhir diperbarui: 2026-12-20 — FE-61 `done` (disetujui pengguna, PR #55).
 
 ## Ringkasan
 
 | todo | doing | review | done | blocked |
 |---|---|---|---|---|
-| 0 | 0 | 1 | 32 | 0 |
+| 0 | 0 | 0 | 33 | 0 |
 
 ## Sedang dikerjakan
 
@@ -24,7 +24,7 @@ Terakhir diperbarui: 2026-12-20 — FE-61 `review` (animasi halus ikon navigasi 
 
 | Tiket | Selesai dikerjakan | Yang perlu dicek |
 |---|---|---|
-| [FE-61](FE-61-animasi-ikon.md) | 2026-12-20 | Rasa gerak ikon sidebar, sheet "Menu", bottom nav, dan EmptyState di HP dan desktop; semuanya diam saat reduced-motion aktif |
+| — | | |
 
 ## Selesai
 
@@ -62,6 +62,7 @@ Terakhir diperbarui: 2026-12-20 — FE-61 `review` (animasi halus ikon navigasi 
 | [FE-53](FE-53-event-documentation.md) | 2026-12-14 | Galeri Dokumentasi Kegiatan |
 | [FE-54](FE-54-ketua-dashboard.md) | 2026-12-14 | Dashboard Ketua RT |
 | [FE-60](FE-60-responsive-accessibility-qa.md) | 2026-12-14 | Audit Responsif (360 px & 1280 px), Aksesibilitas, dan Keamanan UI |
+| [FE-61](FE-61-animasi-ikon.md) | 2026-12-20 | Animasi halus ikon navigasi dan EmptyState, mati di reduced-motion |
 
 ## Blocked
 
@@ -116,4 +117,4 @@ Prioritas: `tinggi` (keamanan/privasi, alur utama macet, atau memblokir tiket la
 | [FE-53](FE-53-event-documentation.md) | Galeri Dokumentasi Kegiatan | FE-INF-06 | 2 | BE-52 | FE-42 | `done` |
 | [FE-54](FE-54-ketua-dashboard.md) | Dashboard Ketua RT | FE-DSB-01 | 2 | BE-53 | FE-02, FE-03, FE-42 | `done` |
 | [FE-60](FE-60-responsive-accessibility-qa.md) | Audit Responsif (360 px & 1280 px), Aksesibilitas, dan Keamanan UI | Semua | 2 | Semua | FE-10…FE-54 | `done` |
-| [FE-61](FE-61-animasi-ikon.md) | Animasi halus ikon navigasi dan EmptyState | — | Polesan | — | FE-02, FE-03, FE-60 | `review` |
+| [FE-61](FE-61-animasi-ikon.md) | Animasi halus ikon navigasi dan EmptyState | — | Polesan | — | FE-02, FE-03, FE-60 | `done` |
