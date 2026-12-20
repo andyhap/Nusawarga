@@ -196,7 +196,7 @@ onUnmounted(() => {
                             :aria-current="
                                 isNavActive(page.url, item) ? 'page' : undefined
                             "
-                            class="group flex min-h-11 items-center gap-3 rounded-xl border-l-4 px-3 py-2 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
+                            class="group flex min-h-11 items-center gap-3 rounded-xl border-l-4 px-3 py-2 text-sm transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none"
                             :class="
                                 isNavActive(page.url, item)
                                     ? 'border-emerald-700 bg-emerald-50 font-semibold text-emerald-700'
@@ -206,7 +206,7 @@ onUnmounted(() => {
                         >
                             <component
                                 :is="item.icon"
-                                class="size-5 shrink-0"
+                                class="size-5 shrink-0 transition duration-200 ease-out motion-safe:group-hover:translate-x-0.5 motion-safe:group-focus-visible:translate-x-0.5 motion-safe:group-active:scale-95"
                                 :class="
                                     isNavActive(page.url, item)
                                         ? 'text-emerald-700'
@@ -449,7 +449,7 @@ onUnmounted(() => {
                             :aria-current="
                                 isNavActive(page.url, item) ? 'page' : undefined
                             "
-                            class="relative flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] leading-tight transition-colors focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none focus-visible:ring-inset"
+                            class="group relative flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] leading-tight transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none focus-visible:ring-inset"
                             :class="
                                 isNavActive(page.url, item)
                                     ? 'bg-emerald-50/70 font-semibold text-emerald-700'
@@ -459,11 +459,11 @@ onUnmounted(() => {
                             <span
                                 v-if="isNavActive(page.url, item)"
                                 aria-hidden="true"
-                                class="absolute inset-x-3 top-0 h-0.5 rounded-b-full bg-emerald-700"
+                                class="absolute inset-x-3 top-0 h-0.5 rounded-b-full bg-emerald-700 duration-200 ease-out motion-safe:animate-in motion-safe:fade-in-0"
                             />
                             <component
                                 :is="item.icon"
-                                class="size-5 shrink-0"
+                                class="size-5 shrink-0 transition duration-200 ease-out motion-safe:group-hover:-translate-y-0.5 motion-safe:group-focus-visible:-translate-y-0.5 motion-safe:group-active:scale-95"
                                 aria-hidden="true"
                             />
                             <span class="max-w-full truncate">{{
@@ -474,7 +474,7 @@ onUnmounted(() => {
                         <SheetTrigger as-child>
                             <button
                                 type="button"
-                                class="relative flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] leading-tight transition-colors focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none focus-visible:ring-inset"
+                                class="group relative flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] leading-tight transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:outline-none focus-visible:ring-inset"
                                 :class="
                                     hasActiveSecondaryRoute || menuOpen
                                         ? 'bg-emerald-50/70 font-semibold text-emerald-700'
@@ -485,9 +485,11 @@ onUnmounted(() => {
                                 <span
                                     v-if="hasActiveSecondaryRoute"
                                     aria-hidden="true"
-                                    class="absolute inset-x-3 top-0 h-0.5 rounded-b-full bg-emerald-700"
+                                    class="absolute inset-x-3 top-0 h-0.5 rounded-b-full bg-emerald-700 duration-200 ease-out motion-safe:animate-in motion-safe:fade-in-0"
                                 />
-                                <span class="relative inline-flex">
+                                <span
+                                    class="relative inline-flex transition duration-200 ease-out motion-safe:group-hover:-translate-y-0.5 motion-safe:group-focus-visible:-translate-y-0.5 motion-safe:group-active:scale-95"
+                                >
                                     <Menu
                                         class="size-5 shrink-0"
                                         aria-hidden="true"
