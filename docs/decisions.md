@@ -6,6 +6,14 @@ Format entri: tanggal, keputusan, alasan singkat, dokumen yang terdampak.
 
 ---
 
+## 2026-12-20 — Aturan gerak UI: halus, sekali jalan, menghormati reduced-motion
+
+- Animasi hanya dipakai sebagai umpan balik kecil: ikon menu (sidebar, sheet "Menu", bottom nav) saat hover, fokus keyboard, tap, dan saat item jadi aktif, serta ikon `EmptyState` saat tampil (`FE-61`).
+- Batas: durasi 150–250 ms, easing `ease-out`, geser paling jauh 2 px atau skala paling besar berubah 5–10%, hanya `transform`, `opacity`, dan warna. Tidak ada animasi berulang, berkedip, memantul, atau berputar.
+- Semua gerakan dipasang lewat varian `motion-safe:` dan tetap dimatikan oleh blok global `prefers-reduced-motion: reduce` di `resources/css/app.css`. Tanpa library animasi baru (Tailwind dan `tw-animate-css` yang sudah ada).
+- Alasan: permintaan pengguna 2026-12-20; pengguna utama warga RT yang banyak sudah lanjut usia, sehingga gerakan harus tenang dan singkat.
+- Terdampak: `prd-frontend.md` §3, `resources/js/layouts/AppLayout.vue`, `resources/js/components/shared/EmptyState.vue`, `tickets/fe/FE-61-animasi-ikon.md`.
+
 ## 2026-12-14 — Bawaan alamat KK dari `NUSAWARGA_DEFAULT_*`
 
 - RT, RW, desa/kelurahan, kecamatan, kabupaten/kota, provinsi, dan kode pos bawaan untuk KK hasil impor dan isi awal form tambah KK dibaca dari `NUSAWARGA_DEFAULT_RT`, `_RW`, `_VILLAGE`, `_DISTRICT`, `_REGENCY`, `_PROVINCE`, dan `_POSTAL_CODE` (`config('nusawarga.household_defaults')`, service `HouseholdDefaults`). Tidak ada nilai cadangan di kode.

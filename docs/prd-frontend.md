@@ -38,6 +38,7 @@ Tidak ada tahap Figma terpisah; antarmuka dirancang langsung di kode di atas kom
   - Tipografi: teks utama `#0F172A` (`slate-900`), teks sekunder/label bantu `#64748B` (`slate-500`), ukuran dasar 14–16 px agar nyaman dibaca warga di layar HP.
   - Tombol sekunder memakai latar lembut `#F1F5F9` (hover `#E2E8F0`) berbentuk membulat; aksi destruktif memakai latar `#FEE2E2` dengan teks `#DC2626` (atau merah penuh `#DC2626` di tombol konfirmasi akhir).
 - **Identitas header (tanpa file logo khusus):** menampilkan ikon Lucide sederhana bersama teks **Nusawarga** berwarna `#047857` dan sublabel dari `app.rt_label` (`NUSAWARGA_RT_LABEL`, untuk RT 66: `RT 66 Sangatta Utara`). Teks halaman yang menyebut wilayah memakai label yang sama, tidak menulis "RT 66" langsung. Kop surat resmi hanya muncul di PDF (urusan backend).
+- **Gerak:** animasi hanya umpan balik kecil yang tenang (ikon menu saat hover, fokus, tap, dan aktif; ikon `EmptyState` saat tampil): 150–250 ms `ease-out`, geser paling jauh 2 px atau skala berubah paling besar 5–10%, sekali jalan tanpa loop, dan mati di bawah `prefers-reduced-motion` (keputusan 2026-12-20).
 - **Warna status:** mengikuti tabel §7 dalam bentuk badge pill lembut dan selalu disertai teks label, tidak pernah hanya warna.
 - **Tanpa PWA/offline** di v1.
 

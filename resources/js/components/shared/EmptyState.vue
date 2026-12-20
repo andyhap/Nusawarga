@@ -17,7 +17,7 @@ const resolvedIcon = computed(() => props.icon ?? Inbox);
         class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-10 text-center"
     >
         <div
-            class="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500"
+            class="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 duration-200 ease-out motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-90"
             aria-hidden="true"
         >
             <component :is="resolvedIcon" class="size-6" />
