@@ -5,7 +5,7 @@ Wants=network-online.target
 
 [Container]
 # Pin ke digest hasil build CI GHCR (sama dengan nusawarga-app).
-# Tag acuan: main / sha-<commit>
+# Tag acuan: v<versi> (production) / staging / sha-<commit>
 Image=ghcr.io/andyhap/nusawarga-app@sha256:GANTI_DENGAN_DIGEST_APP_GHCR
 ContainerName=nusawarga-queue
 Network=nusawarga.network

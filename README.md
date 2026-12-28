@@ -258,7 +258,7 @@ bun run build
 composer run ci:check
 ```
 
-Setiap pull request dan push ke branch `main` atau `staging` otomatis diuji oleh GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
+Setiap pull request dan push ke branch `main` atau `staging` otomatis diuji oleh GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)). Image container tidak dibangun dari push biasa. Image production dibangun saat tag rilis `v*` di-push, dan image staging dibangun manual dari tab Actions ([.github/workflows/image.yml](.github/workflows/image.yml)).
 
 ## Deployment dan Backup
 

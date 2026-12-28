@@ -69,7 +69,7 @@ Lain-lain:
 
 ## 4. Deploy (production & staging)
 
-1. CI lulus di branch `main` (production) atau `staging` (staging), lalu membangun dan push image `nusawarga-app` dan `nusawarga-web` ke GHCR dengan tag `sha-<commit>` (serta tag branch) dan mencetak digest `@sha256:...` di ringkasan job.
+1. Workflow `image.yml` menjalankan seluruh pemeriksaan CI, lalu membangun dan push image `nusawarga-app` dan `nusawarga-web` ke GHCR dengan tag `sha-<commit>` dan mencetak digest `@sha256:...` di ringkasan job. Image production dibangun otomatis saat tag rilis `v*` (misalnya `v1.2.0`) di-push dan juga diberi tag versi itu. Image staging dibangun manual lewat tombol **Run workflow** di tab Actions dari branch yang dipilih, dan diberi tag `staging`.
 2. **Mode Docker Compose:** jalankan `deploy/scripts/deploy-docker.sh <IMAGE_TAG>` di VPS (pull image GHCR, backup DB opsional, `php artisan down --retry=60`, `migrate --database=pgsql_migrate --force`, `up -d`, `php artisan up`, smoke test `/up`).
 3. **Mode Podman Quadlet:** backup DB dulu, `podman login ghcr.io` manual (PAT `read:packages`), pull digest baru, salin `.container` ke `.bak-<tgl>`, perbarui digest image di unit Quadlet, `systemctl --user daemon-reload`, jalankan `nusawarga-migrate.service`, restart `nusawarga-{app,web,queue,scheduler}.service`, lalu `podman logout ghcr.io` dan smoke test `/up` (didukung helper `deploy/scripts/deploy-podman.sh`).
 4. Smoke test: `GET /up` mengembalikan 200 dengan HTTPS valid dan login uji berhasil.
@@ -132,13 +132,21 @@ Sesi database yang kedaluwarsa dibersihkan otomatis oleh mekanisme sweep driver 
 
 ## 8. CI (GitHub Actions)
 
-Workflow `ci.yml` berjalan pada setiap PR dan push ke `main`/`staging`:
+Workflow `ci.yml` berjalan pada setiap PR dan push ke `main`/`staging`, dan dipanggil ulang oleh `image.yml` sebelum image dibangun:
 1. Setup PHP 8.4 + Composer cache, lalu `composer install --no-interaction`.
 2. Setup Bun, lalu `bun install --frozen-lockfile`, `bun run build`, `bunx vue-tsc --noEmit`, dan `bun run check`.
 3. `vendor/bin/pint --test`.
 4. `vendor/bin/phpstan analyse` (Larastan, level 7).
 5. `php artisan test` (Pest) dengan service `postgres:17`, karena partial index dan trigger hanya teruji di PostgreSQL, bukan SQLite. Role dan database disiapkan dengan skrip yang sama dengan Compose lokal (`docker/postgres/initdb/10-nusawarga.sh`).
-6. Job `publish` (hanya pada push ke `main`/`staging` setelah job `ci` lulus): build & push image target `app` dan `web` ke GHCR (`ghcr.io/<owner>/nusawarga-app` dan `ghcr.io/<owner>/nusawarga-web`) dengan tag `sha-<commit>` + tag branch, dan mencetak digest `@sha256:...` di ringkasan workflow.
+
+Workflow `image.yml` membangun image target `app` dan `web` ke GHCR (`ghcr.io/<owner>/nusawarga-app` dan `ghcr.io/<owner>/nusawarga-web`) setelah job CI di dalamnya lulus. Push ke `main` tidak lagi membangun image.
+
+| Pemicu | Tag image | Lingkungan |
+|---|---|---|
+| Push tag rilis `v*` (`git tag v1.2.0 && git push origin v1.2.0`) | `v1.2.0` dan `sha-<commit>` | production |
+| Manual: Actions → Image → Run workflow, pilih branch | `staging` dan `sha-<commit>` | staging |
+
+Digest `@sha256:...` kedua image dicetak di ringkasan workflow.
 
 Aturan merge: PR ke `main` wajib CI hijau dan 1 review.
 

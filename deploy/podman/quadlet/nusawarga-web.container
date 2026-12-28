@@ -7,7 +7,7 @@ PartOf=nusawarga-app.service
 
 [Container]
 # Pin ke digest hasil build CI GHCR (lihat ringkasan job publish).
-# Tag acuan: main / sha-<commit>
+# Tag acuan: v<versi> (production) / staging / sha-<commit>
 Image=ghcr.io/andyhap/nusawarga-web@sha256:GANTI_DENGAN_DIGEST_WEB_GHCR
 ContainerName=nusawarga-web
 Network=nusawarga.network

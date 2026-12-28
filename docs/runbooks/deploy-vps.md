@@ -4,7 +4,7 @@ Panduan deploy, smoke test, dan rollback untuk dua mode runtime container yang s
 1. **Mode Podman Rootless + Quadlet** (VPS pribadi dengan Cloudflare Tunnel → Traefik → PostgreSQL 17 terpusat).
 2. **Mode Docker Compose** (VPS standar dengan Docker Engine + Compose plugin + Nginx host + Let's Encrypt).
 
-Keduanya memakai **satu `Dockerfile`** dan **satu pasangan image GHCR** yang dibangun otomatis oleh GitHub Actions (`.github/workflows/ci.yml` job `publish`):
+Keduanya memakai **satu `Dockerfile`** dan **satu pasangan image GHCR** yang dibangun oleh GitHub Actions (`.github/workflows/image.yml`): otomatis saat tag rilis `v*` di-push untuk production, dan manual lewat **Run workflow** untuk staging.
 - `ghcr.io/<owner>/nusawarga-app`
 - `ghcr.io/<owner>/nusawarga-web`
 
@@ -12,7 +12,7 @@ Keduanya memakai **satu `Dockerfile`** dan **satu pasangan image GHCR** yang dib
 
 ## Prasyarat Bersama
 
-1. CI pada branch `main` (production) atau `staging` hijau, dan job `publish` sudah mengunggah image ke GHCR. Catat tag `sha-<commit>` serta kedua digest `@sha256:...` dari ringkasan workflow GitHub Actions.
+1. Image sudah ada di GHCR. Untuk production, buat tag rilis dari `main` (`git tag v1.2.0 && git push origin v1.2.0`). Untuk staging, buka Actions → Image → Run workflow dan pilih branch-nya. Setelah workflow `Image` hijau, catat tag image (`v1.2.0` atau `sha-<commit>`) serta kedua digest `@sha256:...` dari ringkasan workflow.
 2. Siapkan kunci enkripsi baru (jangan pernah memakai kunci lokal/dev di production):
    - `APP_KEY`: `php artisan key:generate --show`
    - `DATA_ENCRYPTION_KEY` dan `BLIND_INDEX_KEY`: `php artisan nusawarga:crypto:generate-keys`
@@ -157,12 +157,12 @@ Untuk VPS Linux dengan Docker Engine + Compose plugin, Nginx host, dan Certbot L
    ```
 2. Deploy tag rilis:
    ```bash
-   ./deploy.sh docker sha-<commit>
+   ./deploy.sh docker v1.2.0
    ```
    Skrip akan melakukan pull image GHCR, backup cepat `pg_dump -Fc` ke `backups/pre-deploy-*.dump`, `php artisan down --retry=60`, `migrate --database=pgsql_migrate --force`, `up -d`, `php artisan up`, dan smoke test `http://127.0.0.1:${APP_PORT}/up`.
 3. Smoke test publik: `curl -I https://<domain>/up` → `200 OK` dengan sertifikat Let's Encrypt valid.
 4. Rollback ke tag sebelumnya:
    ```bash
-   ./deploy.sh docker sha-<commit_sebelumnya>
+   ./deploy.sh docker v1.1.0   # tag rilis sebelumnya
    ```
 5. Pantau `https://<domain>/up` dengan layanan uptime gratis (mis. UptimeRobot).
