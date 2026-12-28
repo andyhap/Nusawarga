@@ -1,0 +1,30 @@
+name: Usulan fitur
+description: Usulkan fitur baru atau perubahan perilaku aplikasi.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: kebutuhan
+    attributes:
+      label: Kebutuhan
+      description: Siapa yang membutuhkannya (warga, Sekretaris, Bendahara, Ketua) dan masalah apa yang ingin diselesaikan.
+    validations:
+      required: true
+  - type: textarea
+    id: usulan
+    attributes:
+      label: Usulan
+      description: Gambaran perilaku yang diinginkan. Sebutkan juga aturan izin atau data yang terdampak bila ada.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatif
+    attributes:
+      label: Cara yang sekarang dipakai
+      description: Bagaimana kebutuhan ini dipenuhi saat ini, misalnya dicatat manual atau lewat grup WhatsApp.
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Data pribadi
+      options:
+        - label: Usulan ini, termasuk lampirannya, tidak memuat data warga asli.
+          required: true

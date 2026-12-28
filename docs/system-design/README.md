@@ -1,6 +1,6 @@
 # System Design — Nusawarga
 
-Dokumen rancangan teknis untuk kebutuhan di `docs/prd-backend.md`. Untuk keputusan proyek Nusawarga, dokumen ini menjadi acuan utama (lihat `AGENTS.md` §1).
+Dokumen rancangan teknis Nusawarga. Untuk keputusan teknis proyek, dokumen di folder ini menjadi acuan utama (lihat `AGENTS.md` §7).
 
 | Dokumen | Isi |
 |---|---|
@@ -81,7 +81,7 @@ tests/Feature/<Modul>/…        # Pest
 Aturan lapisan:
 - Controller hanya melakukan otorisasi (`$this->authorize` / Policy), memanggil Action, lalu mengembalikan halaman atau redirect.
 - Action melakukan transaksi DB, menulis audit log, dan memicu event atau notifikasi.
-- Dashboard dan laporan **hanya memanggil Service modul asal**, sehingga tidak ada logika hitung ganda (WBS §7.1).
+- Dashboard dan laporan **hanya memanggil Service modul asal**, sehingga tidak ada logika hitung ganda.
 - Model sensitif memakai cast khusus (`EncryptedWithBlindIndex`) yang dijelaskan di `security.md`.
 
 ## 3. Konvensi

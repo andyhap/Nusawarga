@@ -1,5 +1,5 @@
-# Stack lokal (BE-02). Bentuknya sama dengan staging/production di
-# docs/system-design/operations.md §2; Compose staging/production dan TLS ada di BE-60.
+# Stack lokal. Bentuknya sama dengan staging/production di
+# docs/system-design/operations.md §2; Compose staging/production dan TLS ada di deploy/.
 #
 # Variabel dibaca dari .env. DB_HOST/DB_PORT di .env diabaikan di sini karena
 # container selalu memakai service `db`.

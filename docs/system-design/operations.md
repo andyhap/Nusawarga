@@ -1,4 +1,4 @@
-# Operations — Lingkungan, Deploy, Backup, CI (WBS 1.6, 1.4.10.4)
+# Operations: Lingkungan, Deploy, Backup, CI
 
 ## 1. Lingkungan
 
@@ -38,7 +38,7 @@ Build image dilakukan di CI (GitHub Actions), lalu di-push ke GHCR (`ghcr.io/<ow
 
 Satu `Dockerfile` di root repo dengan dua target: `app` (PHP-FPM + `postgresql-client`, kode + `vendor` tanpa dev dependency + aset hasil build; Bun dan Composer tidak ikut) dipakai `app`, `queue`, `scheduler`, dan `migrate`; `web` (Nginx + isi `public/`) dipakai `web`. Aset dibangun di tahap yang juga punya PHP karena plugin Wayfinder menjalankan `php artisan` saat build.
 
-Lokal (`compose.yaml`, BE-02): image dibangun dari kode, tanpa bind mount, jadi perubahan kode butuh `docker compose up -d --build`. Port Nginx dan PostgreSQL hanya di-bind ke `127.0.0.1`. Service `db` membuat tiga role, dua database, dan ekstensi (§3) lewat `docker/postgres/initdb/` saat volume `pgdata` masih kosong.
+Lokal (`compose.yaml`): image dibangun dari kode, tanpa bind mount, jadi perubahan kode butuh `docker compose up -d --build`. Port Nginx dan PostgreSQL hanya di-bind ke `127.0.0.1`. Service `db` membuat tiga role, dua database, dan ekstensi (§3) lewat `docker/postgres/initdb/` saat volume `pgdata` masih kosong.
 
 ## 3. Database & hak akses
 
@@ -48,7 +48,7 @@ Tiga role PostgreSQL pada setiap database lingkungan. Pada lingkungan mandiri (`
 |---|---|---|
 | `<prefix>_owner` | tidak | Pemilik database, schema, dan semua tabel. Tidak dipakai untuk koneksi |
 | `<prefix>_migrate` | ya | Migrasi, seeder, dan test. Otomatis `SET ROLE <prefix>_owner` saat login, sehingga semua objek dimiliki owner |
-| `<prefix>_app` | ya | Runtime aplikasi. Hanya `SELECT/INSERT/UPDATE/DELETE` lewat *default privileges* owner, tanpa DDL. Pada `audit_logs` dan `cash_entries` hanya `SELECT/INSERT` (dicabut lewat migrasi BE-04/BE-31: `REVOKE UPDATE, DELETE … FROM <prefix>_app`) |
+| `<prefix>_app` | ya | Runtime aplikasi. Hanya `SELECT/INSERT/UPDATE/DELETE` lewat *default privileges* owner, tanpa DDL. Pada `audit_logs` dan `cash_entries` hanya `SELECT/INSERT` (dicabut lewat migrasi: `REVOKE UPDATE, DELETE … FROM <prefix>_app`) |
 
 | Database | Diakses oleh |
 |---|---|
@@ -101,7 +101,7 @@ Panduan operasional lengkap (termasuk setup awal, rollback, dan checklist) ada d
 - **Kunci `APP_KEY`, `DATA_ENCRYPTION_KEY`, `BLIND_INDEX_KEY`, dan `BACKUP_ARCHIVE_PASSWORD` disimpan juga di pengelola kata sandi tim (mis. Bitwarden) yang dipegang PM dan Hikmal**, terpisah dari lokasi backup. Kehilangan kunci berarti kehilangan data.
 - Staging memakai kunci yang berbeda dari production.
 
-## 6. Backup & pemulihan (WBS 1.4.10.4)
+## 6. Backup & pemulihan
 
 | Aspek | Keputusan |
 |---|---|
@@ -136,7 +136,7 @@ Workflow `ci.yml` berjalan pada setiap PR dan push ke `main`/`staging`:
 1. Setup PHP 8.4 + Composer cache, lalu `composer install --no-interaction`.
 2. Setup Bun, lalu `bun install --frozen-lockfile`, `bun run build`, `bunx vue-tsc --noEmit`, dan `bun run check`.
 3. `vendor/bin/pint --test`.
-4. `vendor/bin/phpstan analyse` (Larastan, level 7 sejak BE-01).
+4. `vendor/bin/phpstan analyse` (Larastan, level 7).
 5. `php artisan test` (Pest) dengan service `postgres:17`, karena partial index dan trigger hanya teruji di PostgreSQL, bukan SQLite. Role dan database disiapkan dengan skrip yang sama dengan Compose lokal (`docker/postgres/initdb/10-nusawarga.sh`).
 6. Job `publish` (hanya pada push ke `main`/`staging` setelah job `ci` lulus): build & push image target `app` dan `web` ke GHCR (`ghcr.io/<owner>/nusawarga-app` dan `ghcr.io/<owner>/nusawarga-web`) dengan tag `sha-<commit>` + tag branch, dan mencetak digest `@sha256:...` di ringkasan workflow.
 

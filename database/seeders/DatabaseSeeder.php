@@ -8,7 +8,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Akun Ketua awal dibuat lewat `php artisan nusawarga:ketua:assign` (BE-11).
+        // Akun Ketua awal dibuat lewat `php artisan nusawarga:ketua:assign`.
         $this->call([
             DocumentTypeSeeder::class,
             CashCategorySeeder::class,

@@ -1,9 +1,9 @@
 # Kontrak Halaman (Inertia)
 
-Titik temu FE dan BE. Untuk setiap halaman, dokumen ini menetapkan **nama komponen, props, form, dan flag izin**. BE menulis kontrak sebelum atau bersamaan dengan item backlog BE-nya, FE membangun halaman dari kontrak ini, dan test Pest `assertInertia` menjaga keduanya tetap cocok.
+Titik temu FE dan BE. Untuk setiap halaman, dokumen ini menetapkan **nama komponen, props, form, dan flag izin**. Backend menulis kontrak bersamaan dengan kodenya, frontend membangun halaman dari kontrak ini, dan test Pest `assertInertia` menjaga keduanya tetap cocok.
 
 Aturan perubahan:
-- Kontrak diubah oleh BE dalam perubahan yang sama dengan kodenya, dan perubahan yang memutus FE (ganti nama, hapus field) dicatat di `docs/decisions.md`.
+- Kontrak diubah dalam perubahan yang sama dengan kode backend-nya. Perubahan yang memutus frontend (ganti nama, hapus field) ikut memperbarui halaman Vue dan tipe TS-nya.
 - FE yang butuh data tambahan mengusulkan perubahan di sini, bukan menghitungnya sendiri di browser.
 
 ## 1. Konvensi umum
@@ -16,7 +16,7 @@ Aturan perubahan:
 | ID di props | Hanya `public_id` (ULID) untuk resource yang tampil ke warga. `id` numerik tidak dikirim ke halaman warga |
 | Uang | `number` (integer rupiah). Diformat di FE dengan `Money` |
 | Tanggal/waktu | String ISO 8601 dengan offset (`2026-12-09T14:05:00+08:00`). Bulan: `YYYY-MM` |
-| Enum | String nilai DB (`perlu_perbaikan`). Label ditentukan FE (`prd-frontend.md` §7) |
+| Enum | String nilai DB (`perlu_perbaikan`). Label ditentukan FE (`resources/js/lib/status.ts`) |
 | Data sensitif | NIK/No. KK dikirim sebagai `MaskedIdentifier`, tidak pernah utuh, kecuali respons route `buka-nik` |
 | Izin | Objek `can` per resource berisi boolean per aksi. FE tidak menurunkan izin dari peran |
 | Daftar | Selalu `Paginated<T>` |
@@ -79,30 +79,30 @@ export interface SharedProps {
 
 Key baku `nav.items` untuk grup menu Pengurus (dikirim oleh `NavigationBuilder` sesuai Policy/Gate pengguna yang login; menu warga selalu tampil untuk akun yang sudah melewati ganti sandi):
 
-| Key `nav.items` | Menu Pengurus | Route tujuan | Ditambahkan di |
-|---|---|---|---|
-| `'dashboard'` | Dashboard | `/pengurus/dashboard` | BE-53 |
-| `'surat.antrian'` | Pengajuan Surat | `/pengurus/surat` | BE-21 |
-| `'surat.jenis'` | Jenis & Pengaturan Surat | `/pengurus/jenis-surat` | BE-20 |
-| `'whatsapp.log'` | Log WhatsApp | `/pengurus/whatsapp` | BE-23 |
-| `'warga.kk'` | Data KK | `/pengurus/kk` | BE-13 |
-| `'warga.perubahan'` | Pengajuan Perubahan | `/pengurus/perubahan` | BE-15 |
-| `'warga.impor'` | Impor Data | `/pengurus/impor` | BE-16 |
-| `'iuran.pembayaran'` | Catat Pembayaran | `/pengurus/iuran/pembayaran` | BE-31 |
-| `'iuran.tunggakan'` | Rekap Tunggakan | `/pengurus/iuran/tunggakan` | BE-32 |
-| `'iuran.jenis'` | Jenis Iuran & Tarif | `/pengurus/iuran/jenis` | BE-30 |
-| `'kas.buku'` | Buku Kas | `/pengurus/kas` | BE-33 |
-| `'kas.laporan'` | Laporan Kas Bulanan | `/pengurus/laporan-kas` | BE-33 |
-| `'bansos'` | Bansos | `/pengurus/bansos/program` | BE-40 |
-| `'informasi.kelola'` | Pengumuman, Kegiatan, & Kontak | `/pengurus/pengumuman` | BE-41 |
-| `'pengaduan.antrian'` | Pengaduan Masuk | `/pengurus/pengaduan` | BE-50 |
-| `'inventaris.kelola'` | Inventaris & Peminjaman | `/pengurus/inventaris` | BE-51 |
-| `'akun.kelola'` | Akun Warga (& tab Peran bila Ketua) | `/pengurus/akun` | BE-10 |
-| `'audit'` | Audit Log | `/pengurus/audit` | BE-12 |
+| Key `nav.items` | Menu Pengurus | Route tujuan |
+|---|---|---|
+| `'dashboard'` | Dashboard | `/pengurus/dashboard` |
+| `'surat.antrian'` | Pengajuan Surat | `/pengurus/surat` |
+| `'surat.jenis'` | Jenis & Pengaturan Surat | `/pengurus/jenis-surat` |
+| `'whatsapp.log'` | Log WhatsApp | `/pengurus/whatsapp` |
+| `'warga.kk'` | Data KK | `/pengurus/kk` |
+| `'warga.perubahan'` | Pengajuan Perubahan | `/pengurus/perubahan` |
+| `'warga.impor'` | Impor Data | `/pengurus/impor` |
+| `'iuran.pembayaran'` | Catat Pembayaran | `/pengurus/iuran/pembayaran` |
+| `'iuran.tunggakan'` | Rekap Tunggakan | `/pengurus/iuran/tunggakan` |
+| `'iuran.jenis'` | Jenis Iuran & Tarif | `/pengurus/iuran/jenis` |
+| `'kas.buku'` | Buku Kas | `/pengurus/kas` |
+| `'kas.laporan'` | Laporan Kas Bulanan | `/pengurus/laporan-kas` |
+| `'bansos'` | Bansos | `/pengurus/bansos/program` |
+| `'informasi.kelola'` | Pengumuman, Kegiatan, & Kontak | `/pengurus/pengumuman` |
+| `'pengaduan.antrian'` | Pengaduan Masuk | `/pengurus/pengaduan` |
+| `'inventaris.kelola'` | Inventaris & Peminjaman | `/pengurus/inventaris` |
+| `'akun.kelola'` | Akun Warga (& tab Peran bila Ketua) | `/pengurus/akun` |
+| `'audit'` | Audit Log | `/pengurus/audit` |
 
 ## 4. Contoh kontrak lengkap
 
-### 4.1 `Auth/Login` — `GET /login` (FE-AUTH-01)
+### 4.1 `Auth/Login` — `GET /login`
 
 Props: `{ status: string | null }`
 
@@ -115,7 +115,7 @@ Form `POST /login`:
 
 Hasil: sukses → redirect ke `/` (atau `/akun/kata-sandi` bila `must_change_password`). Gagal (termasuk akun nonaktif) → `errors.username = "Username atau kata sandi salah."`. Dibatasi → HTTP 429 `"Terlalu banyak percobaan. Coba lagi dalam N menit."`.
 
-### 4.1a `Akun/KataSandi` — `GET /akun/kata-sandi` (FE-AUTH-02)
+### 4.1a `Akun/KataSandi` — `GET /akun/kata-sandi`
 
 ```ts
 export interface AkunKataSandiProps {
@@ -135,7 +135,7 @@ Form `PUT /akun/kata-sandi`:
 
 Hasil: sukses → mencabut sesi lain, redirect ke `/` (bila sebelumnya `must_change_password`) atau kembali ke `/akun/kata-sandi` + `flash.success`.
 
-### 4.1aa `Akun/Notifikasi` — `GET /notifikasi` (FE-AUTH-03)
+### 4.1aa `Akun/Notifikasi` — `GET /notifikasi`
 
 Dapat diakses semua akun yang sudah login dan melewati ganti sandi awal. Hanya menampilkan notifikasi milik akun sendiri.
 
@@ -173,7 +173,7 @@ Aksi:
 | Tandai dibaca | `POST /notifikasi/{notification}/dibaca` | — | Hanya milik sendiri (milik akun lain → HTTP 404). Redirect kembali + `flash.success`, menurunkan `counts.notifikasi_belum_dibaca` |
 | Tandai semua dibaca | `POST /notifikasi/dibaca-semua` | — | Menandai semua notifikasi belum dibaca milik sendiri. Redirect kembali + `flash.success` |
 
-### 4.1b `Pengurus/Akun/Index` — `GET /pengurus/akun` (FE-AUTH-04, FE-AUTH-05)
+### 4.1b `Pengurus/Akun/Index` — `GET /pengurus/akun`
 
 ```ts
 export interface AccountRow {
@@ -221,7 +221,7 @@ Aksi:
 | Atur peran Sekretaris/Bendahara | `PUT /pengurus/peran/{user}` | `roles: ('sekretaris' \| 'bendahara')[]` | Hanya Ketua. Redirect ke `/pengurus/akun`, `flash.success`. Menambah peran pengurus mengaktifkan `must_change_password`; semua sesi target dicabut |
 | Serah terima Ketua RT | `POST /pengurus/peran/serah-ketua` | `target_user_public_id` | Hanya Ketua. Transaksi tunggal: mencabut peran Ketua lama, menetapkan Ketua baru (`must_change_password = true`), mencabut sesi keduanya, redirect ke `/login` + `status` |
 
-### 4.1c `Pengurus/Audit/Index` — `GET /pengurus/audit` (FE-AUTH-06)
+### 4.1c `Pengurus/Audit/Index` — `GET /pengurus/audit`
 
 Hanya dapat diakses oleh Ketua RT (hanya baca). S/B/W ditolak dengan HTTP 403.
 
@@ -255,7 +255,7 @@ export interface PengurusAuditIndexProps {
 
 Query parameter: `date_from`, `date_to`, `module`, `actor`, `page`, `per_page` (default 20, maks. 100). Tidak ada aksi tulis.
 
-### 4.1d `Keluarga/Show` — `GET /keluarga` (FE-WRG-01)
+### 4.1d `Keluarga/Show` — `GET /keluarga`
 
 Menampilkan data KK dan daftar anggota milik akun yang sedang login. Semua NIK dan No. KK dikirim sebagai `MaskedIdentifier`.
 
@@ -351,7 +351,7 @@ Aksi:
   - `POST /keluarga/buka-kk` — membuka No. KK milik sendiri (`household.kk_number_revealed`).
   - `POST /keluarga/anggota/{resident}/buka-nik` — membuka NIK anggota KK sendiri (`resident.nik_revealed`); anggota KK lain mengembalikan HTTP 404.
 
-### 4.1e `Pengurus/Kk/Index` — `GET /pengurus/kk` & `POST /pengurus/kk/cari-identitas` (FE-WRG-03)
+### 4.1e `Pengurus/Kk/Index` — `GET /pengurus/kk` & `POST /pengurus/kk/cari-identitas`
 
 Dapat diakses oleh Sekretaris, Ketua, dan Bendahara (daftar ringkas). Warga ditolak dengan HTTP 403.
 
@@ -399,7 +399,7 @@ Aturan pencarian:
 - `POST /pengurus/kk/cari-identitas` (body `{ identity_number }`, 16 digit) mencari exact match lewat blind index (No. KK atau NIK), khusus S/K, dan merender ulang `Pengurus/Kk/Index` tanpa mengembalikan input mentah ke props maupun URL.
 - `POST /pengurus/kk` (Sekretaris) membuat KK, kepala keluarga aktif, dan akun KK dalam satu transaksi, lalu redirect ke `/pengurus/kk/{household}` dengan `flash.success` dan `flash.secret`.
 
-### 4.1f `Pengurus/Kk/Show` — `GET /pengurus/kk/{household}` (FE-WRG-04)
+### 4.1f `Pengurus/Kk/Show` — `GET /pengurus/kk/{household}`
 
 Dapat diakses oleh Sekretaris (lihat & ubah) dan Ketua (lihat). Bendahara ditolak 403; warga ditolak 404.
 
@@ -461,7 +461,7 @@ Aksi:
 | Buka NIK lengkap | `POST /pengurus/anggota/{resident}/buka-nik` | S, K | JSON `{ value, expires_in_seconds: 30 }`, `Cache-Control: private, no-store`, audit `resident.nik_revealed` |
 | Atur bulan mulai tagihan | `PUT /pengurus/kk/{household}/mulai-tagihan` | B | Body `{ billing_start_month: 'YYYY-MM' }`. Ditolak `422` bila memajukan melewati pembayaran aktif yang sudah tercatat. Audit `household.billing_start_updated`, redirect kembali + `flash.success` |
 
-### 4.1g `Pengurus/Perubahan/Index` — `GET /pengurus/perubahan` (FE-WRG-06)
+### 4.1g `Pengurus/Perubahan/Index` — `GET /pengurus/perubahan`
 
 Hanya dapat diakses oleh Sekretaris. Warga, Bendahara, dan Ketua (tanpa peran Sekretaris) ditolak dengan HTTP 403.
 
@@ -505,7 +505,7 @@ Aksi:
 |---|---|---|---|
 | Putuskan pengajuan | `POST /pengurus/perubahan/{changeRequest}/putuskan` | `decision: 'disetujui' \| 'ditolak'`, `review_note?` (wajib bila `ditolak`) | Hanya Sekretaris untuk KK selain milik sendiri (KK sendiri ditolak 403). `disetujui` menerapkan perubahan ke `households`/`residents` dalam transaksi yang sama + audit `data_change_request.approved`; `ditolak` mencatat audit `data_change_request.rejected`. Redirect ke `/pengurus/perubahan` + `flash.success` |
 
-### 4.1h `Pengurus/Impor/Index` — `GET /pengurus/impor` (FE-WRG-07)
+### 4.1h `Pengurus/Impor/Index` — `GET /pengurus/impor`
 
 Hanya dapat diakses oleh Sekretaris (`can:import-residents`). Warga, Bendahara, dan Ketua (tanpa peran Sekretaris) ditolak dengan HTTP 403.
 
@@ -576,7 +576,7 @@ Aksi:
 | Commit (Tahap 2) | `POST /pengurus/impor/commit` | `batch_public_id` (atau `file`) | Validasi ulang, lalu simpan seluruh KK, anggota, dan akun KK (`must_change_password = true`, peran `warga`) dalam satu transaksi; satu baris error membatalkan seluruhnya (422). File kredensial `.xlsx` disimpan terenkripsi (`FieldEncrypter`) dan audit `import.committed` mencatat ringkasan jumlah baris tanpa isi. Redirect ke `/pengurus/impor` + `flash.success` + `import_result` |
 | Unduh kredensial (sekali) | `GET /pengurus/impor/{token}/kredensial` | — | Hanya Sekretaris pembuat impor, dalam 30 menit, dan hanya sekali. File didekripsi lalu segera dihapus dari disk dan tercatat di audit `import.credentials_downloaded`. Akses kedua, kedaluwarsa, atau Sekretaris lain mengembalikan HTTP 404 |
 
-### 4.2 `Dokumen/Index` — `GET /surat` (FE-DOK-01)
+### 4.2 `Dokumen/Index` — `GET /surat`
 
 Menampilkan daftar pengajuan surat milik KK akun yang login serta daftar jenis surat aktif untuk memulai pengajuan baru.
 
@@ -630,7 +630,7 @@ export interface DokumenIndexProps {
 
 Query parameter: `status` (`semua` atau salah satu nilai `DocumentRequestStatus`), `page`, `per_page` (default 20, maks. 100).
 
-### 4.2a `Dokumen/Create` — `GET /surat/baru/{jenis}` (FE-DOK-02)
+### 4.2a `Dokumen/Create` — `GET /surat/baru/{jenis}`
 
 Form pengajuan surat dinamis untuk jenis surat aktif. Mengembalikan 404 bila jenis surat nonaktif.
 
@@ -674,7 +674,7 @@ Form `POST /surat`:
 
 Hasil: sukses → redirect ke `/surat/{pengajuan}` + `flash.success`.
 
-### 4.2b `Dokumen/Show` — `GET /surat/{pengajuan}` (FE-DOK-03)
+### 4.2b `Dokumen/Show` — `GET /surat/{pengajuan}`
 
 ```ts
 export interface DocumentAttachmentItem {
@@ -730,7 +730,7 @@ Aksi:
 
 Pengajuan milik KK lain → 404.
 
-### 4.2c `Pengurus/Dokumen/Index` — `GET /pengurus/surat` (FE-DOK-04)
+### 4.2c `Pengurus/Dokumen/Index` — `GET /pengurus/surat`
 
 Hanya dapat diakses oleh Sekretaris dan Ketua RT (W/B ditolak HTTP 403).
 
@@ -764,7 +764,7 @@ export interface PengurusDokumenIndexProps {
 
 Query parameter: `q` (cari nama pemohon, nomor surat, keperluan, atau nama jenis surat), `status` (default `perlu_tindakan`: untuk Sekretaris `diajukan`/`disetujui`/`dicetak`, untuk Ketua `diverifikasi`), `page`, `per_page` (default 20, maks. 100).
 
-### 4.2d `Pengurus/Dokumen/Show` — `GET /pengurus/surat/{pengajuan}` (FE-DOK-05)
+### 4.2d `Pengurus/Dokumen/Show` — `GET /pengurus/surat/{pengajuan}`
 
 Hanya dapat diakses oleh Sekretaris dan Ketua RT (W/B ditolak HTTP 403).
 
@@ -836,7 +836,7 @@ Aksi pengurus:
 | Tandai diambil | `POST /pengurus/surat/{pengajuan}/diambil` | `note?` | Sekretaris, dari `siap_diambil` → `diambil` |
 | Tandai diteruskan RW/Desa | `POST /pengurus/surat/{pengajuan}/diteruskan-rw` | `note?` | Sekretaris, dari `dicetak`/`siap_diambil`/`diambil`, tidak mengubah status |
 
-### 4.2e `Pengurus/JenisSurat/Index` — `GET /pengurus/jenis-surat` (FE-DOK-06, FE-DOK-08)
+### 4.2e `Pengurus/JenisSurat/Index` — `GET /pengurus/jenis-surat`
 
 Hanya dapat diakses oleh Sekretaris dan Ketua RT (W/B ditolak HTTP 403). Menggabungkan daftar jenis surat dengan pengaturan format nomor surat, identitas kop RT, dan `pickup_instructions` (`app_settings`).
 
@@ -897,7 +897,7 @@ Aksi:
 
 Query parameter `GET /pengurus/jenis-surat`: `q`, `status` (`semua` | `aktif` | `nonaktif`), `page`, `per_page` (default 20, maks. 100).
 
-### 4.2f `Pengurus/JenisSurat/Edit` — `GET /pengurus/jenis-surat/{jenis}` (FE-DOK-07)
+### 4.2f `Pengurus/JenisSurat/Edit` — `GET /pengurus/jenis-surat/{jenis}`
 
 Hanya dapat diakses oleh Sekretaris dan Ketua RT (W/B ditolak HTTP 403).
 
@@ -982,7 +982,7 @@ Aksi:
 | Simpan daftar field tambahan | `PUT /pengurus/jenis-surat/{jenis}/field` | `fields: [{ key, label, input_type, options?, is_required, max_length?, sort_order? }]` | Menolak penghapusan field yang masih direferensikan templat aktif (422), audit `document_type.fields_updated`, redirect ke halaman ini + `flash.success` |
 | Simpan versi baru templat | `POST /pengurus/jenis-surat/{jenis}/templat` | `body_html` | Sanitasi HTMLPurifier (allowlist `security.md` §4), tolak placeholder tak dikenal (422), buat baris `document_templates` baru (`version + 1`, immutable, `field_snapshot`), perbarui `current_template_id`, audit `document_template.created`, redirect ke halaman ini + `flash.success` |
 
-### 4.2g `Pengurus/WhatsApp/Index` — `GET /pengurus/whatsapp` (FE-DOK-09)
+### 4.2g `Pengurus/WhatsApp/Index` — `GET /pengurus/whatsapp`
 
 Hanya dapat diakses oleh Sekretaris dan Ketua RT (W/B ditolak HTTP 403). Menampilkan log antrian, pengiriman, dan kegagalan WhatsApp beserta tombol kirim ulang untuk pesan berstatus `failed`.
 
@@ -1044,9 +1044,9 @@ Aksi:
 |---|---|---|---|
 | Kirim ulang | `POST /pengurus/whatsapp/{whatsappMessage}/kirim-ulang` | — | S/K, hanya untuk status `failed` (selain `failed` → 403). Membuat baris baru dengan `resent_from_id`, menjadwalkan job di queue `notifications` (atau gagal langsung jika nomor WA tidak valid). Bila KK tidak punya nomor WA, ditolak validasi `whatsapp_number` "Isi nomor WhatsApp KK terlebih dahulu." tanpa baris baru, mencatat audit `whatsapp.resent`, redirect kembali + `flash.success` / `flash.error` |
 
-### 4.2o `Pengurus/Bansos/Program` — `GET /pengurus/bansos/program` (FE-BNS-01, BE-40)
+### 4.2o `Pengurus/Bansos/Program` — `GET /pengurus/bansos/program`
 
-Akses: hanya **Sekretaris dan Ketua** (`BansosProgramPolicy::viewAny`). Warga dan Bendahara ditolak `403`. Tidak ada penentuan penerima atau skor otomatis (`FR-BNS-05`).
+Akses: hanya **Sekretaris dan Ketua** (`BansosProgramPolicy::viewAny`). Warga dan Bendahara ditolak `403`. Tidak ada penentuan penerima atau skor otomatis.
 
 ```ts
 export type BansosStatus = 'diusulkan' | 'layak' | 'tidak_layak' | 'penerima';
@@ -1099,7 +1099,7 @@ Aksi:
 | Ubah program + kriteria | `PUT /pengurus/bansos/program/{bansosProgram}` | `{ name, description?, is_active, criteria?: [{ public_id?, label, sort_order?, is_active? }] }` | S/K. Kriteria lama yang tidak dikirim dinonaktifkan (bukan dihapus), mencatat audit `bansos.program.updated`, redirect kembali + `flash.success` |
 | Unduh laporan PDF | `GET /pengurus/bansos/laporan?program={public_id}&status={status}` | Query opsional `program` (ULID) dan `status` (`diusulkan\|layak\|tidak_layak\|penerima`) | S/K. Mengembalikan `application/pdf` A4 landscape (`Cache-Control: private, no-store`), No. KK selalu dimasking, tanpa skor otomatis |
 
-### 4.2p `Pengurus/Bansos/Kelayakan` — `GET /pengurus/bansos/program/{bansosProgram}` (FE-BNS-02, BE-40)
+### 4.2p `Pengurus/Bansos/Kelayakan` — `GET /pengurus/bansos/program/{bansosProgram}`
 
 Akses: hanya **Sekretaris dan Ketua** (`BansosProgramPolicy::view`). Warga dan Bendahara ditolak `403`. Query: `?status=semua|diusulkan|layak|tidak_layak|penerima&q=...&page=1&per_page=20`.
 
@@ -1166,7 +1166,7 @@ Aksi:
 |---|---|---|---|
 | Catat / ubah kelayakan KK | `PUT /pengurus/bansos/kk/{household}` | `{ program_public_id, status, note?, criteria?: [{ criterion_public_id, is_met }] }` | S/K. Upsert unik `(household_id, program_id)`, memvalidasi kepemilikan kriteria pada program, menetapkan `decided_by` & `decided_at`, mencatat audit `bansos.eligibility.created` / `bansos.eligibility.updated`, redirect kembali + `flash.success` |
 
-### 4.2q `Beranda` — `GET /` (FE-INF-01, BE-41)
+### 4.2q `Beranda` — `GET /`
 
 Akses: semua akun yang login dan telah melewati ganti sandi awal. Menampilkan pengumuman aktif (disematkan di atas, lalu terbaru), ringkasan pribadi, dan 3 kegiatan mendatang terdekat.
 
@@ -1202,7 +1202,7 @@ export interface BerandaProps {
 }
 ```
 
-### 4.2r `Pengumuman/Show` — `GET /pengumuman/{announcement}` (FE-INF-02, BE-41)
+### 4.2r `Pengumuman/Show` — `GET /pengumuman/{announcement}`
 
 Akses: semua akun login untuk pengumuman **aktif**; Sekretaris & Ketua juga dapat melihat pengumuman terjadwal/kedaluwarsa. Untuk warga, pengumuman yang belum terbit atau sudah kedaluwarsa menjawab `404`. `body_html` selalu disanitasi HTMLPurifier di server.
 
@@ -1224,7 +1224,7 @@ export interface PengumumanShowProps {
 }
 ```
 
-### 4.2s `Kegiatan/Index` — `GET /kegiatan` (FE-INF-03, BE-41)
+### 4.2s `Kegiatan/Index` — `GET /kegiatan`
 
 Akses: semua akun login. Query: `?month=YYYY-MM&scope=mendatang|selesai|semua&page=1&per_page=15`.
 
@@ -1255,7 +1255,7 @@ export interface KegiatanIndexProps {
 }
 ```
 
-### 4.2t `Kegiatan/Show` — `GET /kegiatan/{event}` (FE-INF-03, FE-INF-06, BE-41, BE-52)
+### 4.2t `Kegiatan/Show` — `GET /kegiatan/{event}`
 
 Akses: semua akun login.
 
@@ -1310,7 +1310,7 @@ Aksi:
 | Unggah / perbarui dokumentasi kegiatan | `POST /pengurus/kegiatan/{event}/dokumentasi` | `multipart/form-data`: `{ notes?: string\|null, photos?: File[], remove_photo_ids?: string[] }` | Hanya S/K dan hanya setelah kegiatan selesai (`event.has_ended === true`; ditolak 422 jika belum lewat). Total foto tersisa + unggahan baru ≤ 10 (≤ 5 MB/foto, JPG/PNG/WebP, di-resize maks. 1600 px dan strip EXIF). Wajib mengisi catatan atau memiliki minimal 1 foto. Mencatat audit `event_documentation.created` / `event_documentation.updated`, redirect ke `/kegiatan/{event}` + `flash.success` |
 | Unduh / tampilkan foto dokumentasi | `GET /files/dokumentasi/{public_id}` | — | Semua akun login (Policy `EventPolicy::view`), tidak terenkripsi tetapi privat (`Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`) |
 
-### 4.2u `KontakDarurat/Index` — `GET /kontak-darurat` (FE-INF-04, BE-41)
+### 4.2u `KontakDarurat/Index` — `GET /kontak-darurat`
 
 Akses: semua akun login. Query: `?category=semua|puskesmas|damkar|polisi|ambulans|lainnya`.
 
@@ -1342,7 +1342,7 @@ export interface KontakDaruratIndexProps {
 }
 ```
 
-### 4.2v `Statistik/Index` — `GET /statistik` (FE-WRG-08, BE-41)
+### 4.2v `Statistik/Index` — `GET /statistik`
 
 Akses: semua akun login. Dihitung langsung dari KK aktif & anggota aktif (`PopulationStatisticsService`). Sel dengan jumlah 1 atau 2 selalu disupresi (`count: null, display: '<3', is_suppressed: true`). Hanya agregat, tanpa daftar nama.
 
@@ -1373,7 +1373,7 @@ export interface StatistikIndexProps {
 }
 ```
 
-### 4.2w `Pengurus/Informasi/Pengumuman` — `GET /pengurus/pengumuman` (FE-INF-05, BE-41)
+### 4.2w `Pengurus/Informasi/Pengumuman` — `GET /pengurus/pengumuman`
 
 Akses: hanya **Sekretaris dan Ketua** (`AnnouncementPolicy::manage`). Warga dan Bendahara ditolak `403`. Query: `?status=semua|aktif|terjadwal|kedaluwarsa&q=...&page=1&per_page=15`.
 
@@ -1408,7 +1408,7 @@ Aksi:
 | Ubah pengumuman | `PUT /pengurus/pengumuman/{announcement}` | `{ title, body_html, image?, remove_image?, is_pinned?, published_at?, expires_at? }` (atau `POST` dengan `_method=PUT` untuk unggah file) | S/K. Audit `announcement.updated`, hapus gambar lama setelah commit bila diganti/dihapus, redirect kembali + `flash.success` |
 | Hapus pengumuman | `DELETE /pengurus/pengumuman/{announcement}` | — | S/K. Audit `announcement.deleted`, hapus file gambar setelah commit, redirect kembali + `flash.success` |
 
-### 4.2x `Pengurus/Informasi/Kegiatan` & `Pengurus/Informasi/KegiatanKehadiran` (FE-INF-05, BE-41)
+### 4.2x `Pengurus/Informasi/Kegiatan` & `Pengurus/Informasi/KegiatanKehadiran`
 
 Akses: hanya **Sekretaris dan Ketua** (`EventPolicy::manage` / `viewRecap`). Warga dan Bendahara ditolak `403`.
 - Daftar kegiatan: `GET /pengurus/kegiatan?scope=semua|mendatang|selesai&page=1&per_page=15` (`Pengurus/Informasi/Kegiatan`)
@@ -1473,7 +1473,7 @@ Aksi:
 | Ubah kegiatan | `PUT /pengurus/kegiatan/{event}` | `{ title, description?, location, starts_at, ends_at }` | S/K. Audit `event.updated`, redirect kembali + `flash.success` |
 | Hapus kegiatan | `DELETE /pengurus/kegiatan/{event}` | — | S/K. Audit `event.deleted`, redirect kembali + `flash.success` |
 
-### 4.2y `Pengurus/Informasi/KontakDarurat` — `GET /pengurus/kontak-darurat` (FE-INF-05, BE-41)
+### 4.2y `Pengurus/Informasi/KontakDarurat` — `GET /pengurus/kontak-darurat`
 
 Akses: hanya **Sekretaris dan Ketua** (`EmergencyContactPolicy::manage`). Warga dan Bendahara ditolak `403`. Query: `?category=semua|puskesmas|damkar|polisi|ambulans|lainnya`.
 
@@ -1498,7 +1498,7 @@ Aksi:
 | Ubah kontak | `PUT /pengurus/kontak-darurat/{emergencyContact}` | `{ category, name, phone, address?, sort_order? }` | S/K. Audit `emergency_contact.updated`, redirect kembali + `flash.success` |
 | Hapus kontak | `DELETE /pengurus/kontak-darurat/{emergencyContact}` | — | S/K. Audit `emergency_contact.deleted`, redirect kembali + `flash.success` |
 
-### 4.2z `Pengurus/Iuran/Jenis` — `GET /pengurus/iuran/jenis` (FE-IUR-04, BE-30)
+### 4.2z `Pengurus/Iuran/Jenis` — `GET /pengurus/iuran/jenis`
 
 Akses: hanya **Bendahara dan Ketua** (`DuesTypePolicy::viewAny`). Warga dan Sekretaris ditolak `403`. Bendahara mengelola jenis iuran dan draf tarif; Ketua menyetujui atau menolak draf tarif. Badge `counts.tarif_menunggu` dikirim di shared props untuk Ketua.
 
@@ -1566,7 +1566,7 @@ Aksi:
 | Setujui tarif | `POST /pengurus/iuran/tarif/{duesRate}/setujui` | `{ decision_note? }` | Khusus Ketua (`403` untuk peran lain). Hanya status `draf`. Ditolak `422` pada `effective_from` bila sudah ada tarif `disetujui` dengan bulan berlaku sama pada jenis iuran yang sama (dijaga juga oleh partial unique index). Audit `dues_rate.approved`, redirect + `flash.success` |
 | Tolak tarif | `POST /pengurus/iuran/tarif/{duesRate}/tolak` | `{ decision_note }` | Khusus Ketua. Hanya status `draf`, `decision_note` wajib. Audit `dues_rate.rejected`, redirect + `flash.success` |
 
-### 4.2za `Pengurus/Iuran/Pembayaran` — `GET /pengurus/iuran/pembayaran` (FE-IUR-02, BE-31)
+### 4.2za `Pengurus/Iuran/Pembayaran` — `GET /pengurus/iuran/pembayaran`
 
 Akses: hanya **Bendahara dan Ketua** (`DuesPaymentPolicy::viewAny`). Warga dan Sekretaris ditolak `403`. Bendahara dapat mencatat pembayaran/keringanan dan membatalkan (void); Ketua hanya melihat riwayat (`can.record = false`, `payment.can.void = false`). Query: `?household=<public_id>&dues_type=<public_id>&month=YYYY-MM&status=semua|aktif|dibatalkan`.
 
@@ -1649,7 +1649,7 @@ Aksi:
 | Catat pembayaran / keringanan | `POST /pengurus/iuran/pembayaran` | `{ household_public_id, paid_on, method, kind, note?, items: [{ dues_type_public_id, period_month }] }` | Khusus Bendahara (`403` untuk peran lain). Satu transaksi membuat `dues_payment_batches`, satu baris `dues_payments` per `(jenis, bulan)` dengan snapshot tarif berlaku (atau `amount = 0` + `note` wajib untuk `keringanan`), dan satu `cash_entries` (`source = iuran`) per jenis dalam batch (tanpa entri kas untuk `keringanan`). Menolak pembayaran ganda (menyebut bulan, seluruh transaksi batal), KK nonaktif, bulan `< billing_start_month`, bulan tanpa tarif disetujui, atau `paid_on` pada bulan terkunci (`errors.paid_on`). Audit `dues_payment.recorded` / `dues_payment.relief_recorded` (menandai `is_self_household`). |
 | Batalkan (void) pembayaran | `POST /pengurus/iuran/pembayaran/{duesPayment}/batal` | `{ void_reason, replacement?: { paid_on, method, kind, note?, dues_type_public_id?, period_month? } }` | Khusus Bendahara. Hanya status `aktif` (`422` bila sudah dibatalkan). Mengubah status ke `dibatalkan` tanpa menghapus entri asli; bila `kind = bayar`, otomatis membuat `cash_entries` `source = pembalik`, arah `keluar`, nominal sama, bertanggal hari ini (`Asia/Makassar`). Bila `replacement` diisi, langsung mencatat entri pengganti dalam transaksi sama dengan `replaces_payment_id` menunjuk ke entri yang di-void. Audit `dues_payment.voided`. |
 
-### 4.2zb `Iuran/Index` — `GET /iuran` (FE-IUR-01, BE-32)
+### 4.2zb `Iuran/Index` — `GET /iuran`
 
 Akses: semua akun login yang sudah melewati ganti sandi. Hanya menampilkan status iuran dan tunggakan untuk **KK milik akun yang sedang login** (tanpa data KK lain). Query: `?year=YYYY`.
 
@@ -1693,7 +1693,7 @@ export interface IuranIndexProps {
 }
 ```
 
-### 4.2zc `Pengurus/Iuran/Tunggakan` — `GET /pengurus/iuran/tunggakan` (FE-IUR-03, FE-IUR-05, BE-32)
+### 4.2zc `Pengurus/Iuran/Tunggakan` — `GET /pengurus/iuran/tunggakan`
 
 Akses: hanya **Bendahara dan Ketua** (`DuesPaymentPolicy::viewAny`). Warga dan Sekretaris ditolak `403`. Seluruh angka tunggakan dihitung di server oleh `ArrearsCalculator` memakai `generate_series` dan tarif yang berlaku pada masing-masing bulan. Query: `?dues_type=<public_id>&status=semua|menunggak|lunas&q=<nama/alamat>`.
 
@@ -1747,7 +1747,7 @@ export interface PengurusIuranTunggakanProps {
 
 Aksi terkait: `PUT /pengurus/kk/{household}/mulai-tagihan` (khusus Bendahara) dengan body `{ billing_start_month: 'YYYY-MM' }` untuk memundurkan atau menyesuaikan awal penagihan KK (juga tersedia pada `Pengurus/Kk/Show` bila `can.update_billing_start === true`).
 
-### 4.2zd `Pengurus/Kas/Index` — `GET /pengurus/kas` (FE-KAS-01, BE-33)
+### 4.2zd `Pengurus/Kas/Index` — `GET /pengurus/kas`
 
 Akses: **Sekretaris, Bendahara, dan Ketua** (`CashEntryPolicy::viewAny`). Warga ditolak `403`. Hanya Bendahara yang dapat mencatat entri kas manual/pembalik (`can.create = true`). Query: `?month=YYYY-MM&post=semua|umum|<dues_type_public_id>&direction=semua|masuk|keluar&category=<category_public_id>`.
 
@@ -1783,7 +1783,7 @@ Aksi:
 |---|---|---|---|
 | Catat entri kas manual / pembalik | `POST /pengurus/kas` | Manual: `{ entry_date, direction, amount, dues_type_public_id?, category_public_id, description, receipt? }` (multipart). Pembalik: `{ entry_date, reverses_entry_public_id, description, receipt? }`. | Khusus Bendahara (`403` untuk peran lain). Nota disimpan terenkripsi di disk privat (`PrivateFileStore`, `/files/nota/{publicId}` hanya untuk S/B/K). Ditolak `422` (`errors.entry_date`) bila bulan `entry_date` sudah terkunci (dijaga trigger DB). Audit `cash_entry.recorded` / `cash_entry.reversed`. |
 
-### 4.2ze `Pengurus/LaporanKas/Index` — `GET /pengurus/laporan-kas` (FE-KAS-02, BE-33)
+### 4.2ze `Pengurus/LaporanKas/Index` — `GET /pengurus/laporan-kas`
 
 Akses: **Bendahara dan Ketua** (`CashReportPolicy::viewAnyPengurus`). Warga dan Sekretaris ditolak `403`. Badge `counts.laporan_kas_menunggu` dikirim di shared props untuk Ketua.
 
@@ -1809,7 +1809,7 @@ Aksi:
 | Setujui & terbitkan laporan | `POST /pengurus/laporan-kas/{bulan}/setujui` | — | Khusus Ketua. Hanya status `diajukan`. Menghitung ulang `snapshot`, ubah ke `terbit`, audit `cash_report.approved`, dispatch job `SendCashReportPublishedNotifications` (queue `notifications`) untuk kirim `CashReportPublished` ke semua akun aktif. |
 | Tolak laporan | `POST /pengurus/laporan-kas/{bulan}/tolak` | `{ rejection_note }` | Khusus Ketua. Hanya status `diajukan`, `rejection_note` wajib. Mengubah status ke `ditolak` (membuka kunci bulan), audit `cash_report.rejected`. |
 
-### 4.2zf `LaporanKas/Index` & `LaporanKas/Show` — `GET /laporan-kas`, `GET /laporan-kas/{bulan}` (FE-KAS-03, BE-33)
+### 4.2zf `LaporanKas/Index` & `LaporanKas/Show` — `GET /laporan-kas`, `GET /laporan-kas/{bulan}`
 
 Akses: semua akun login yang sudah melewati ganti sandi. Hanya menampilkan laporan berstatus `terbit` (laporan `diajukan`/`ditolak`/tidak ada mengembalikan `404` pada `/laporan-kas/{bulan}`). Tanpa identitas per KK.
 
@@ -1829,7 +1829,7 @@ export interface LaporanKasShowProps {
 }
 ```
 
-### 4.2zg `Pengaduan/Index` & `Pengaduan/Show` — `GET /pengaduan`, `GET /pengaduan/{aduan}` (FE-ADU-01, BE-50)
+### 4.2zg `Pengaduan/Index` & `Pengaduan/Show` — `GET /pengaduan`, `GET /pengaduan/{aduan}`
 
 Akses: semua akun login yang sudah melewati ganti sandi. Tab `saya` menampilkan pengaduan milik KK sendiri; tab `publik` menampilkan pengaduan yang ditandai publik (`is_public = true`). **Tampilan warga/publik tidak pernah memuat identitas pelapor** (nama, username, KK, atau alamat pelapor tidak ada di props); `actor_label` pada riwayat tanggapan hanya menampilkan label peran (`Ketua RT`, `Sekretaris`, `Pengurus`). Akses `/pengaduan/{aduan}` atau `/files/pengaduan/{publicId}` milik KK lain yang tidak publik menjawab `404`.
 
@@ -1872,7 +1872,7 @@ Aksi:
 |---|---|---|---|
 | Kirim pengaduan | `POST /pengaduan` | `{ category, title, description, location, photos?: File[] }` (multipart, maks 3 foto ≤ 5 MB, resize maks 1600 px & strip EXIF) | Wajib terhubung KK (`403` bila tidak, tidak ada pengaduan anonim). Status awal `diterima`, `is_public = false`, audit `complaint.created`, redirect ke `/pengaduan/{aduan}`. |
 
-### 4.2zh `Pengurus/Pengaduan/Index` — `GET /pengurus/pengaduan` (FE-ADU-02, BE-50)
+### 4.2zh `Pengurus/Pengaduan/Index` — `GET /pengurus/pengaduan`
 
 Akses: **Sekretaris dan Ketua** (`ComplaintPolicy::viewAnyPengurus`). Warga dan Bendahara ditolak `403`. Menu `'pengaduan.antrian'` muncul di `nav.items` untuk Sekretaris dan Ketua.
 
@@ -1898,7 +1898,7 @@ Aksi:
 | Ubah status & tanggapi | `POST /pengurus/pengaduan/{aduan}/status` | `{ status, response, photo? }` (multipart) | Khusus S/K. Transisi sah: `diterima → diproses|ditolak`, `diproses → selesai|ditolak`. `response` wajib; foto penyelesaian opsional (≤ 5 MB, resize 1600 px). Audit `complaint.status_updated`, kirim notifikasi in-app `ComplaintUpdated` ke pelapor setelah commit (tanpa WA). |
 | Tandai publik / privat | `POST /pengurus/pengaduan/{aduan}/publik` | `{ is_public: boolean }` | Khusus S/K. Mengubah `is_public` kapan saja, audit `complaint.visibility_updated`. |
 
-### 4.2zi `Inventaris/Index` & `Inventaris/Show` — `GET /inventaris`, `GET /inventaris/{barang}` (FE-INV-01, BE-51)
+### 4.2zi `Inventaris/Index` & `Inventaris/Show` — `GET /inventaris`, `GET /inventaris/{barang}`
 
 Akses: semua akun login yang sudah melewati ganti sandi. Katalog menampilkan barang aktif beserta ketersediaan unit berdasarkan rentang tanggal filter (`start_date`, `end_date`, default hari ini zona `Asia/Makassar`). Jadwal terpakai pada `Inventaris/Show` hanya menampilkan rentang tanggal, jumlah unit, dan status (`disetujui`/`dipinjam`) **tanpa identitas peminjam**. Akses `/inventaris/{barang}` untuk barang nonaktif oleh warga/Bendahara menjawab `404`. Aksi batal peminjaman lintas KK menjawab `404`.
 
@@ -1936,7 +1936,7 @@ Aksi warga:
 | Ajukan peminjaman | `POST /peminjaman` | `{ item_public_id, quantity, start_date, end_date, purpose }` | Wajib terhubung KK (`403` bila tidak). Cek stok dengan `FOR UPDATE` pada `inventory_items`; ditolak `422` bila `booked + quantity > total_units` atau barang nonaktif. Status awal `diajukan`, audit `inventory_loan.requested`, redirect ke `/inventaris?tab=peminjaman`. |
 | Batalkan peminjaman sendiri | `POST /peminjaman/{pinjam}/batal` | — | Hanya milik KK sendiri (KK lain → `404`). Diizinkan selama status `diajukan` atau `disetujui` (status lain → `422`). Audit `inventory_loan.cancelled`. |
 
-### 4.2zj `Pengurus/Inventaris/Index` — `GET /pengurus/inventaris` (FE-INV-02, BE-51)
+### 4.2zj `Pengurus/Inventaris/Index` — `GET /pengurus/inventaris`
 
 Akses: **Sekretaris dan Ketua** (`InventoryItemPolicy::manage`). Warga dan Bendahara ditolak `403`. Menu `'inventaris.kelola'` muncul di `nav.items` dan badge `counts.peminjaman_menunggu` muncul di shared props untuk Sekretaris dan Ketua.
 
@@ -1969,7 +1969,7 @@ Aksi pengurus (khusus S/K):
 | Tandai dikembalikan | `POST /pengurus/peminjaman/{pinjam}/dikembalikan` | `{ return_condition, return_note?, update_item_condition? }` | Hanya status `dipinjam`. Mengisi `returned_at`, `return_condition`, `return_note`. Jika `update_item_condition: true`, memperbarui `inventory_items.condition` dalam transaksi yang sama. Audit `inventory_loan.returned`. |
 
 
-### 4.2zk `Pengurus/Dashboard` — `GET /pengurus/dashboard` (FE-DSB-01, BE-53)
+### 4.2zk `Pengurus/Dashboard` — `GET /pengurus/dashboard`
 
 Akses: **khusus Ketua RT** (`Gate::authorize('view-dashboard')` dan middleware `can:view-dashboard`). Warga, Sekretaris, Bendahara, maupun Sekretaris+Bendahara ditolak `403`. Menu `'dashboard'` muncul di `nav.items` hanya untuk Ketua. Seluruh angka dihitung oleh service modul asal (`DocumentRequestSummaryService`, `CashBalanceService`, `ArrearsCalculator`, `PopulationStatisticsService`) tanpa logika hitung ganda.
 
@@ -1992,7 +1992,7 @@ export interface PengurusDashboardProps {
     dues_compliance: {
       eligible_households: number;
       paid_households: number;
-      paid_percentage: number; // % KK lunas bulan berjalan (FR-DSB-02)
+      paid_percentage: number; // % KK lunas bulan berjalan
     };
     arrears: {
       total_amount: number;            // rupiah, identik dengan summary.total_arrears_amount di Pengurus/Iuran/Tunggakan
@@ -2005,52 +2005,52 @@ export interface PengurusDashboardProps {
 }
 ```
 
-### 4.3 `Error` — semua route (FE-ERR-01)
+### 4.3 `Error` — semua route
 
 Props: `{ status: 403 | 404 | 500 | 503 }`. Hanya dirender saat `APP_DEBUG=false`; saat debug, Laravel menampilkan halaman error bawaan. Status 419 (halaman kedaluwarsa) tidak memakai halaman ini, tetapi redirect kembali dengan `flash.toast = { type: 'error', message }`. Permintaan JSON tidak terpengaruh. Dijaga oleh `tests/Feature/ErrorPageTest.php`.
 
 ## 5. Daftar kontrak
 
-Status: `belum` (belum ditulis), `draf` (ditulis, belum ada kode), `final` (kode dan test `assertInertia` sudah ada). Kontrak ditulis oleh tiket BE yang tercantum (`docs/tickets/be/`).
+Setiap kontrak di bawah sudah punya kode dan test `assertInertia`.
 
-| Komponen | Route | Layar FE | Ditulis oleh | Status |
-|---|---|---|---|---|
-| `Auth/Login` | `/login` | FE-AUTH-01 | BE-10 | final |
-| `Akun/KataSandi` | `/akun/kata-sandi` | FE-AUTH-02 | BE-10 | final |
-| `Akun/Notifikasi` | `/notifikasi` | FE-AUTH-03 | BE-23 | final |
-| `Pengurus/Akun/Index` | `/pengurus/akun` | FE-AUTH-04, 05 | BE-10, BE-11 | final |
-| `Pengurus/Audit/Index` | `/pengurus/audit` | FE-AUTH-06 | BE-12 | final |
-| `Error` | — | FE-ERR-01 | BE-01 | final |
-| `Keluarga/Show` | `/keluarga` | FE-WRG-01, 02 | BE-13, BE-15 | final |
-| `Pengurus/Kk/Index` | `/pengurus/kk` | FE-WRG-03 | BE-13 | final |
-| `Pengurus/Kk/Show` | `/pengurus/kk/{kk}` | FE-WRG-04, 05, FE-IUR-05 | BE-13, BE-14, BE-32 | final |
-| `Pengurus/Perubahan/Index` | `/pengurus/perubahan` | FE-WRG-06 | BE-15 | final |
-| `Pengurus/Impor/Index` | `/pengurus/impor` | FE-WRG-07 | BE-16 | final |
-| `Statistik/Index` | `/statistik` | FE-WRG-08 | BE-41 | final |
-| `Dokumen/Index` | `/surat` | FE-DOK-01 | BE-21 | final |
-| `Dokumen/Create` | `/surat/baru/{jenis}` | FE-DOK-02 | BE-21 | final |
-| `Dokumen/Show` | `/surat/{pengajuan}` | FE-DOK-03 | BE-21, BE-22 | final |
-| `Pengurus/Dokumen/Index` | `/pengurus/surat` | FE-DOK-04 | BE-21 | final |
-| `Pengurus/Dokumen/Show` | `/pengurus/surat/{pengajuan}` | FE-DOK-05 | BE-21, BE-22, BE-23 | final |
-| `Pengurus/JenisSurat/Index` | `/pengurus/jenis-surat` | FE-DOK-06, 08 | BE-20 | final |
-| `Pengurus/JenisSurat/Edit` | `/pengurus/jenis-surat/{jenis}` | FE-DOK-07 | BE-20 | final |
-| `Pengurus/WhatsApp/Index` | `/pengurus/whatsapp` | FE-DOK-09 | BE-23 | final |
-| `Iuran/Index` | `/iuran` | FE-IUR-01 | BE-32 | final |
-| `Pengurus/Iuran/Pembayaran` | `/pengurus/iuran/pembayaran` | FE-IUR-02 | BE-31 | final |
-| `Pengurus/Iuran/Tunggakan` | `/pengurus/iuran/tunggakan` | FE-IUR-03 | BE-32 | final |
-| `Pengurus/Iuran/Jenis` | `/pengurus/iuran/jenis` | FE-IUR-04 | BE-30 | final |
-| `Pengurus/Kas/Index` | `/pengurus/kas` | FE-KAS-01 | BE-33 | final |
-| `Pengurus/LaporanKas/Index` | `/pengurus/laporan-kas` | FE-KAS-02 | BE-33 | final |
-| `LaporanKas/Index`, `LaporanKas/Show` | `/laporan-kas`, `/laporan-kas/{bulan}` | FE-KAS-03 | BE-33 | final |
-| `Pengurus/Bansos/Program` | `/pengurus/bansos/program` | FE-BNS-01 | BE-40 | final |
-| `Pengurus/Bansos/Kelayakan` | `/pengurus/bansos/program/{program}` | FE-BNS-02 | BE-40 | final |
-| `Beranda` | `/` | FE-INF-01 | BE-41 | final |
-| `Pengumuman/Show` | `/pengumuman/{id}` | FE-INF-02 | BE-41 | final |
-| `Kegiatan/Index`, `Kegiatan/Show` | `/kegiatan`, `/kegiatan/{kegiatan}` | FE-INF-03, 06 | BE-41, BE-52 | final |
-| `KontakDarurat/Index` | `/kontak-darurat` | FE-INF-04 | BE-41 | final |
-| `Pengurus/Informasi/Pengumuman`, `Kegiatan`, `KegiatanKehadiran`, `KontakDarurat` | `/pengurus/pengumuman…`, `/pengurus/kegiatan…`, `/pengurus/kontak-darurat…` | FE-INF-05 | BE-41 | final |
-| `Pengaduan/Index`, `Pengaduan/Show` | `/pengaduan`, `/pengaduan/{aduan}` | FE-ADU-01 | BE-50 | final |
-| `Pengurus/Pengaduan/Index` | `/pengurus/pengaduan` | FE-ADU-02 | BE-50 | final |
-| `Inventaris/Index`, `Inventaris/Show` | `/inventaris`, `/inventaris/{barang}` | FE-INV-01 | BE-51 | final |
-| `Pengurus/Inventaris/Index` | `/pengurus/inventaris` | FE-INV-02 | BE-51 | final |
-| `Pengurus/Dashboard` | `/pengurus/dashboard` | FE-DSB-01 | BE-53 | final |
+| Komponen | Route |
+|---|---|
+| `Auth/Login` | `/login` |
+| `Akun/KataSandi` | `/akun/kata-sandi` |
+| `Akun/Notifikasi` | `/notifikasi` |
+| `Pengurus/Akun/Index` | `/pengurus/akun` |
+| `Pengurus/Audit/Index` | `/pengurus/audit` |
+| `Error` | — |
+| `Keluarga/Show` | `/keluarga` |
+| `Pengurus/Kk/Index` | `/pengurus/kk` |
+| `Pengurus/Kk/Show` | `/pengurus/kk/{kk}` |
+| `Pengurus/Perubahan/Index` | `/pengurus/perubahan` |
+| `Pengurus/Impor/Index` | `/pengurus/impor` |
+| `Statistik/Index` | `/statistik` |
+| `Dokumen/Index` | `/surat` |
+| `Dokumen/Create` | `/surat/baru/{jenis}` |
+| `Dokumen/Show` | `/surat/{pengajuan}` |
+| `Pengurus/Dokumen/Index` | `/pengurus/surat` |
+| `Pengurus/Dokumen/Show` | `/pengurus/surat/{pengajuan}` |
+| `Pengurus/JenisSurat/Index` | `/pengurus/jenis-surat` |
+| `Pengurus/JenisSurat/Edit` | `/pengurus/jenis-surat/{jenis}` |
+| `Pengurus/WhatsApp/Index` | `/pengurus/whatsapp` |
+| `Iuran/Index` | `/iuran` |
+| `Pengurus/Iuran/Pembayaran` | `/pengurus/iuran/pembayaran` |
+| `Pengurus/Iuran/Tunggakan` | `/pengurus/iuran/tunggakan` |
+| `Pengurus/Iuran/Jenis` | `/pengurus/iuran/jenis` |
+| `Pengurus/Kas/Index` | `/pengurus/kas` |
+| `Pengurus/LaporanKas/Index` | `/pengurus/laporan-kas` |
+| `LaporanKas/Index`, `LaporanKas/Show` | `/laporan-kas`, `/laporan-kas/{bulan}` |
+| `Pengurus/Bansos/Program` | `/pengurus/bansos/program` |
+| `Pengurus/Bansos/Kelayakan` | `/pengurus/bansos/program/{program}` |
+| `Beranda` | `/` |
+| `Pengumuman/Show` | `/pengumuman/{id}` |
+| `Kegiatan/Index`, `Kegiatan/Show` | `/kegiatan`, `/kegiatan/{kegiatan}` |
+| `KontakDarurat/Index` | `/kontak-darurat` |
+| `Pengurus/Informasi/Pengumuman`, `Kegiatan`, `KegiatanKehadiran`, `KontakDarurat` | `/pengurus/pengumuman…`, `/pengurus/kegiatan…`, `/pengurus/kontak-darurat…` |
+| `Pengaduan/Index`, `Pengaduan/Show` | `/pengaduan`, `/pengaduan/{aduan}` |
+| `Pengurus/Pengaduan/Index` | `/pengurus/pengaduan` |
+| `Inventaris/Index`, `Inventaris/Show` | `/inventaris`, `/inventaris/{barang}` |
+| `Pengurus/Inventaris/Index` | `/pengurus/inventaris` |
+| `Pengurus/Dashboard` | `/pengurus/dashboard` |

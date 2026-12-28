@@ -1,4 +1,4 @@
-# Runbook Deploy Nusawarga di VPS (BE-60)
+# Runbook Deploy Nusawarga di VPS
 
 Panduan deploy, smoke test, dan rollback untuk dua mode runtime container yang sejajar:
 1. **Mode Podman Rootless + Quadlet** (VPS pribadi dengan Cloudflare Tunnel → Traefik → PostgreSQL 17 terpusat).
@@ -111,7 +111,7 @@ Mengikuti standar deployment VPS (`1 Linux user rootless per environment`, bind 
    ```bash
    podman exec nusawarga-app php artisan db:seed --class=DocumentTypeSeeder --force
    podman exec nusawarga-app php artisan db:seed --class=CashCategorySeeder --force
-   # Buat akun awal atau tetapkan Ketua lewat nusawarga:ketua:assign sesuai BE-11.
+   # Buat akun awal atau tetapkan Ketua lewat nusawarga:ketua:assign.
    ```
 
 ### A.3. Smoke Test (Podman)

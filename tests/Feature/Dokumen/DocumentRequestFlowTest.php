@@ -383,7 +383,7 @@ test('alur lengkap: ajukan -> perlu perbaikan -> kirim ulang -> verifikasi -> se
             ->where('pengajuan.pemohon.nik.last4', $resident->nik_last4)
         );
 
-    // Simulasi status dicetak (BE-22 akan mengisi ini saat cetak PDF)
+    // Simulasi status dicetak
     $docRequest->update(['status' => DocumentRequestStatus::Dicetak, 'printed_count' => 1]);
 
     // Tandai diteruskan RW (tidak mengubah status)

@@ -1,4 +1,4 @@
-# Security & Privacy (WBS 1.4.10)
+# Security & Privacy
 
 ## 1. Klasifikasi data
 
@@ -22,8 +22,6 @@
 | Pencarian | Hanya exact match: input dinormalisasi, di-HMAC, lalu dicari di `*_bidx`. Tidak ada pencarian sebagian NIK |
 | Tampilan | Default termasking (`•••• •••• •••• 0001`, memakai `*_last4`). Membuka nilai lengkap membutuhkan aksi eksplisit, tercatat di audit `*.nik_revealed` / `*.kk_revealed` |
 | Rotasi kunci data | Artisan `nusawarga:crypto:rotate` membaca nilai dengan kunci lama (`DATA_ENCRYPTION_KEY_PREVIOUS`) dan menulis ulang dengan kunci baru secara bertahap |
-
-Catatan jadwal: skema kolom (`*_encrypted`, `*_bidx`, `*_last4`) dan cast sudah dipakai sejak **iterasi 1**. Pekerjaan iterasi 2 (WBS 1.4.10.3) meliputi enkripsi file, rotasi kunci, verifikasi bahwa tidak ada plaintext di database atau dump, dan uji.
 
 **Kunci tidak pernah** masuk Git, log, backup database, atau respons ke klien. Kunci disimpan di `.env` production dengan izin `600` dan **dicadangkan terpisah** dari backup data (lihat `operations.md`). Tanpa kunci, backup tidak berguna. Kunci yang bocor bersama backup sama dengan backup tanpa enkripsi.
 

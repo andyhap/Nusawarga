@@ -118,7 +118,7 @@ return [
             'timezone' => env('APP_TIMEZONE', 'Asia/Makassar'),
         ],
 
-        // Koneksi khusus pg_dump oleh spatie/laravel-backup (BE-61).
+        // Koneksi khusus pg_dump oleh spatie/laravel-backup.
         // Menghasilkan arsip format custom (-Fc) tanpa owner/privileges agar mudah dipulihkan
         // pada lingkungan target yang memiliki nama role berbeda.
         'pgsql_backup' => [

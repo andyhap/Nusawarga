@@ -48,3 +48,11 @@ yarn-error.log
 *.pdf
 *.docx
 /docs/dokumentasi-internal
+
+# Catatan kerja internal: tiket, log keputusan, PRD, dan backlog.
+# Disimpan di mesin pemilik saja, tidak masuk repositori publik.
+/docs/tickets/
+/docs/decisions.md
+/docs/prd-backend.md
+/docs/prd-frontend.md
+/docs/backlog-frontend.md

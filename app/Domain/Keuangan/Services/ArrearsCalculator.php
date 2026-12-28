@@ -277,7 +277,7 @@ final class ArrearsCalculator
     }
 
     /**
-     * Persentase KK aktif yang lunas penuh pada bulan M (untuk laporan bulanan BE-33 & dashboard BE-53).
+     * Persentase KK aktif yang lunas penuh pada bulan M (untuk laporan kas bulanan dan dashboard Ketua).
      *
      * @return array{eligible_households: int, paid_households: int, paid_percentage: float}
      */

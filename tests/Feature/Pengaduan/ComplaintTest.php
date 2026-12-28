@@ -62,7 +62,7 @@ function createComplaintResident(string $name, string $address, string $kkSuffix
     return compact('household', 'resident', 'user');
 }
 
-test('warga dapat mengirim pengaduan dengan maks 3 foto dan selalu tercatat pelapornya (FR-ADU-01)', function () {
+test('warga dapat mengirim pengaduan dengan maks 3 foto dan selalu tercatat pelapornya', function () {
     Storage::fake('local');
 
     $pelapor = createComplaintResident('Budi Pelapor', 'Jl. Mawar No. 11', '0101', '0101');
@@ -140,7 +140,7 @@ test('warga dapat mengirim pengaduan dengan maks 3 foto dan selalu tercatat pela
     ])->assertSessionHasErrors('photos.0');
 });
 
-test('visibilitas per peran, 404 lintas KK, dan tampilan publik tanpa identitas pelapor (FR-ADU-02)', function () {
+test('visibilitas per peran, 404 lintas KK, dan tampilan publik tanpa identitas pelapor', function () {
     Storage::fake('local');
 
     $pelapor = createComplaintResident('Rahasia Nama Pelapor', 'Jl. Rahasia No. 99', '0201', '0201');
@@ -275,7 +275,7 @@ test('visibilitas per peran, 404 lintas KK, dan tampilan publik tanpa identitas 
         ->assertNotFound();
 });
 
-test('alur status pengaduan, tanggapan wajib, foto penyelesaian, dan notifikasi in-app tanpa WA (FR-ADU-03)', function () {
+test('alur status pengaduan, tanggapan wajib, foto penyelesaian, dan notifikasi in-app tanpa WA', function () {
     Storage::fake('local');
 
     $pelapor = createComplaintResident('Siti Pelapor', 'Jl. Anggrek No. 5', '0301', '0301');
