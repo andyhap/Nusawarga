@@ -160,6 +160,8 @@ Prasyarat:
 - Bun (`1.4.x`)
 - PostgreSQL 17 (ekstensi `citext` dan `pg_trgm`)
 
+Opsional, repositori menyediakan development shell Nix dengan versi `nixpkgs` yang dikunci di `flake.lock`. Jika Nix, `direnv`, dan `nix-direnv` sudah terpasang, jalankan `direnv allow` sekali agar shell aktif otomatis saat masuk ke direktori repo; tanpa `direnv`, jalankan `nix-shell`. Alternatifnya, jalankan `nix develop` dengan fitur flakes diaktifkan. Shell ini menyediakan toolchain saja; PostgreSQL tetap perlu disiapkan terpisah dan dependensi proyek dipasang dari lockfile seperti biasa.
+
 1. Clone repositori dan pasang dependensi dari lockfile:
    ```bash
    git clone https://github.com/andyhap/Nusawarga.git

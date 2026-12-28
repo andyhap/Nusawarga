@@ -6,6 +6,13 @@ Format entri: tanggal, keputusan, alasan singkat, dokumen yang terdampak.
 
 ---
 
+## 2026-12-28 — Shell pengembangan Nix dengan toolchain terkunci
+
+- Shell host opsional disediakan lewat `shell.nix` dan `flake.nix`; revisi `nixpkgs` dipatok oleh `flake.lock`, sehingga clone di mesin yang mendukung Nix mendapatkan toolchain yang sama.
+- `.envrc` mengaktifkan shell tersebut melalui `direnv`/`nix-shell`; `nix develop` juga tersedia bagi pengguna yang mengaktifkan flakes. Mesin tanpa Nix tetap memakai langkah instalasi host atau Docker Compose.
+- Shell hanya menyediakan PHP, Composer, Bun, dan klien PostgreSQL. Dependensi aplikasi tetap memakai `composer.lock` dan `bun.lock`; server PostgreSQL tetap disiapkan terpisah.
+- Terdampak: `flake.nix`, `flake.lock`, `shell.nix`, `.envrc`, `AGENTS.md`, `README.md`, `system-design/operations.md`.
+
 ## 2026-12-20 — Aturan gerak UI: halus, sekali jalan, menghormati reduced-motion
 
 - Animasi hanya dipakai sebagai umpan balik kecil: ikon menu (sidebar, sheet "Menu", bottom nav) saat hover, fokus keyboard, tap, dan saat item jadi aktif, serta ikon `EmptyState` saat tampil (`FE-61`).
