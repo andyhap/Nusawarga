@@ -59,6 +59,7 @@ use App\Policies\UserPolicy;
 use App\Policies\WhatsAppMessagePolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -104,6 +105,16 @@ class AppServiceProvider extends ServiceProvider
         $this->configurePrivateFiles();
         $this->configureEvents();
         $this->configureRateLimiting();
+        $this->configureDevCommands();
+    }
+
+    /**
+     * `composer run dev` memproses antrean yang sama dengan worker di Compose dan Quadlet.
+     * Notifikasi in-app dan WhatsApp masuk ke antrean `notifications`.
+     */
+    protected function configureDevCommands(): void
+    {
+        DevCommands::artisan('queue:listen --queue=notifications,default --tries=1 --timeout=0', 'queue');
     }
 
     protected function configureDefaults(): void
