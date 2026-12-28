@@ -8,6 +8,8 @@
 | staging | **Data dummy** (tidak pernah data warga asli) | `staging.<domain>` atau `staging-nusawarga.<domain>` | `log` atau nomor uji | Dipakai untuk UAT. Akses dibatasi (HTTP basic auth di Nginx/Traefik atau Cloudflare Access + login aplikasi). Di belakang Cloudflare Universal SSL, gunakan subdomain satu level |
 | production | Data asli (atau uji awal sebelum rilis resmi) | `<domain>` (awal: `nusawarga.malp.web.id`) | provider terpilih (awal: `log`) | |
 
+Untuk pengembangan langsung di host, tersedia shell Nix opsional yang mengunci revisi `nixpkgs` melalui `flake.lock`. Shell menyediakan PHP, Composer, Bun, dan klien PostgreSQL; shell ini tidak menjalankan server PostgreSQL. Aktivasi melalui `direnv allow`/`nix-shell` atau `nix develop` (flakes harus aktif). Dependensi aplikasi tetap dipasang dari `composer.lock` dan `bun.lock`.
+
 Aplikasi dirancang berjalan di **satu VPS yang dikelola sendiri** dengan dua opsi runtime container yang sejajar memakai **satu `Dockerfile` dan satu pasangan image GHCR**:
 1. **Docker Compose (`compose.prod.yaml`)** — konfigurasi universal untuk VPS standar (Docker Engine + Compose plugin, Nginx host + TLS Let's Encrypt/Certbot, service `db` PostgreSQL 17 di Compose atau DB eksternal).
 2. **Podman rootless + Quadlet (`deploy/podman/`)** — konfigurasi untuk VPS pengembang (1 Linux user rootless per environment, systemd `--user`, bind mount di `/home/<user>/data/`, image dipin `@sha256:<digest>`, trafik lewat Cloudflare Tunnel → Traefik `127.0.0.1:18080` → `127.0.0.1:18110`, dan PostgreSQL 17 terpusat via Tailscale).

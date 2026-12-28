@@ -43,8 +43,10 @@ Sections 1–4 and 6 are the cross-project baseline. Sections 5 and 7 are specif
 |---|---|---|
 | PHP dependencies | Composer | `composer.lock` |
 | Frontend assets (Vite, Vue, TypeScript) | Bun | `bun.lock` |
+| Optional host development shell | Nix Flakes (`nixpkgs`) | `flake.lock` |
 | Runtime target | PHP 8.4, PostgreSQL 17 (same in CI, on the VPS, and on the dev server) | — |
 
+- The optional Nix shell pins host tools only; application dependencies still come from `composer.lock` and `bun.lock`. Activate with `direnv allow` or `nix develop` (flakes enabled).
 - Install dependencies only from the lockfiles: `composer install` and `bun install --frozen-lockfile`.
 - Do not run `composer require/remove/update`, `bun add/remove/update`, or a plain `bun install`, and do not edit `composer.lock` or `bun.lock`, unless the user explicitly asks for a dependency change. The planned package list is in `docs/system-design/README.md` §4; it is a plan, not permission to install.
 - If a lockfile install fails, stop and report the error instead of regenerating the lockfile.
@@ -110,6 +112,7 @@ Valid since `BE-03`. Update this list when they change.
 | Purpose | Command |
 |---|---|
 | Install | `composer install` and `bun install --frozen-lockfile` |
+| Optional pinned host toolchain | `direnv allow` or `nix develop` (flakes enabled; tool versions pinned by `flake.lock`) |
 | Dev server | `composer run dev` (needs `.env`; on this workstation PostgreSQL runs on the infra server, credentials in `~/.config/nusawarga/db.env`) |
 | Tests | `php artisan test` (Pest; runs on `nusawarga_test` through the `pgsql_migrate` connection). New tests use Pest syntax; `tests/Pest.php` applies `RefreshDatabase` in `tests/Feature` |
 | Migrations | `php artisan migrate --database=pgsql_migrate` (never with the runtime `nusawarga_app` user, which has no DDL rights) |

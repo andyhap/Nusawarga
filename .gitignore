@@ -32,6 +32,7 @@ yarn-error.log
 /.claude
 /.codex
 /.cursor
+/.direnv
 /.factory
 /.grok
 /.junie
@@ -46,3 +47,4 @@ yarn-error.log
 # Dokumen sumber (tidak dilacak Git)
 *.pdf
 *.docx
+/docs/dokumentasi-internal
