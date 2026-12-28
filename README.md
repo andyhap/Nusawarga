@@ -9,6 +9,7 @@ Proyek ini awalnya dibangun untuk kebutuhan operasional **RT 66 Sangatta Utara, 
 
 ## Daftar Isi
 
+- [Status Proyek](#status-proyek)
 - [Fitur Utama](#fitur-utama)
 - [Peran Pengguna](#peran-pengguna)
 - [Keamanan dan Privasi](#keamanan-dan-privasi)
@@ -20,7 +21,20 @@ Proyek ini awalnya dibangun untuk kebutuhan operasional **RT 66 Sangatta Utara, 
 - [Struktur Direktori](#struktur-direktori)
 - [Dokumentasi Teknis](#dokumentasi-teknis)
 - [Kontribusi](#kontribusi)
+- [Melaporkan Celah Keamanan](#melaporkan-celah-keamanan)
 - [Lisensi](#lisensi)
+
+## Status Proyek
+
+Semua modul di bagian [Fitur Utama](#fitur-utama) sudah selesai dan lulus pengujian otomatis di PostgreSQL 17 serta uji end-to-end memakai data dummy di layar 360 px dan 1280 px. Aplikasi belum dipakai warga dengan data asli. Beberapa hal masih perlu Anda ketahui sebelum memasangnya:
+
+| Bagian | Kondisi saat ini |
+|---|---|
+| Deploy production | Dockerfile, Docker Compose, unit Podman Quadlet, dan runbook sudah ada di repositori, tetapi deploy di VPS dan uji rollback belum dijalankan. Langkahnya ada di [docs/runbooks/deploy-vps.md](docs/runbooks/deploy-vps.md). |
+| Backup ke Cloudflare R2 | Jadwal backup dan enkripsi arsip sudah diuji otomatis. Uji pemulihan dari bucket R2 sungguhan belum dilakukan. Langkahnya ada di [docs/runbooks/backup-restore.md](docs/runbooks/backup-restore.md). |
+| Notifikasi WhatsApp | Hanya driver `log` yang tersedia. Pesan ditulis ke log dan tidak terkirim ke warga sampai driver penyedia WhatsApp ditambahkan ([docs/system-design/integrations.md](docs/system-design/integrations.md)). Notifikasi in-app sudah berjalan. |
+| Zona waktu | Tanggal dan jam selalu tampil dalam WITA (`Asia/Makassar`). |
+| Data awal surat | Pengaturan Surat dan templat 5 jenis surat bawaan masih berisi contoh RT 66 Sangatta Utara dan perlu diubah lewat aplikasi (lihat [Konfigurasi dan Adaptasi untuk RT Lain](#konfigurasi-dan-adaptasi-untuk-rt-lain)). |
 
 ## Fitur Utama
 
@@ -244,7 +258,7 @@ bun run build
 composer run ci:check
 ```
 
-Setiap pull request dan push ke branch `main` atau `staging` otomatis diuji oleh GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
+Setiap pull request dan push ke branch `main` atau `staging` otomatis diuji oleh GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)). Image container tidak dibangun dari push biasa. Image production dibangun saat tag rilis `v*` di-push, dan image staging dibangun manual dari tab Actions ([.github/workflows/image.yml](.github/workflows/image.yml)).
 
 ## Deployment dan Backup
 
@@ -273,7 +287,7 @@ database/
   seeders/              Seeder kategori kas dan jenis surat awal
 deploy/                 Konfigurasi Docker Compose production, Podman Quadlet, dan skrip deploy
 docker/                 Konfigurasi PHP-FPM, Nginx, dan skrip init PostgreSQL 3 role
-docs/                   Keputusan proyek, PRD, rancangan sistem, tiket, dan runbook
+docs/                   Rancangan sistem, pedoman backend/frontend, dan runbook
 resources/js/           Halaman Vue 3, komponen UI, layout, dan tipe TypeScript
 tests/                  Suite uji fitur dan unit berbasis Pest
 ```
@@ -282,11 +296,10 @@ tests/                  Suite uji fitur dan unit berbasis Pest
 
 Dokumentasi lengkap proyek tersimpan di direktori `docs/`:
 
-- [docs/decisions.md](docs/decisions.md): log keputusan teknis dan produk (entri terbaru menjadi acuan utama).
-- [docs/prd-backend.md](docs/prd-backend.md) dan [docs/prd-frontend.md](docs/prd-frontend.md): kebutuhan fungsional, kriteria penerimaan, dan spesifikasi layar.
 - [docs/system-design/README.md](docs/system-design/README.md): arsitektur, model data, matriks otorisasi, state machine, keamanan, integrasi, rute, operasional, dan kontrak halaman Inertia (`pages.md`).
 - [docs/runbooks/deploy-vps.md](docs/runbooks/deploy-vps.md) dan [docs/runbooks/backup-restore.md](docs/runbooks/backup-restore.md): panduan operasional server, deploy, rollback, dan uji pemulihan.
-- [AGENTS.md](AGENTS.md): konvensi kode, aturan toolchain, dan alur kerja repositori.
+- [docs/backend.md](docs/backend.md) dan [docs/frontend.md](docs/frontend.md): prinsip rekayasa dan keamanan untuk kode server dan antarmuka.
+- [AGENTS.md](AGENTS.md): konvensi kode, aturan toolchain, dan perintah pemeriksaan untuk agen koding.
 
 ## Kontribusi
 
@@ -297,6 +310,10 @@ Kontribusi dalam bentuk perbaikan bug, peningkatan dokumentasi, maupun dukungan 
 3. Jangan pernah memasukkan data warga asli (NIK, No. KK, nama, atau nomor telepon asli) ke dalam seeder, fixture, pengujian, atau tangkapan layar. Gunakan data fiktif yang jelas.
 4. Jangan memodifikasi `composer.lock` atau `bun.lock` kecuali perubahan dependensi memang diperlukan dan dijelaskan di pull request.
 5. Pastikan seluruh pemeriksaan lulus (`composer run ci:check`) sebelum membuka pull request.
+
+## Melaporkan Celah Keamanan
+
+Jangan laporkan celah keamanan lewat issue publik. Ikuti langkah di [SECURITY.md](SECURITY.md) untuk mengirim laporan secara privat.
 
 ## Lisensi
 

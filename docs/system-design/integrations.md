@@ -1,8 +1,8 @@
 # Integrations
 
-## 1. WhatsApp (WBS 1.4.9)
+## 1. WhatsApp
 
-Penyedia belum dipilih (lihat PRD §8), sehingga kode bergantung pada antarmuka, bukan pada provider tertentu.
+Penyedia WhatsApp belum dipilih, sehingga kode bergantung pada antarmuka, bukan pada provider tertentu.
 
 ```php
 interface WhatsAppSender
@@ -67,7 +67,7 @@ Jumlah notifikasi yang belum dibaca dibagikan lewat prop Inertia. Notifikasi ber
 - Mode pratinjau warga: watermark CSS diagonal + blok tanda tangan diganti teks "Pratinjau — bukan dokumen resmi".
 - PDF dibuat on-the-fly dan tidak disimpan. Cetak ulang selalu identik karena `template_id` dan `applicant_snapshot` (data pemohon yang dibekukan saat **disetujui**) tercatat. Perubahan data warga setelahnya tidak mengubah isi surat yang sudah sah.
 
-## 4. Impor data awal (Excel/CSV, WBS 1.4.1.2)
+## 4. Impor data awal (Excel/CSV)
 
 - Templat `.xlsx` diunduh dari aplikasi. Satu baris = satu anggota keluarga, dikelompokkan per No. KK. Kolom-kolomnya: No. KK, alamat, status domisili, nomor WA, NIK, nama, hubungan, tempat/tgl lahir, JK, agama, status kawin, pendidikan, pekerjaan, kewarganegaraan, gol. darah, ayah, ibu, dan username (opsional).
 - Dibaca dengan `openspout` secara streaming. Batasnya 5 MB dan 5.000 baris.

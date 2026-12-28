@@ -11,7 +11,7 @@ use Spatie\Backup\Events\BackupHasFailed;
 use Spatie\Backup\Tasks\Backup\DbDumperFactory;
 use Spatie\DbDumper\Databases\PostgreSql;
 
-it('menyetel disk r2_backup, koneksi pgsql_backup, enkripsi AES-256, dan retensi FR-SEC-05', function (): void {
+it('menyetel disk r2_backup, koneksi pgsql_backup, enkripsi AES-256, dan retensi backup', function (): void {
     $r2Disk = config('filesystems.disks.r2_backup');
     expect($r2Disk)->toBeArray()
         ->and($r2Disk['driver'])->toBe('s3')

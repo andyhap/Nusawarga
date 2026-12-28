@@ -392,7 +392,7 @@ function confirmToggleActive(): void {
     );
 }
 
-// Role management (FE-12)
+// Role management
 const manageableRoleAccounts = computed(() =>
     props.accounts.data.filter((account) => account.can.manage_roles),
 );
@@ -495,7 +495,7 @@ function confirmRoleChange(): void {
     );
 }
 
-// Ketua handover (FE-12)
+// Ketua handover
 const handoverForm = useForm({
     target_user_public_id: '',
 });

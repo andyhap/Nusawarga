@@ -1,0 +1,98 @@
+# Build dan push image GHCR sesuai docs/system-design/operations.md §8.
+# - Production: otomatis saat tag rilis `v*` di-push (misalnya v1.2.0).
+# - Staging: manual lewat tombol "Run workflow" di tab Actions, dari branch yang dipilih.
+name: Image
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Build & Push Image (GHCR)
+    needs: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Tentukan nama registry dan tag
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          owner="$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          short_sha="$(git rev-parse --short=12 HEAD)"
+          if [ "${EVENT_NAME}" = "push" ]; then
+            channel_tag="${REF_NAME}"
+            environment="production"
+          else
+            channel_tag="staging"
+            environment="staging"
+          fi
+          {
+            echo "owner=${owner}"
+            echo "short_sha=${short_sha}"
+            echo "channel_tag=${channel_tag}"
+            echo "environment=${environment}"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Login ke GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build dan push image app
+        id: push_app
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: app
+          push: true
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.owner }}/nusawarga-app:sha-${{ steps.meta.outputs.short_sha }}
+            ghcr.io/${{ steps.meta.outputs.owner }}/nusawarga-app:${{ steps.meta.outputs.channel_tag }}
+          cache-from: type=gha,scope=app
+          cache-to: type=gha,mode=max,scope=app
+
+      - name: Build dan push image web
+        id: push_web
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: web
+          push: true
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.owner }}/nusawarga-web:sha-${{ steps.meta.outputs.short_sha }}
+            ghcr.io/${{ steps.meta.outputs.owner }}/nusawarga-web:${{ steps.meta.outputs.channel_tag }}
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+      - name: Catat digest image di ringkasan workflow
+        run: |
+          {
+            echo "### GHCR Image Digests (${{ steps.meta.outputs.environment }} · \`${{ steps.meta.outputs.channel_tag }}\` · \`sha-${{ steps.meta.outputs.short_sha }}\`)"
+            echo ""
+            echo "- \`app\`: \`ghcr.io/${{ steps.meta.outputs.owner }}/nusawarga-app@${{ steps.push_app.outputs.digest }}\`"
+            echo "- \`web\`: \`ghcr.io/${{ steps.meta.outputs.owner }}/nusawarga-web@${{ steps.push_web.outputs.digest }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,4 +1,4 @@
-# Stack Docker Compose untuk staging/production di VPS (BE-60).
+# Stack Docker Compose untuk staging/production di VPS.
 # Memakai image pre-built dari GHCR (`IMAGE_REGISTRY` dan `IMAGE_TAG` diatur di .env
 # atau lewat deploy/scripts/deploy-docker.sh).
 #

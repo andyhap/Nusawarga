@@ -157,7 +157,7 @@ return [
         'strategy' => DefaultStrategy::class,
 
         /*
-         * Retensi sesuai FR-SEC-05 & docs/system-design/operations.md §6:
+         * Retensi sesuai docs/system-design/operations.md §6:
          * 7 harian, 4 mingguan, 1 bulanan (± 30 hari).
          */
         'default_strategy' => [

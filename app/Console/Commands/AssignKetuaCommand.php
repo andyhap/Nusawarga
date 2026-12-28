@@ -45,7 +45,7 @@ class AssignKetuaCommand extends Command
 
         if ($householdPublicId !== null) {
             if (! Schema::hasTable('households')) {
-                $this->error('Tabel households belum tersedia. Opsi --link-household dapat digunakan setelah BE-13.');
+                $this->error('Tabel households belum tersedia. Jalankan migrasi terlebih dahulu sebelum memakai opsi --link-household.');
 
                 return self::FAILURE;
             }

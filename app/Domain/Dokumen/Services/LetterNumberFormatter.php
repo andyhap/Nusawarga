@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Date;
 use InvalidArgumentException;
 
 /**
- * Validasi dan pemformatan nomor surat berdasarkan token FR-DOK-17:
+ * Validasi dan pemformatan nomor surat berdasarkan token format nomor surat:
  * `{seq}`, `{seq:N}`, `{kode}`, `{bulan_romawi}`, `{tahun}`.
  */
 final class LetterNumberFormatter

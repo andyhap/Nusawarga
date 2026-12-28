@@ -1,4 +1,4 @@
-# Data Model — ERD & Kamus Data (WBS 1.3.2)
+# Data Model: ERD & Kamus Data
 
 Target database: PostgreSQL 17 dengan ekstensi `citext`.
 

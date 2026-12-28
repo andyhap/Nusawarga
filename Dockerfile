@@ -35,7 +35,7 @@ RUN bun install --frozen-lockfile
 RUN bun run build
 
 # Image aplikasi: tanpa Bun, tanpa Composer, tanpa dev dependency.
-# Menyertakan postgresql-client (pg_dump 17 pada Debian Trixie) untuk BE-61 backup R2.
+# Menyertakan postgresql-client (pg_dump 17 pada Debian Trixie) untuk backup R2.
 FROM php-base AS app
 
 RUN apt-get update \

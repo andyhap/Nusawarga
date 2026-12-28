@@ -153,7 +153,7 @@ test('halaman Pengurus/Bansos/Program dan Pengurus/Bansos/Kelayakan memenuhi kon
     $hh1 = createHouseholdWithHead('Budi Santoso', 'Jl. Mawar No. 10', '6408040101902222');
     $hh2 = createHouseholdWithHead('Siti Aminah', 'Jl. Melati No. 20', '6408040101903333');
 
-    // FR-BNS-05: Status ditetapkan manual, tidak bergantung jumlah kriteria terpenuhi.
+    // Status ditetapkan manual, tidak bergantung jumlah kriteria terpenuhi.
     // Budi: 0/2 kriteria terpenuhi, tetap bisa ditetapkan 'penerima' secara manual.
     $this->put(route('pengurus.bansos.households.upsert', $hh1), [
         'program_public_id' => $program->public_id,

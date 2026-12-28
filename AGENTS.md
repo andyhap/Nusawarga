@@ -26,7 +26,7 @@ Sections 1–4 and 6 are the cross-project baseline. Sections 5 and 7 are specif
 - For frontend or browser-facing work, read `docs/frontend.md`.
 - For backend, data-storage, or server-side work, read `docs/backend.md`.
 - For work crossing boundaries (most Inertia features do), read both.
-- These files define general engineering and security principles. Concrete choices come from `docs/prd-backend.md` and `docs/system-design/`.
+- These files define general engineering and security principles. Concrete choices come from `docs/system-design/`.
 
 ## 4. Security Baseline
 
@@ -71,29 +71,18 @@ At completion, briefly report:
 
 ### 7.1 Where things are decided
 
-Read in this order. A later document never overrides an earlier one silently; if two disagree, stop and ask.
-
-1. `docs/decisions.md` — dated decision log. The newest entry wins.
-2. `docs/prd-backend.md` — requirements with IDs (`FR-*`, `NFR-*`), acceptance criteria, WBS codes, and iteration. Business rules, data, and permissions are decided here.
-3. `docs/system-design/` — how it is built: data model, authorization matrix, workflows, security, integrations, routes, operations. `pages.md` is the FE/BE contract for every Inertia page (props, forms, `can.*` flags).
-4. `docs/prd-frontend.md` — screens, navigation, shared components, status labels, and UI rules. It never overrides backend rules.
-5. `docs/tickets/` — backend tickets (`be/BE-xx-*.md`, board `be/PROGRESS.md`) and frontend tickets (`fe/FE-xx-*.md`, board `fe/PROGRESS.md`). Pick work from here.
-6. `docs/backend.md` and `docs/frontend.md` — general engineering principles.
-
-The source charter (`docs/Project Charter & WBS ... .pdf`) is background. Where it conflicts with the documents above, the documents above win, because they record decisions made after the charter.
+1. `docs/system-design/` decides how the system works: architecture, data model, authorization matrix, workflows, security, integrations, routes, and operations. `pages.md` is the FE/BE contract for every Inertia page (props, forms, `can.*` flags).
+2. `docs/runbooks/` describes server operations: deploy, rollback, backup, and restore.
+3. `docs/backend.md` and `docs/frontend.md` hold general engineering principles.
+4. The code and its tests are the final reference for behavior. If a document and the code disagree, stop and ask which one is correct.
 
 ### 7.2 How to take a task
 
-- Follow the ticket workflow in `docs/tickets/README.md`: take the top ticket under "Berikutnya" in `docs/tickets/be/PROGRESS.md` or `docs/tickets/fe/PROGRESS.md` whose dependencies are met (or the ticket the user names), set it to `doing`, and keep the ticket file and its `PROGRESS.md` in sync in the same change.
-- Work on one ticket at a time (one ticket per thread, unless tickets are continuous or explicitly worked on together such as `BE-02` and `BE-03`) and name its ID (for example `BE-04`) and the `FR-*` IDs it covers in the commit message or PR description.
-- Whenever a task needs an action that explicitly requires user permission under these rules (such as installing/changing Composer or Bun dependencies, running destructive commands, or moving a ticket to `done`), ask the user first whether they permit it instead of silently bypassing or working around it.
-- Keep the ticket's "Log kerja" current. If you stop before finishing, write where you stopped and the next step so another session can continue.
-- When you finish, fill in "Hasil", tick only verified criteria, and set the status to `review`. Only the user moves a ticket to `done`.
-- Problems found in a `done` ticket go to "Perbaikan dari tiket yang sudah selesai" in `PROGRESS.md` (or a `FIX-xx` ticket when large), not into an unrelated ticket.
-- Before coding, read the sections of `data-model.md`, `authorization.md`, and `workflows.md` that the task touches.
+- Treat the user's request as the task. Before coding, read the sections of `data-model.md`, `authorization.md`, and `workflows.md` that the task touches.
+- Whenever a task needs an action that explicitly requires user permission under these rules (such as installing or changing Composer or Bun dependencies, or running destructive commands), ask the user first instead of silently bypassing or working around it.
 - If the task needs a decision that no document covers, do not invent one. Ask, or implement the narrowest safe behavior and list it as an assumption in the final report.
-- When a decision changes, update the affected design document and add a dated entry to `docs/decisions.md` in the same change.
-- FE/BE boundary: a BE item that adds or changes a page writes its contract in `docs/system-design/pages.md` and covers it with a Pest `assertInertia` test. An FE item builds only from that contract; it never computes business values (arrears, balances, next status) or derives permissions from roles. Buttons follow the `can.*` flags. If the FE needs more data, change the contract first.
+- When a decision changes, update the affected design document in the same change.
+- FE/BE boundary: a change that adds or alters a page writes its contract in `docs/system-design/pages.md` and covers it with a Pest `assertInertia` test. Frontend code builds only from that contract; it never computes business values (arrears, balances, next status) or derives permissions from roles. Buttons follow the `can.*` flags. If the frontend needs more data, change the contract first.
 
 ### 7.3 Code conventions (summary of `docs/system-design/README.md`)
 
@@ -107,13 +96,13 @@ The source charter (`docs/Project Charter & WBS ... .pdf`) is background. Where 
 
 ### 7.4 Commands
 
-Valid since `BE-03`. Update this list when they change.
+Update this list when the commands change.
 
 | Purpose | Command |
 |---|---|
 | Install | `composer install` and `bun install --frozen-lockfile` |
 | Optional pinned host toolchain | `direnv allow` or `nix develop` (flakes enabled; tool versions pinned by `flake.lock`) |
-| Dev server | `composer run dev` (needs `.env`; on this workstation PostgreSQL runs on the infra server, credentials in `~/.config/nusawarga/db.env`) |
+| Dev server | `composer run dev` (needs `.env` pointing at a PostgreSQL 17 server with the three roles from `docs/system-design/operations.md`) |
 | Tests | `php artisan test` (Pest; runs on `nusawarga_test` through the `pgsql_migrate` connection). New tests use Pest syntax; `tests/Pest.php` applies `RefreshDatabase` in `tests/Feature` |
 | Migrations | `php artisan migrate --database=pgsql_migrate` (never with the runtime `nusawarga_app` user, which has no DDL rights) |
 | Static analysis | `vendor/bin/phpstan analyse` |
@@ -121,12 +110,12 @@ Valid since `BE-03`. Update this list when they change.
 | Frontend lint/format | `bun run check` (check), `bun run check:fix` (fix). Markdown is excluded from this formatter |
 | Frontend type check and build | `bun run types:check`, `bun run build` |
 | Regenerate route helpers | `php artisan wayfinder:generate --with-form` (also runs during the Vite build) |
-| Local stack | `docker compose up -d` (needs `.env` with `DB_SUPERUSER_PASSWORD`); migrate with `docker compose exec app php artisan migrate --database=pgsql_migrate`; rebuild after code changes with `docker compose up -d --build`. On this workstation Docker is rootless: set `APP_PORT` (and `FORWARD_DB_PORT` if 5432 is taken) to a port ≥ 1024, and run the stack from a separate checkout so the dev-server `.env` is not overwritten |
+| Local stack | `docker compose up -d` (needs `.env` with `DB_SUPERUSER_PASSWORD`); migrate with `docker compose exec app php artisan migrate --database=pgsql_migrate`; rebuild after code changes with `docker compose up -d --build`. With rootless Docker, set `APP_PORT` (and `FORWARD_DB_PORT` if 5432 is taken) to a port ≥ 1024, and run the stack from a separate checkout if your dev-server `.env` must not be overwritten |
 
 ### 7.5 Definition of done
 
-- Acceptance criteria in the PRD for the covered `FR-*` IDs are met.
+- The requested behavior works and matches `docs/system-design/`.
 - Feature tests cover the success path, validation failures, and every role in the authorization matrix that must be allowed or denied.
 - Pint, Larastan, the test suite, and the frontend build pass, or the report says which were skipped and why.
 - For pages: the contract in `pages.md` matches the code, the page works at 360 px and 1280 px wide, and `bunx vue-tsc --noEmit` passes.
-- Affected documents, `.env.example`, the ticket file, and the corresponding `PROGRESS.md` (`docs/tickets/be/PROGRESS.md` or `docs/tickets/fe/PROGRESS.md`) are updated.
+- Affected documents and `.env.example` are updated.

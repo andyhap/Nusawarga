@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 
 /**
- * Menghitung statistik agregat penduduk langsung dari basis data warga (FR-INF-05).
+ * Menghitung statistik agregat penduduk langsung dari basis data warga.
  *
  * Sel dengan jumlah 1 atau 2 selalu disupresi menjadi "<3" (count = null) untuk
  * mencegah re-identifikasi warga. Tidak pernah mengembalikan daftar nama.

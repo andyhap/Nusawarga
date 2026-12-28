@@ -67,7 +67,7 @@ This document defines reusable backend principles. It does not mandate a particu
 
 ## 8. Project-specific confirmed decisions (Nusawarga)
 
-For Nusawarga, follow `docs/prd-backend.md` and `docs/system-design/` (authoritative). Summary:
+For Nusawarga, follow `docs/system-design/` (authoritative). Summary:
 
 - Stack: Laravel 13 + PHP 8.4 monolith, Inertia 3 + Vue 3 (TypeScript); PostgreSQL 17 on a VPS; queue/cache/session use the `database` driver; Docker Compose for local/staging/production.
 - Authentication: session cookie (`web` guard), no public API, no public registration, no in-app admin role. Login by pengurus-assigned username; password reset only by pengurus (temporary password + forced change). Warga passwords >= 6 chars, pengurus >= 8. Warga sessions last 30 days; any account with a pengurus role times out after 8 h idle. Login throttle: 5/15 min per username+IP and 20/15 min per IP. No 2FA in v1.

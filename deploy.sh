@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wrapper deploy universal Nusawarga (BE-60).
+# Wrapper deploy universal Nusawarga.
 # Mendukung dua mode runtime container:
 #   ./deploy.sh docker <IMAGE_TAG>
 #   ./deploy.sh podman <sha256:APP_DIGEST> <sha256:WEB_DIGEST> [TAG_CATATAN]

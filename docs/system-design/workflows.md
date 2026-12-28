@@ -1,4 +1,4 @@
-# Workflows & State Machines (WBS 1.3.3)
+# Workflows & State Machines
 
 Setiap transisi status dijalankan oleh satu Action yang:
 1. Mengunci baris (`lockForUpdate`).

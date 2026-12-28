@@ -9,7 +9,7 @@ use Illuminate\Queue\SerializesModels;
 
 /**
  * Event domain yang dipicu setelah commit setiap perubahan status pengajuan surat.
- * Dipakai oleh modul notifikasi in-app dan WhatsApp (BE-23).
+ * Dipakai oleh modul notifikasi in-app dan WhatsApp.
  */
 final class DocumentRequestStatusChanged
 {

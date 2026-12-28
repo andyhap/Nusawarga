@@ -1,4 +1,4 @@
-# Runbook Backup & Uji Pemulihan Cloudflare R2 (BE-61 / FR-SEC-05)
+# Runbook Backup & Uji Pemulihan Cloudflare R2
 
 Panduan konfigurasi, verifikasi enkripsi arsip, dan prosedur pemulihan data Nusawarga dari Cloudflare R2.
 

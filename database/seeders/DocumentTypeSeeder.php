@@ -15,8 +15,8 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Seeder awal 5 jenis surat (FR-DOK-01) dengan isi placeholder sementara
- * (redaksi resmi menunggu konfirmasi Ketua RT sesuai PRD §8 #4)
+ * Seeder awal 5 jenis surat dengan isi placeholder sementara
+ * (redaksi resmi menunggu konfirmasi Ketua RT)
  * dan pengaturan awal `app_settings`.
  */
 class DocumentTypeSeeder extends Seeder

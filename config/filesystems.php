@@ -60,7 +60,7 @@ return [
             'report' => false,
         ],
 
-        // Disk backup offsite Cloudflare R2 (BE-61 / FR-SEC-05).
+        // Disk backup offsite Cloudflare R2.
         // Memakai API token bucket-scoped (Object Read & Write) yang terpisah dari backup infra VPS.
         'r2_backup' => [
             'driver' => 's3',

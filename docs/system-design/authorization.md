@@ -1,4 +1,4 @@
-# Authorization (RBAC) — WBS 1.2.4 / 1.4.10.2
+# Authorization (RBAC)
 
 ## 1. Mekanisme
 
@@ -108,7 +108,7 @@ Keterangan:
 ## 3. Aturan tambahan
 
 1. Pengurus tidak boleh memutuskan pengajuan perubahan data **KK-nya sendiri**. Sekretaris yang mengajukan perubahan untuk KK-nya sendiri hanya bisa disetujui oleh Sekretaris lain. Jika tidak ada Sekretaris lain, perubahan dilakukan langsung oleh Sekretaris itu dan tercatat di audit.
-2. Ketua boleh menyetujui surat dari KK-nya sendiri (asumsi PRD §7). Persetujuan itu tercatat di audit.
+2. Ketua boleh menyetujui surat dari KK-nya sendiri. Persetujuan itu tercatat di audit.
 3. Bendahara tidak dapat mencatat pembayaran untuk KK-nya sendiri tanpa jejak. Pencatatan tetap diizinkan, tetapi diberi label di audit dan di rekap agar mudah diperiksa Ketua.
 4. Pencabutan peran berlaku seketika karena semua sesi akun terkait dihapus.
 
