@@ -244,7 +244,7 @@ Seluruh pengujian yang menyentuh database wajib dijalankan terhadap PostgreSQL 1
 php artisan test
 
 # Analisis statis PHP (Larastan / PHPStan)
-vendor/bin/phpstan analyse
+vendor/bin/phpstan analyse --memory-limit=1G
 
 # Cek format PHP (Laravel Pint)
 vendor/bin/pint --test
@@ -254,7 +254,11 @@ bun run check
 bun run types:check
 bun run build
 
-# Paket pemeriksaan CI lengkap
+# Audit celah keamanan dependensi dari lockfile
+composer audit --locked
+bun audit
+
+# Audit, lint, type check, dan seluruh test sekaligus (tanpa build)
 composer run ci:check
 ```
 

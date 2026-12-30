@@ -98,14 +98,14 @@ Aturan lapisan:
 | Validasi | FormRequest di server untuk setiap input. Validasi di Vue hanya untuk kenyamanan pengguna. |
 | Pesan error | Bahasa Indonesia (`lang/id`). Di production tidak menampilkan stack trace. |
 
-## 4. Paket pihak ketiga (rencana)
+## 4. Paket pihak ketiga
 
-Paket di bawah ini belum dipasang. Pemasangan mengikuti aturan dependensi di `AGENTS.md`.
+Paket di bawah ini sudah terpasang dan versinya dikunci di `composer.lock`. Menambah atau mengganti paket mengikuti aturan dependensi di `AGENTS.md`.
 
 | Kebutuhan | Paket |
 |---|---|
 | PDF | `barryvdh/laravel-dompdf` |
-| Sanitasi HTML templat dan pengumuman | `mews/purifier` (HTMLPurifier) |
+| Sanitasi HTML templat dan pengumuman | `ezyang/htmlpurifier` (HTMLPurifier) |
 | Impor Excel/CSV | `openspout/openspout` |
 | Backup | `spatie/laravel-backup` + `league/flysystem-aws-s3-v3` (disk Cloudflare R2) |
 | Resize gambar | `intervention/image` |
