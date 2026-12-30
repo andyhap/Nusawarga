@@ -136,7 +136,7 @@ Workflow `ci.yml` berjalan pada setiap PR dan push ke `main`/`staging`, dan dipa
 1. Setup PHP 8.4 + Composer cache, lalu `composer install --no-interaction` dan `composer audit --locked`.
 2. Setup Bun, lalu `bun install --frozen-lockfile`, `bun audit`, `bun run build`, `bunx vue-tsc --noEmit`, dan `bun run check`.
 3. `vendor/bin/pint --test`.
-4. `vendor/bin/phpstan analyse` (Larastan, level 7).
+4. `vendor/bin/phpstan analyse --memory-limit=1G` (Larastan, level 7).
 5. `php artisan test` (Pest) dengan service `postgres:17`, karena partial index dan trigger hanya teruji di PostgreSQL, bukan SQLite. Role dan database disiapkan dengan skrip yang sama dengan Compose lokal (`docker/postgres/initdb/10-nusawarga.sh`).
 
 Workflow `image.yml` membangun image target `app` dan `web` ke GHCR (`ghcr.io/<owner>/nusawarga-app` dan `ghcr.io/<owner>/nusawarga-web`) setelah job CI di dalamnya lulus. Push ke `main` tidak lagi membangun image.
@@ -148,7 +148,7 @@ Workflow `image.yml` membangun image target `app` dan `web` ke GHCR (`ghcr.io/<o
 
 Digest `@sha256:...` kedua image dicetak di ringkasan workflow.
 
-Aturan merge: PR ke `main` wajib CI hijau dan 1 review.
+Aturan merge: proteksi branch `main` mewajibkan cek `ci` lulus sebelum PR di-merge, dan aturan ini berlaku juga untuk admin. Review tidak diwajibkan.
 
 ## 9. Pemantauan sederhana
 

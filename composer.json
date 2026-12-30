@@ -69,12 +69,14 @@
         ],
         "ci:check": [
             "Composer\\Config::disableProcessTimeout",
+            "@composer audit --locked --no-interaction",
+            "bun audit",
             "bun run check",
             "bun run types:check",
             "@test"
         ],
         "types:check": [
-            "phpstan analyse"
+            "phpstan analyse --memory-limit=1G"
         ],
         "test": [
             "@php artisan config:clear --ansi",

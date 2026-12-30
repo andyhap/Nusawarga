@@ -48,7 +48,7 @@ Sections 1–4 and 6 are the cross-project baseline. Sections 5 and 7 are specif
 
 - The optional Nix shell pins host tools only; application dependencies still come from `composer.lock` and `bun.lock`. Activate with `direnv allow` or `nix develop` (flakes enabled).
 - Install dependencies only from the lockfiles: `composer install` and `bun install --frozen-lockfile`.
-- Do not run `composer require/remove/update`, `bun add/remove/update`, or a plain `bun install`, and do not edit `composer.lock` or `bun.lock`, unless the user explicitly asks for a dependency change. The planned package list is in `docs/system-design/README.md` §4; it is a plan, not permission to install.
+- Do not run `composer require/remove/update`, `bun add/remove/update`, or a plain `bun install`, and do not edit `composer.lock` or `bun.lock`, unless the user explicitly asks for a dependency change. The third-party packages in use are listed in `docs/system-design/README.md` §4; that list is not permission to add more.
 - If a lockfile install fails, stop and report the error instead of regenerating the lockfile.
 - Do not use npm, yarn, or pnpm, and do not commit `package-lock.json`.
 - Tests that touch the database must run against PostgreSQL, not SQLite: partial unique indexes, CHECK constraints, and triggers are part of the business rules.
@@ -105,7 +105,9 @@ Update this list when the commands change.
 | Dev server | `composer run dev` (needs `.env` pointing at a PostgreSQL 17 server with the three roles from `docs/system-design/operations.md`) |
 | Tests | `php artisan test` (Pest; runs on `nusawarga_test` through the `pgsql_migrate` connection). New tests use Pest syntax; `tests/Pest.php` applies `RefreshDatabase` in `tests/Feature` |
 | Migrations | `php artisan migrate --database=pgsql_migrate` (never with the runtime `nusawarga_app` user, which has no DDL rights) |
-| Static analysis | `vendor/bin/phpstan analyse` |
+| Static analysis | `vendor/bin/phpstan analyse --memory-limit=1G` (same limit as CI; the PHP default of 128M is not enough) |
+| Dependency audit | `composer audit --locked` and `bun audit` (CI runs both and fails on any advisory) |
+| Full local check | `composer run ci:check` (audits, frontend lint and types, Pint, Larastan, tests; no build) |
 | PHP formatting | `vendor/bin/pint --test` (check), `vendor/bin/pint` (fix only files you changed) |
 | Frontend lint/format | `bun run check` (check), `bun run check:fix` (fix). Markdown is excluded from this formatter |
 | Frontend type check and build | `bun run types:check`, `bun run build` |
