@@ -519,9 +519,7 @@ onBeforeUnmount(() => {
                         }}</span>
                         dengan batas maksimal
                         <span class="font-medium text-slate-900 tabular-nums"
-                            >{{
-                                formatNumber(props.limits.max_rows)
-                            }}
+                            >{{ formatNumber(props.limits.max_rows) }}
                             baris</span
                         >
                         dan ukuran
