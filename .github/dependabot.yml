@@ -29,6 +29,13 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 5
+    ignore:
+      # TypeScript 7 tidak punya JS API yang dipakai @vue/compiler-sfc untuk
+      # membaca tipe props, sehingga build gagal (#65). Buka lagi setelah
+      # ekosistem Vue mendukung TS 7. Security update tetap berjalan.
+      - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-major"
     groups:
       # vite-plus dan alias `vite` (vite-plus-core) harus naik bersama.
       vite-plus:
