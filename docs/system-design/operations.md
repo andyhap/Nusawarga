@@ -133,8 +133,8 @@ Sesi database yang kedaluwarsa dibersihkan otomatis oleh mekanisme sweep driver 
 ## 8. CI (GitHub Actions)
 
 Workflow `ci.yml` berjalan pada setiap PR dan push ke `main`/`staging`, dan dipanggil ulang oleh `image.yml` sebelum image dibangun:
-1. Setup PHP 8.4 + Composer cache, lalu `composer install --no-interaction`.
-2. Setup Bun, lalu `bun install --frozen-lockfile`, `bun run build`, `bunx vue-tsc --noEmit`, dan `bun run check`.
+1. Setup PHP 8.4 + Composer cache, lalu `composer install --no-interaction` dan `composer audit --locked`.
+2. Setup Bun, lalu `bun install --frozen-lockfile`, `bun audit`, `bun run build`, `bunx vue-tsc --noEmit`, dan `bun run check`.
 3. `vendor/bin/pint --test`.
 4. `vendor/bin/phpstan analyse` (Larastan, level 7).
 5. `php artisan test` (Pest) dengan service `postgres:17`, karena partial index dan trigger hanya teruji di PostgreSQL, bukan SQLite. Role dan database disiapkan dengan skrip yang sama dengan Compose lokal (`docker/postgres/initdb/10-nusawarga.sh`).

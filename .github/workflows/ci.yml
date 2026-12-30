@@ -71,6 +71,11 @@ jobs:
       - name: Composer install
         run: composer install --no-interaction --prefer-dist --no-progress
 
+      # Memakai database advisory Packagist, yang memuat advisory yang tidak
+      # selalu muncul sebagai alert Dependabot.
+      - name: Audit dependensi Composer
+        run: composer audit --locked --no-interaction
+
       - name: Siapkan .env
         run: |
           cp .env.example .env
@@ -82,6 +87,11 @@ jobs:
 
       - name: Bun install
         run: bun install --frozen-lockfile
+
+      # Dependency graph GitHub hanya membaca package.json, jadi dependensi
+      # transitif di bun.lock diperiksa di sini.
+      - name: Audit dependensi Bun
+        run: bun audit
 
       - name: Cache font Vite (laravel:fonts)
         uses: actions/cache@v6
