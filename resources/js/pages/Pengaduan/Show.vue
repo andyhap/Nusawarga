@@ -471,9 +471,7 @@ onBeforeUnmount(() => {
                         v-if="activePreviewPhoto"
                         class="text-slate-600"
                     >
-                        {{ activePreviewPhoto.caption }} ({{
-                            previewIndex + 1
-                        }}
+                        {{ activePreviewPhoto.caption }} ({{ previewIndex + 1 }}
                         dari {{ previewItems.length }})
                     </DialogDescription>
                 </DialogHeader>
